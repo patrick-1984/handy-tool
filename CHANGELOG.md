@@ -14,6 +14,17 @@
   sized in the screen's own pixels (after a docking change or a sleep the old way could size it for
   the wrong screen), made transparent again on every show, and the sound bars start flat for each
   take instead of from where the last one ended.
+- **The sound bars stayed flat while recording system audio.** With Microphone + system audio
+  they were read from the microphone before the system audio was mixed in, so they showed only
+  your voice. They now follow what is recorded: the system audio, or both together. With System
+  audio alone they also drop flat when nothing plays, instead of holding the last sound.
+- **The sound bars sometimes barely moved while you spoke, with no "Too quiet" warning.** Their
+  height came from each pitch band's level on a fixed scale that normal speech a little further
+  from the microphone never reached; a low voice and a 16 kHz microphone drew lower still, while
+  the speech was kept without trouble. The bars now measure what the warning measures, how far
+  the sound stands above the room's noise: room noise leaves them flat, speech at the warning's
+  limit draws about a quarter of their height, normal speech two-thirds to four-fifths, loud
+  speech close to the top. They rise at once with a syllable and fall back more slowly.
 
 ## [2.7.1] - 2026-11-18
 

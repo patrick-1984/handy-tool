@@ -599,7 +599,8 @@ theirs. With a headset there is no acoustic path at all; with speakers what reac
 is a distant, room-coloured copy that the voice detector discards as noise.
 **What Handy does.** Captures the audio your computer is playing, on its own or mixed with your
 microphone, and transcribes it like any other take. Choosing **System audio** records only what is
-playing; **Microphone + system audio** records both sides into one transcript. Everything
+playing; **Microphone + system audio** records both sides into one transcript. The overlay's
+sound bars follow what is recorded: the system audio, or both sides together. Everything
 downstream is unchanged — the same delivery, the same history, the same cancel behaviour.
 The system-audio leg is buffered against your microphone's clock, because the two run on
 independent clocks and would otherwise drift apart over a long recording. A playback device that
@@ -2716,7 +2717,10 @@ overlay keeps reading **Starting mic...** until the microphone has warmed up. Th
 measured on the microphone's own recent cold starts, and it can be switched off. And if you
 speak too quietly for your words to be kept, **Too quiet — speak up** appears for a moment in a
 small box just under the overlay (or, if you prefer — and always on macOS and on Linux under
-Wayland, where that box is not created — in the overlay instead of the sound bars). When a take cannot start, the overlay says why for a moment
+Wayland, where that box is not created — in the overlay instead of the sound bars). The sound
+bars measure the same thing the warning does, how far the sound stands above the room's noise:
+room noise leaves them flat, speech at the warning's limit shows them at about a quarter of their
+height, and normal speech at about two-thirds or more. When a take cannot start, the overlay says why for a moment
 instead of vanishing: **No microphone** when none is connected, **Microphone blocked** when
 Windows privacy settings deny apps the microphone, and **Microphone error** when the device
 refuses to start. Optionally you can keep the microphone

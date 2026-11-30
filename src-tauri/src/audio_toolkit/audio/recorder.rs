@@ -15,6 +15,7 @@ use cpal::{
     traits::{DeviceTrait, HostTrait, StreamTrait},
 };
 
+use super::visualizer::{BarMeter, RoomFloor, TOO_QUIET_ABOVE_FLOOR_DB};
 use crate::audio_toolkit::audio::mixer::{self, Downmix, SlaveRing, mix_into};
 use crate::audio_toolkit::{
     VoiceActivityDetector,
@@ -66,8 +67,9 @@ const SILENT_GIVE_UP: Duration = Duration::from_secs(3);
 /// "Too quiet": a frame (30 ms) sounds a little like a voice at this speech
 /// probability or more - the detector itself keeps frames only above 0.3.
 const QUIET_PROB_MIN: f32 = 0.08;
-/// ...and stands this far above the room's noise floor.
-const QUIET_ABOVE_FLOOR_DB: f32 = 8.0;
+/// ...and stands this far above the room's noise floor (the sound bars' threshold
+/// anchor too, so they agree with the hint).
+const QUIET_ABOVE_FLOOR_DB: f32 = TOO_QUIET_ABOVE_FLOOR_DB;
 /// Frames looked back over (1.5 s), and how many must be such near-speech (0.7 s).
 const QUIET_WINDOW_FRAMES: usize = 50;
 const QUIET_NEEDED_FRAMES: usize = 23;
@@ -1644,8 +1646,7 @@ fn level_dbfs(samples: &[f32]) -> f32 {
 #[derive(Default)]
 struct QuietDetector {
     /// Tracks the quiet frames: follows the level down at once, rises slowly.
-    floor_db: f32,
-    started: bool,
+    floor: RoomFloor,
     recent: VecDeque<bool>,
     near: usize,
     cooldown: usize,
@@ -1654,14 +1655,8 @@ struct QuietDetector {
 impl QuietDetector {
     /// Takes one frame; true when the hint should show now.
     fn observe(&mut self, level_db: f32, kept: bool, prob: f32) -> bool {
-        if !self.started || level_db < self.floor_db {
-            self.floor_db = level_db;
-            self.started = true;
-        } else {
-            self.floor_db += 0.02; // ~0.7 dB per second
-        }
-        let near =
-            !kept && prob >= QUIET_PROB_MIN && level_db >= self.floor_db + QUIET_ABOVE_FLOOR_DB;
+        let floor_db = self.floor.observe(level_db);
+        let near = !kept && prob >= QUIET_PROB_MIN && level_db >= floor_db + QUIET_ABOVE_FLOOR_DB;
         self.recent.push_back(near);
         self.near += near as usize;
         if self.recent.len() > QUIET_WINDOW_FRAMES {
@@ -1954,13 +1949,18 @@ fn run_consumer(
     // accumulate full PCM in `processed_samples` (live / crash-safety-off).
     let mut chunk_state: Option<ChunkState> = None;
 
-    // ---------- spectrum visualisation setup ---------------------------- //
-    // The pill's sound bars, low to high pitch (16 in the middle of the pill).
+    // ---------- sound bars setup ---------------------------------------- //
+    // The pill's sound bars show what is RECORDED: the 16 kHz frames after the legs
+    // are mixed - the microphone, the system audio, or both. (They used to be read
+    // from the master device's own input before the mix, so with Microphone + system
+    // audio they showed the microphone alone.) Their height is each frame's level
+    // above the room, as the "Too quiet" hint measures it (see BarMeter).
+    // 16 bars, low to high pitch, in the middle of the pill.
     const BUCKETS: usize = 16;
     const WINDOW_SIZE: usize = 512;
-    let mic_visualizer = |rate: u32| {
+    let mut bars = BarMeter::new(
         AudioVisualiser::new(
-            rate,
+            constants::WHISPER_SAMPLE_RATE,
             WINDOW_SIZE,
             BUCKETS,
             400.0,  // vocal_min_hz
@@ -1968,21 +1968,9 @@ fn run_consumer(
         )
         // A voice has most of its energy low: measured over 12 of this PC's takes,
         // the right half of the bars averaged 0.01-0.03 against 0.23-0.28 on the left.
-        // +8 dB per octave above 500 Hz evens that out (0.12-0.29 everywhere), and
-        // the quiet moments between words still show nothing.
-        .with_tilt(8.0, 500.0)
-    };
-    let mut visualizer = mic_visualizer(in_sample_rate);
-    // While the microphone leg is left out (System audio chosen mid-take) the bars
-    // show what is recorded instead: the mixed 16 kHz frames, not the microphone.
-    let mut mixed_visualizer = AudioVisualiser::new(
-        constants::WHISPER_SAMPLE_RATE,
-        WINDOW_SIZE,
-        BUCKETS,
-        400.0,
-        4000.0,
-    )
-    .with_tilt(8.0, 500.0);
+        // +8 dB per octave above 500 Hz evens that out, so every bar takes part.
+        .with_tilt(8.0, 500.0),
+    );
     // Last time the level callback fired while idle (see LEVEL_IDLE_INTERVAL).
     let mut last_level_emit: Option<Instant> = None;
     // T-113 (finding 9): one-shot — only the FIRST loop iteration after the
@@ -2069,20 +2057,6 @@ fn run_consumer(
                 })
                 || first_at.elapsed() >= SILENT_GIVE_UP;
 
-            // ---------- spectrum processing ------------------------------ //
-            if !mic_muted {
-                if let Some(buckets) = visualizer.feed(&raw) {
-                    emit_level(
-                        &level_cb,
-                        buckets,
-                        recording && !paused,
-                        &mut last_level_emit,
-                        quiet_until,
-                        live,
-                    );
-                }
-            }
-
             // ---------- pipeline ----------------------------------------- //
             // "Too quiet" is about the user's voice: not while the microphone is left out.
             let watch_quiet =
@@ -2092,10 +2066,9 @@ fn run_consumer(
                 mix_buf.clear();
                 mix_buf.extend_from_slice(frame);
                 live_mix.apply(&mut mix_buf, &mut mix_scratch);
-                if mic_muted {
-                    if let Some(buckets) = mixed_visualizer.feed(&mix_buf) {
-                        mixed_levels = Some(buckets);
-                    }
+                let level_db = level_dbfs(&mix_buf);
+                if let Some(levels) = bars.push(&mix_buf, level_db) {
+                    mixed_levels = Some(levels);
                 }
                 let kept_before = processed_samples.len();
                 process_frame(
@@ -2115,11 +2088,11 @@ fn run_consumer(
                         .as_ref()
                         .and_then(|v| v.lock().ok().and_then(|d| d.last_probability()));
                     if let Some(prob) = prob {
-                        if quiet.observe(level_dbfs(&mix_buf), kept, prob) {
+                        if quiet.observe(level_db, kept, prob) {
                             quiet_until = Some(Instant::now() + QUIET_HINT_SHOWN);
                             log::info!(
                                 "Too quiet: voice-like sound the speech detector is not keeping (floor {:.0} dBFS)",
-                                quiet.floor_db
+                                quiet.floor.db()
                             );
                         }
                     }
@@ -2135,6 +2108,18 @@ fn run_consumer(
                     live,
                 );
             }
+        } else if recording && !paused && bars.height() > 0.0 {
+            // A playback device recorded on its own delivers nothing at all while
+            // nothing plays: the bars drop flat instead of holding the last sound.
+            bars.drop_to_flat();
+            emit_level(
+                &level_cb,
+                vec![0.0; BUCKETS],
+                true,
+                &mut last_level_emit,
+                quiet_until,
+                false,
+            );
         }
 
         // A long pause releases the device, so the system mic indicator goes out.
@@ -2178,7 +2163,7 @@ fn run_consumer(
                         let _ = stream.play();
                         mic_released = false;
                     }
-                    visualizer.reset(); // Reset visualization buffer
+                    bars.reset(); // Flat bars, the room learnt anew
                     // Drop pre-press audio buffered in the resampler (always-on
                     // mic feeds it continuously) — the take starts at the press.
                     frame_resampler.reset();
@@ -2429,7 +2414,7 @@ fn run_consumer(
                             }
                         }
                         frame_resampler.reset();
-                        visualizer.reset();
+                        bars.reset();
                         if let Some(v) = &vad {
                             v.lock().unwrap().reset();
                         }
@@ -2517,7 +2502,8 @@ fn run_consumer(
                         constants::WHISPER_SAMPLE_RATE as usize,
                         Duration::from_millis(30),
                     );
-                    visualizer = mic_visualizer(rate);
+                    // Another microphone, another room level.
+                    bars.reset();
                     // Already delivering audio: no "Starting mic" wait, and its
                     // warm-up is not measured (that is for a cold open).
                     cold_start = Some(false);
@@ -2537,8 +2523,7 @@ fn run_consumer(
                         if on { "heard" } else { "left out" }
                     );
                     live_mix.mic_on = on;
-                    visualizer.reset();
-                    mixed_visualizer.reset();
+                    bars.reset();
                 }
                 Cmd::Shutdown => return,
             }
@@ -2947,6 +2932,35 @@ mod live_mix_tests {
         mix.set_system(Some(ring_with(&[0.25; 480])));
         let mixed = frame(&mut mix, 0.1);
         assert!(mixed.iter().all(|s| (s - 0.35).abs() < 1e-6));
+    }
+
+    #[test]
+    fn the_sound_bars_read_the_mix_not_the_microphone() {
+        use super::super::visualizer::{AudioVisualiser, BarMeter};
+        use super::level_dbfs;
+        // A quiet microphone (-70 dBFS) and system audio playing at about -23 dBFS.
+        let tone: Vec<f32> = (0..480 * 40)
+            .map(|i| 0.1 * (i as f32 * 2.0 * std::f32::consts::PI * 300.0 / 16_000.0).sin())
+            .collect();
+        let mut mix = LiveMix::new(Some(ring_with(&tone)), 1.0);
+        let meter = || BarMeter::new(AudioVisualiser::new(16_000, 512, 16, 400.0, 4000.0));
+        let (mut of_mix, mut of_mic) = (meter(), meter());
+        let quiet_mic = vec![0.000_3f32; 480];
+        // The room first, so both meters know the floor.
+        for _ in 0..10 {
+            of_mic.push(&quiet_mic, level_dbfs(&quiet_mic));
+            of_mix.push(&quiet_mic, level_dbfs(&quiet_mic));
+        }
+        for _ in 0..20 {
+            let mut f = quiet_mic.clone();
+            mix.apply(&mut f, &mut Vec::new());
+            of_mix.push(&f, level_dbfs(&f));
+            of_mic.push(&quiet_mic, level_dbfs(&quiet_mic));
+        }
+        // What used to drive the bars with Microphone + system audio: the microphone
+        // alone, flat while the other side talks. What is recorded moves them.
+        assert!(of_mic.height() < 0.05, "{}", of_mic.height());
+        assert!(of_mix.height() > 0.6, "{}", of_mix.height());
     }
 
     #[test]

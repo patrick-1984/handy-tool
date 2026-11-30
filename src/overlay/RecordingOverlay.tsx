@@ -166,7 +166,6 @@ const RecordingOverlay: React.FC = () => {
   // Shown on its own, the pill keeps the notice until it fades out.
   const lastNoticeRef = useRef<CaptureSourceNotice | null>(null);
   const [levels, setLevels] = useState<number[]>(Array(BAR_BANDS).fill(0));
-  const smoothedLevelsRef = useRef<number[]>(Array(BAR_BANDS).fill(0));
   const direction = getLanguageDirection(i18n.language);
 
   // The last show or hide of the backend this page drew (0 = none yet).
@@ -236,7 +235,6 @@ const RecordingOverlay: React.FC = () => {
       setProgress(null);
       setFinishing(false);
       // A new take starts from flat bars, not from where the last one ended.
-      smoothedLevelsRef.current = Array(BAR_BANDS).fill(0);
       setLevels(Array(BAR_BANDS).fill(0));
       setIsVisible(true);
       refreshFromSettings().catch((e) =>
@@ -318,15 +316,11 @@ const RecordingOverlay: React.FC = () => {
       }>("mic-level", (event) => {
         const { levels: newLevels, live, too_quiet } = event.payload;
         setTooQuiet(too_quiet);
-
-        // Apply smoothing to reduce jitter
-        const smoothed = smoothedLevelsRef.current.map((prev, i) => {
-          const target = newLevels[i] || 0;
-          return prev * 0.7 + target * 0.3; // Smooth transition
-        });
-
-        smoothedLevelsRef.current = smoothed;
-        setLevels(smoothed.slice(0, BAR_BANDS));
+        // Already shaped by the backend (rise at once, fall back slowly, the same
+        // scale as the "Too quiet" hint): drawn as they come.
+        setLevels(
+          Array.from({ length: BAR_BANDS }, (_, i) => newLevels[i] || 0),
+        );
         if (live) setMicLive(true);
       });
 
@@ -652,7 +646,9 @@ const RecordingOverlay: React.FC = () => {
                   key={i}
                   className="bar"
                   style={{
-                    height: `${Math.min(20, 4 + Math.pow(v, 0.7) * 16)}px`, // Cap at 20px max height
+                    // 0..1 of the travel from 4 px (silence) to 20 px, linear: the
+                    // backend's level is the curve.
+                    height: `${4 + Math.min(1, Math.max(0, v)) * 16}px`,
                     transition:
                       "height 60ms ease-out, background 120ms ease-out",
                     // Quiet bands in a darker cyan: the level reads without motion.
