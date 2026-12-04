@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr não aciona mais atalhos com Alt",
         "description": "No Windows, Alt em um atalho significa a tecla Alt esquerda: digitar € ou @ com AltGr não aciona mais um atalho Alt ou Ctrl+Alt."
+      },
+      "liveWhisperFinish": {
+        "title": "Gravações ao vivo longas terminam na hora",
+        "description": "Uma gravação longa com a caixa de texto ao vivo ligada (ou no modo Ao vivo) e um modelo Whisper não espera mais, depois que você para, que tudo seja transcrito de novo: o texto é fixado nas pausas enquanto você fala."
       }
     },
     "installed": "Instalada"

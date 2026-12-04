@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr ne déclenche plus les raccourcis Alt",
         "description": "Sous Windows, Alt dans un raccourci désigne la touche Alt gauche : taper € ou @ avec AltGr ne déclenche plus un raccourci Alt ou Ctrl+Alt."
+      },
+      "liveWhisperFinish": {
+        "title": "Les longues prises en direct se terminent aussitôt",
+        "description": "Une longue prise avec la zone de texte en direct activée (ou en mode Direct) et un modèle Whisper n'attend plus, après l'arrêt, que tout l'enregistrement soit retranscrit : le texte est fixé aux pauses pendant que vous parlez."
       }
     },
     "installed": "Installée"

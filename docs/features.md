@@ -244,8 +244,9 @@ within seconds. Post-Recording records silently. With Crash-Safe Recording on (t
 transcribes the take in the background as you go, so the text is ready moments after you stop;
 with it off, the whole take is transcribed in one pass when you stop. In Live mode with a
 Parakeet model the text you saw is the text you get: at stop only what you said after the last
-fixed word is transcribed and added. With other models the live text is a preview, and the
-whole take is transcribed again when you stop. Post-Recording's segments are longer than
+fixed word is transcribed and added. With other models (Whisper) the live text is a preview;
+the text you get is settled at pauses as you speak (stretches of 10 seconds or more, each read
+whole), so at stop only the audio since the last of them is read. Post-Recording's segments are longer than
 Parakeet's live windows, which can be slightly more accurate. The two shortcuts are configured
 separately — the toggle defaults to Post-Recording, push-to-talk to Live.
 **Where.** `General › Transcription › Transcription Mode = Live` and
@@ -290,12 +291,16 @@ said after the final on-screen update.
 the last fixed word is transcribed — read together with up to 8 seconds before it, for context —
 and added to the live text, and that is what you get. Nothing you said after the last on-screen
 update is lost, and the whole take is not transcribed a second time. That needs a model that gives word timings (Parakeet): only then can the live text be cut
-between words. With other models, and whenever the live preview produced no text at all, the
-complete audio is transcribed at stop instead.
+between words. With other models (Whisper) the live text is a preview, cut wherever it froze;
+the take's text is instead settled at pauses as you speak — at the first pause after 10 seconds
+of speech, the stretch since the previous one is read whole — and at stop only the audio since
+the last of them is read and added. After a failed read, an Undo last word, or when nothing was
+heard, the complete audio is transcribed at stop instead.
 **Where.** No control — this is always active.
 **Since.** 0.25.0. From 0.25.0 to 1.10.0 the complete audio was transcribed again at stop,
 which on a long take could take minutes; since 2.0.0 the live text is the transcript with
-Parakeet.
+Parakeet. Since 2.8.1 with Whisper too, from the stretches settled at pauses (before, the
+whole take was read again at stop: 11 seconds after a 2-minute take).
 
 ### See your words next to the overlay while you talk
 
@@ -313,7 +318,8 @@ and stays a moment before the box fades, so the last words are seen too. Optiona
 after you stop talking. The box ignores the mouse and never takes focus. While it is on, every take
 runs in Live mode. With a Parakeet model the text in the box is your transcript: at stop only
 what you said after the last fixed word is transcribed and added. With other models the box is
-a preview, and the whole take is transcribed again at stop. The box shows the raw words; Custom
+a preview; the delivered text is settled at pauses as you speak, so at stop only the last
+seconds are read. The box shows the raw words; Custom
 Words corrections are applied to the delivered text. The overlay's **T** button — or the Live Text Box On/Off
 shortcut, which has no default key — switches it; switched on in the middle of a take, that
 take turns live on the spot: the parts already transcribed fill the box at once, and only what

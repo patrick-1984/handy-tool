@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr ya no activa atajos con Alt",
         "description": "En Windows, Alt en un atajo significa la tecla Alt izquierda: escribir € o @ con AltGr ya no activa un atajo Alt o Ctrl+Alt."
+      },
+      "liveWhisperFinish": {
+        "title": "Las tomas en directo largas terminan al instante",
+        "description": "Una toma larga con el cuadro de texto en directo activado (o en modo En directo) y un modelo Whisper ya no espera, al detenerla, a que se vuelva a transcribir toda la grabación: el texto se fija en las pausas mientras hablas."
       }
     },
     "installed": "Instalada"

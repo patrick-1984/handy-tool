@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr가 더 이상 Alt 단축키를 실행하지 않습니다",
         "description": "Windows에서 단축키의 Alt는 왼쪽 Alt 키를 뜻합니다. AltGr로 €나 @를 입력해도 Alt 또는 Ctrl+Alt 단축키가 실행되지 않습니다."
+      },
+      "liveWhisperFinish": {
+        "title": "긴 실시간 녹음이 바로 끝납니다",
+        "description": "실시간 텍스트 상자를 켠 상태(또는 실시간 모드)에서 Whisper 모델로 길게 녹음해도, 중지한 뒤 전체 녹음을 다시 받아쓰기할 때까지 기다리지 않습니다. 말하는 동안 쉼에서 텍스트가 확정됩니다."
       }
     },
     "installed": "설치됨"

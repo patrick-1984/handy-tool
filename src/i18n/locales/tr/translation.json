@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr artık Alt kısayollarını çalıştırmıyor",
         "description": "Windows'ta bir kısayoldaki Alt sol Alt tuşu demektir: AltGr ile € veya @ yazmak artık bir Alt ya da Ctrl+Alt kısayolunu çalıştırmaz."
+      },
+      "liveWhisperFinish": {
+        "title": "Uzun canlı kayıtlar hemen biter",
+        "description": "Canlı metin kutusu açıkken (veya Canlı modda) Whisper modeliyle yapılan uzun bir kayıt, durdurduktan sonra artık tüm kaydın yeniden yazıya dökülmesini beklemez: metin siz konuşurken duraklamalarda sabitlenir."
       }
     },
     "installed": "Yüklü"

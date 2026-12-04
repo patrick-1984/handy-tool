@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr löst keine Alt-Kürzel mehr aus",
         "description": "Unter Windows bedeutet Alt in einem Kürzel die linke Alt-Taste: € oder @ mit AltGr tippen löst kein Alt- oder Strg+Alt-Kürzel mehr aus."
+      },
+      "liveWhisperFinish": {
+        "title": "Lange Live-Aufnahmen sind sofort fertig",
+        "description": "Eine lange Aufnahme mit eingeschaltetem Live-Textfeld (oder im Live-Modus) und einem Whisper-Modell wartet nach dem Stoppen nicht mehr darauf, dass alles erneut transkribiert wird: Der Text wird während du sprichst an Pausen festgelegt."
       }
     },
     "installed": "Installiert"
