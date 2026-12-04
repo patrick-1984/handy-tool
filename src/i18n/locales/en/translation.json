@@ -2832,6 +2832,18 @@
       "autoLanguage": {
         "title": "Auto language keeps what you said",
         "description": "With the language on Auto, online transcription (your own API server) now lets the server recognise the language. Before, Auto sent \"English\", and Whisper then translated other languages into English. A server that cannot translate now says so."
+      },
+      "nvidiaEngine": {
+        "title": "NVIDIA cloud engine",
+        "description": "Choose NVIDIA (Whisper large-v3, cloud) on Models and enter your NVIDIA API key under Providers. Handy sends the recording to NVIDIA after you stop, cut at pauses between words; presets for Whisper large-v3 and Parakeet 1.1B multilingual."
+      },
+      "pillBars": {
+        "title": "The pill shows, and its bars move",
+        "description": "The pill no longer goes missing on the first take after a long idle or comes up as a dark box. Its sound bars follow what is recorded (system audio too) on the same scale as the \"Too quiet\" hint, also when you start speaking the moment you press."
+      },
+      "altGr": {
+        "title": "AltGr no longer runs Alt shortcuts",
+        "description": "On Windows, Alt in a shortcut means the left Alt key: typing ą, ę, ś or € with AltGr no longer runs an Alt or Ctrl+Alt shortcut."
       }
     },
     "installed": "Installed"

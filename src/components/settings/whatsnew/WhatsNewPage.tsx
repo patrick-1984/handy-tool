@@ -37,6 +37,14 @@ interface Item {
  */
 const RELEASES: { version: string; items: Item[] }[] = [
   {
+    version: "2.8.0",
+    items: [
+      { key: "nvidiaEngine", section: "models" },
+      { key: "pillBars" },
+      { key: "altGr", section: "shortcuts", windowsOnly: true },
+    ],
+  },
+  {
     version: "2.7.1",
     items: [{ key: "autoLanguage" }],
   },

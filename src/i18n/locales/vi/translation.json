@@ -2832,6 +2832,18 @@
       "autoLanguage": {
         "title": "Ngôn ngữ tự động giữ nguyên lời bạn nói",
         "description": "Khi ngôn ngữ đặt là Tự động, phiên âm trực tuyến (máy chủ API của bạn) giờ để máy chủ tự nhận diện ngôn ngữ. Trước đây, Tự động gửi \"tiếng Anh\" và Whisper dịch các ngôn ngữ khác sang tiếng Anh. Máy chủ không thể dịch giờ sẽ thông báo."
+      },
+      "nvidiaEngine": {
+        "title": "Công cụ đám mây NVIDIA",
+        "description": "Chọn NVIDIA (Whisper large-v3, đám mây) trong Mô hình và nhập khóa API NVIDIA trong Nhà cung cấp. Sau khi dừng, Handy gửi bản ghi tới NVIDIA, cắt tại các khoảng lặng giữa các từ; có cài đặt sẵn cho Whisper large-v3 và Parakeet 1.1B multilingual."
+      },
+      "pillBars": {
+        "title": "Viên thuốc hiện ra và các thanh chuyển động",
+        "description": "Viên thuốc không còn biến mất ở lần ghi đầu tiên sau thời gian dài nhàn rỗi hay hiện thành ô vuông tối. Các thanh âm thanh hiển thị những gì được ghi (cả âm thanh hệ thống) theo cùng thang với gợi ý \"Quá nhỏ\", kể cả khi bạn nói ngay lúc nhấn."
+      },
+      "altGr": {
+        "title": "AltGr không còn kích hoạt phím tắt Alt",
+        "description": "Trên Windows, Alt trong phím tắt là phím Alt bên trái: gõ € hoặc @ bằng AltGr không còn kích hoạt phím tắt Alt hay Ctrl+Alt."
       }
     },
     "installed": "Đã cài"

@@ -1181,7 +1181,9 @@ fn model_label(app: &AppHandle) -> Option<String> {
         }
         "nvidia-riva" => format!(
             "{} — NVIDIA",
-            settings.nvidia_transcription_function_id.trim()
+            crate::managers::nvidia_transcription::function_label(
+                &settings.nvidia_transcription_function_id
+            )
         ),
         "api-whisper" => {
             let m = settings.api_transcription_model.trim();

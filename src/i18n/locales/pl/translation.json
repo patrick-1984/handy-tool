@@ -2832,6 +2832,18 @@
       "autoLanguage": {
         "title": "Automatyczny język zachowuje to, co powiedziałeś",
         "description": "Gdy język jest ustawiony na Auto, transkrypcja online (własny serwer API) pozwala teraz serwerowi rozpoznać język. Wcześniej Auto wysyłało „angielski” i Whisper tłumaczył inne języki na angielski. Serwer, który nie umie tłumaczyć, teraz o tym informuje."
+      },
+      "nvidiaEngine": {
+        "title": "Silnik chmurowy NVIDIA",
+        "description": "Wybierz NVIDIA (Whisper large-v3, chmura) w Modelach i wpisz klucz API NVIDIA w Dostawcach. Handy wysyła nagranie do NVIDIA po zatrzymaniu, dzielone w pauzach między słowami; gotowe ustawienia dla Whisper large-v3 i Parakeet 1.1B multilingual."
+      },
+      "pillBars": {
+        "title": "Pigułka się pokazuje, a jej paski się ruszają",
+        "description": "Pigułka nie znika już przy pierwszym nagraniu po długiej bezczynności ani nie pojawia się jako ciemny kwadrat. Jej paski dźwięku pokazują to, co jest nagrywane (także dźwięk systemu), w tej samej skali co podpowiedź „Za cicho”, również gdy zaczynasz mówić w chwili naciśnięcia."
+      },
+      "altGr": {
+        "title": "AltGr nie uruchamia już skrótów z Alt",
+        "description": "W Windows Alt w skrócie oznacza lewy Alt: pisanie ą, ę, ś lub € z AltGr nie uruchamia już skrótu Alt ani Ctrl+Alt."
       }
     },
     "installed": "Zainstalowana"

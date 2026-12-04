@@ -2832,6 +2832,18 @@
       "autoLanguage": {
         "title": "Automatische Sprache behält, was Sie gesagt haben",
         "description": "Mit Sprache auf Automatisch erkennt bei der Online-Transkription (Ihr eigener API-Server) jetzt der Server die Sprache. Bisher sendete Automatisch „Englisch“, und Whisper übersetzte andere Sprachen ins Englische. Ein Server, der nicht übersetzen kann, meldet das jetzt."
+      },
+      "nvidiaEngine": {
+        "title": "NVIDIA-Cloud-Engine",
+        "description": "Wähle NVIDIA (Whisper large-v3, Cloud) unter Modelle und gib deinen NVIDIA-API-Schlüssel unter Anbieter ein. Handy sendet die Aufnahme nach dem Stoppen an NVIDIA, an Pausen zwischen Wörtern geteilt; Voreinstellungen für Whisper large-v3 und Parakeet 1.1B multilingual."
+      },
+      "pillBars": {
+        "title": "Die Pille erscheint, ihre Balken bewegen sich",
+        "description": "Die Pille fehlt nicht mehr bei der ersten Aufnahme nach langer Pause und erscheint nicht mehr als dunkles Kästchen. Ihre Pegelbalken zeigen, was aufgenommen wird (auch Systemaudio), auf derselben Skala wie der Hinweis „Zu leise“, auch wenn du sofort beim Drücken sprichst."
+      },
+      "altGr": {
+        "title": "AltGr löst keine Alt-Kürzel mehr aus",
+        "description": "Unter Windows bedeutet Alt in einem Kürzel die linke Alt-Taste: € oder @ mit AltGr tippen löst kein Alt- oder Strg+Alt-Kürzel mehr aus."
       }
     },
     "installed": "Installiert"

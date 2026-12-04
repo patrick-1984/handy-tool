@@ -2145,7 +2145,11 @@ impl TranscriptionManager {
                         effective_translate,
                     )
                 })?;
-                self.notify_translation_unsupported();
+                // The "server cannot translate" notice belongs to the API server;
+                // an NVIDIA take must not pick up one left pending by it.
+                if !nvidia {
+                    self.notify_translation_unsupported();
+                }
                 let corrected = if !settings.custom_words.is_empty() {
                     apply_custom_words(
                         &raw_text,
@@ -2156,7 +2160,11 @@ impl TranscriptionManager {
                     raw_text
                 };
                 let filtered = filter_transcription_output(&corrected);
-                self.maybe_unload_immediately("API transcription");
+                self.maybe_unload_immediately(if nvidia {
+                    "NVIDIA transcription"
+                } else {
+                    "API transcription"
+                });
                 return Ok((filtered, None));
             }
         }

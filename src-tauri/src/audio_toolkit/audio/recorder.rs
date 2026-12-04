@@ -2163,7 +2163,9 @@ fn run_consumer(
                         let _ = stream.play();
                         mic_released = false;
                     }
-                    bars.reset(); // Flat bars, the room learnt anew
+                    // Flat bars; the room's floor heard so far is kept, so speech
+                    // already under way at the press is not taken for the room.
+                    bars.start_take();
                     // Drop pre-press audio buffered in the resampler (always-on
                     // mic feeds it continuously) — the take starts at the press.
                     frame_resampler.reset();
@@ -2414,7 +2416,7 @@ fn run_consumer(
                             }
                         }
                         frame_resampler.reset();
-                        bars.reset();
+                        bars.start_take();
                         if let Some(v) = &vad {
                             v.lock().unwrap().reset();
                         }

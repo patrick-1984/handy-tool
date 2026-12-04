@@ -2832,6 +2832,18 @@
       "autoLanguage": {
         "title": "自动语言保留你所说的内容",
         "description": "语言设为“自动”时，在线转写（你自己的 API 服务器）现在由服务器识别语言。以前“自动”会发送“英语”，Whisper 随后会把其他语言翻译成英语。无法翻译的服务器现在会给出提示。"
+      },
+      "nvidiaEngine": {
+        "title": "NVIDIA 云端引擎",
+        "description": "在“模型”中选择 NVIDIA（Whisper large-v3，云端），并在“提供商”中输入 NVIDIA API 密钥。停止后，Handy 会在词语之间的停顿处切分录音并发送给 NVIDIA；提供 Whisper large-v3 和 Parakeet 1.1B multilingual 预设。"
+      },
+      "pillBars": {
+        "title": "胶囊会显示，音量条会跳动",
+        "description": "长时间空闲后的第一次录音不再缺少胶囊，也不再显示为深色方块。音量条显示实际录制的内容（包括系统音频），与“声音太小”提示使用同一标准，按下即开口说话时也会跳动。"
+      },
+      "altGr": {
+        "title": "AltGr 不再触发 Alt 快捷键",
+        "description": "在 Windows 上，快捷键中的 Alt 指左 Alt 键：用 AltGr 输入 € 或 @ 不再触发 Alt 或 Ctrl+Alt 快捷键。"
       }
     },
     "installed": "已安装"

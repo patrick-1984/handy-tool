@@ -147,7 +147,17 @@ impl BarMeter {
         self.height = 0.0;
     }
 
-    /// A new take, a resumed one or another source: flat bars, the room learnt anew.
+    /// A new or resumed take on the same source: flat bars, but the room's floor
+    /// learnt so far is kept. Relearning it here would take the first frame as the
+    /// room, so speech under way at the press (push-to-talk) would read as the
+    /// floor and leave the bars flat until the first pause.
+    pub fn start_take(&mut self) {
+        self.spectrum.reset();
+        self.height = 0.0;
+    }
+
+    /// Another source (microphone switched, a leg left out): flat bars, the room
+    /// learnt anew.
     pub fn reset(&mut self) {
         self.spectrum.reset();
         self.floor = RoomFloor::default();
@@ -500,6 +510,23 @@ mod bar_tests {
         play(&mut m, &noise(30, -60.0, 5));
         let tallest = play(&mut m, &voice(4_000, 200.0, -20.0));
         assert!(tallest > 0.55, "after 2 minutes: {tallest}");
+    }
+
+    #[test]
+    fn speech_at_the_press_moves_the_bars_when_the_room_was_heard_before() {
+        let mut m = meter();
+        play(&mut m, &noise(60, -60.0, 2));
+        m.start_take();
+        assert_eq!(m.height(), 0.0);
+        // Quiet speech from the very first frame of the take.
+        let tallest = play(&mut m, &voice(15, 150.0, -45.0));
+        assert!(tallest > 0.4, "{tallest}");
+        // Relearning the room at the press is what left them flat.
+        let mut relearnt = meter();
+        play(&mut relearnt, &noise(60, -60.0, 2));
+        relearnt.reset();
+        let flat = play(&mut relearnt, &voice(15, 150.0, -45.0));
+        assert!(flat < 0.1, "{flat}");
     }
 
     #[test]

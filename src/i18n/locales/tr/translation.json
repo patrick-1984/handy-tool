@@ -2832,6 +2832,18 @@
       "autoLanguage": {
         "title": "Otomatik dil söylediğinizi korur",
         "description": "Dil Otomatik olduğunda çevrimiçi yazıya dökme (kendi API sunucunuz) artık dili sunucunun tanımasına izin veriyor. Önceden Otomatik \"İngilizce\" gönderiyordu ve Whisper diğer dilleri İngilizceye çeviriyordu. Çeviri yapamayan bir sunucu artık bunu bildiriyor."
+      },
+      "nvidiaEngine": {
+        "title": "NVIDIA bulut motoru",
+        "description": "Modeller'de NVIDIA'yı (Whisper large-v3, bulut) seçin ve NVIDIA API anahtarınızı Sağlayıcılar'a girin. Handy durdurduktan sonra kaydı kelimeler arasındaki duraklamalardan bölerek NVIDIA'ya gönderir; Whisper large-v3 ve Parakeet 1.1B multilingual hazır ayarları."
+      },
+      "pillBars": {
+        "title": "Hap görünür, çubukları hareket eder",
+        "description": "Hap, uzun bir boşta kalmanın ardından ilk kayıtta artık kaybolmuyor ve koyu bir kutu olarak görünmüyor. Ses çubukları kaydedileni (sistem sesi dahil) \"Çok sessiz\" uyarısıyla aynı ölçekte gösterir, bastığınız anda konuşmaya başlasanız bile."
+      },
+      "altGr": {
+        "title": "AltGr artık Alt kısayollarını çalıştırmıyor",
+        "description": "Windows'ta bir kısayoldaki Alt sol Alt tuşu demektir: AltGr ile € veya @ yazmak artık bir Alt ya da Ctrl+Alt kısayolunu çalıştırmaz."
       }
     },
     "installed": "Yüklü"

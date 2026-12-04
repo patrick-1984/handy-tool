@@ -2832,6 +2832,18 @@
       "autoLanguage": {
         "title": "Automatický jazyk zachová, co jste řekli",
         "description": "S jazykem nastaveným na Automaticky nyní online přepis (váš vlastní API server) nechá jazyk rozpoznat server. Dříve Automaticky posílalo „angličtina“ a Whisper pak ostatní jazyky překládal do angličtiny. Server, který neumí překládat, to nyní oznámí."
+      },
+      "nvidiaEngine": {
+        "title": "Cloudový engine NVIDIA",
+        "description": "Zvolte NVIDIA (Whisper large-v3, cloud) v Modelech a zadejte klíč API NVIDIA v Poskytovatelích. Handy po zastavení odešle nahrávku do NVIDIA, rozdělenou v pauzách mezi slovy; předvolby Whisper large-v3 a Parakeet 1.1B multilingual."
+      },
+      "pillBars": {
+        "title": "Pilulka se zobrazí a její sloupce se hýbou",
+        "description": "Pilulka už nechybí u prvního záznamu po dlouhé nečinnosti a neobjeví se jako tmavý čtverec. Její sloupce zvuku ukazují, co se nahrává (i zvuk systému), ve stejném měřítku jako upozornění „Příliš potichu“, i když začnete mluvit hned při stisknutí."
+      },
+      "altGr": {
+        "title": "AltGr už nespouští zkratky s Alt",
+        "description": "Ve Windows znamená Alt ve zkratce levý Alt: psaní ě, € nebo @ s AltGr už nespustí zkratku Alt ani Ctrl+Alt."
       }
     },
     "installed": "Nainstalovaná"

@@ -2832,6 +2832,18 @@
       "autoLanguage": {
         "title": "O idioma automático mantém o que você disse",
         "description": "Com o idioma em Automático, a transcrição online (seu próprio servidor de API) agora deixa o servidor reconhecer o idioma. Antes, Automático enviava \"inglês\" e o Whisper traduzia outros idiomas para o inglês. Um servidor que não consegue traduzir agora avisa."
+      },
+      "nvidiaEngine": {
+        "title": "Motor na nuvem da NVIDIA",
+        "description": "Escolha NVIDIA (Whisper large-v3, nuvem) em Modelos e insira sua chave de API da NVIDIA em Provedores. O Handy envia a gravação à NVIDIA depois que você para, cortada nas pausas entre palavras; predefinições para Whisper large-v3 e Parakeet 1.1B multilingual."
+      },
+      "pillBars": {
+        "title": "A pílula aparece e suas barras se movem",
+        "description": "A pílula não some mais na primeira gravação após muito tempo ociosa nem aparece como um quadrado escuro. Suas barras de som acompanham o que é gravado (inclusive o áudio do sistema), na mesma escala do aviso \"Muito baixo\", mesmo quando você fala no instante em que pressiona."
+      },
+      "altGr": {
+        "title": "AltGr não aciona mais atalhos com Alt",
+        "description": "No Windows, Alt em um atalho significa a tecla Alt esquerda: digitar € ou @ com AltGr não aciona mais um atalho Alt ou Ctrl+Alt."
       }
     },
     "installed": "Instalada"

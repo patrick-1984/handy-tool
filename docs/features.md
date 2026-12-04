@@ -1790,9 +1790,11 @@ once, and the text stays in the language you spoke.
 **The situation.** You want NVIDIA's hosted Whisper without running a model on your PC.
 **What Handy does.** Choose NVIDIA (Whisper large-v3, cloud) on Models and enter your NVIDIA
 API key. After you stop, Handy sends mono 16 kHz PCM audio to NVIDIA's hosted Riva Recognize
-service over TLS with negotiated HTTP/2. It divides recordings into pieces of at most 25 seconds
-and joins their text in order, keeping unary uploads short. Cuts can interrupt
-words, so text at a boundary may be less accurate. No audio is sent while you record, including
+service over TLS with negotiated HTTP/2. It divides recordings into pieces of at most 24 seconds,
+each cut at the quietest moment between 14 and 24 seconds into the piece (a pause between words
+when there is one) and followed by 1 second of silence, and joins their text in order. A piece
+that fails for a passing reason (network drop, busy service) is tried up to 3 times before the
+take fails; a refused key fails at once. No audio is sent while you record, including
 with Crash-Safe Recording on. The live text box is unavailable for this engine.
 Language follows `General › Language`: Auto sends `multi`, English sends `en-US`, Polish sends
 `pl-PL`. Regional defaults are `de: de-DE`, `fr: fr-FR`, `es: es-ES`, `it: it-IT`,

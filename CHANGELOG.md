@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.8.0] - 2026-12-04
 
 ### Added
 
@@ -12,6 +12,18 @@
 
 ### Fixed
 
+- **NVIDIA: a long recording is cut at pauses, not every 25 seconds mid-word.** Each piece now
+  ends at the quietest moment between 14 and 24 seconds in, followed by a second of silence so the
+  last word is kept. A piece that fails for a passing reason (network drop, busy service) is tried
+  up to 3 times instead of losing the whole take; a refused key still fails at once.
+- **Only the NVIDIA engine uses HTTP/2.** Turning HTTP/2 on for NVIDIA had made every other
+  connection (OpenRouter, post-processing, your API server, model downloads, updates) switch to
+  HTTP/2 wherever a server or proxy offered it; they stay on HTTP/1.1 as before.
+- **The sound bars move when you speak the moment you press.** Each take used to relearn the
+  room's noise from its first sound, so speech under way at the press counted as the room and the
+  bars stayed flat until the first pause. The room heard before the take is kept.
+- NVIDIA takes no longer show the API server's "cannot translate" notice, and History names the
+  NVIDIA preset (Whisper large-v3 / Parakeet 1.1B multilingual) instead of its Function ID.
 - **The pill was missing on the first take after Handy had been idle for hours.** Recording and
   transcription worked, but nothing showed on screen. The pill's page was told to show by a single
   message, which is lost if the page is asleep or not loaded yet (the most likely cause). The page

@@ -2832,6 +2832,18 @@
       "autoLanguage": {
         "title": "La langue automatique garde ce que vous avez dit",
         "description": "Avec la langue sur Automatique, la transcription en ligne (votre propre serveur API) laisse désormais le serveur reconnaître la langue. Avant, Automatique envoyait « anglais » et Whisper traduisait les autres langues en anglais. Un serveur qui ne sait pas traduire le signale désormais."
+      },
+      "nvidiaEngine": {
+        "title": "Moteur cloud NVIDIA",
+        "description": "Choisissez NVIDIA (Whisper large-v3, cloud) dans Modèles et saisissez votre clé API NVIDIA dans Fournisseurs. Handy envoie l'enregistrement à NVIDIA après l'arrêt, découpé aux pauses entre les mots ; préréglages Whisper large-v3 et Parakeet 1.1B multilingual."
+      },
+      "pillBars": {
+        "title": "La pastille s'affiche et ses barres bougent",
+        "description": "La pastille ne manque plus à la première prise après une longue inactivité et n'apparaît plus comme un carré sombre. Ses barres de son suivent ce qui est enregistré (audio système compris), sur la même échelle que l'avertissement « Trop bas », même si vous parlez dès l'appui."
+      },
+      "altGr": {
+        "title": "AltGr ne déclenche plus les raccourcis Alt",
+        "description": "Sous Windows, Alt dans un raccourci désigne la touche Alt gauche : taper € ou @ avec AltGr ne déclenche plus un raccourci Alt ou Ctrl+Alt."
       }
     },
     "installed": "Installée"

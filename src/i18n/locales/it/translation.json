@@ -2832,6 +2832,18 @@
       "autoLanguage": {
         "title": "La lingua automatica mantiene ciò che hai detto",
         "description": "Con la lingua su Automatica, la trascrizione online (il tuo server API) ora lascia che sia il server a riconoscere la lingua. Prima, Automatica inviava «inglese» e Whisper traduceva le altre lingue in inglese. Un server che non può tradurre ora lo segnala."
+      },
+      "nvidiaEngine": {
+        "title": "Motore cloud NVIDIA",
+        "description": "Scegli NVIDIA (Whisper large-v3, cloud) in Modelli e inserisci la chiave API NVIDIA in Provider. Handy invia la registrazione a NVIDIA dopo l'arresto, tagliata nelle pause tra le parole; preset per Whisper large-v3 e Parakeet 1.1B multilingual."
+      },
+      "pillBars": {
+        "title": "La pillola appare e le sue barre si muovono",
+        "description": "La pillola non manca più alla prima registrazione dopo una lunga inattività né appare come un riquadro scuro. Le barre del suono seguono ciò che viene registrato (anche l'audio di sistema), sulla stessa scala dell'avviso «Troppo basso», anche se parli appena premi."
+      },
+      "altGr": {
+        "title": "AltGr non attiva più le scorciatoie Alt",
+        "description": "Su Windows, Alt in una scorciatoia indica il tasto Alt sinistro: digitare € o @ con AltGr non attiva più una scorciatoia Alt o Ctrl+Alt."
       }
     },
     "installed": "Installata"

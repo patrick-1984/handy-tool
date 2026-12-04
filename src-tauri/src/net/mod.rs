@@ -293,8 +293,20 @@ fn ip_matches(ip: std::net::IpAddr, entry: &str) -> bool {
     }
 }
 
-/// Points a reqwest client at the chosen proxy.
+/// Points a reqwest client at the chosen proxy and keeps it on HTTP/1.1.
+///
+/// reqwest's `native-tls-alpn` feature (needed by the NVIDIA engine, which
+/// requires negotiated HTTP/2) is crate-wide: without `http1_only()` every
+/// client would offer h2 over TLS and switch to HTTP/2 wherever a server or a
+/// TLS-inspecting proxy offers it. Every client except NVIDIA's stays on the
+/// HTTP/1.1 it always used; NVIDIA builds on [`configure_proxy`] directly.
 pub fn configure(builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
+    configure_proxy(builder).http1_only()
+}
+
+/// Points a reqwest client at the chosen proxy without pinning the HTTP
+/// version. Only for clients that must negotiate HTTP/2 (NVIDIA gRPC).
+pub fn configure_proxy(builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
     match route() {
         Route::Default => builder,
         Route::Direct => builder.no_proxy(),
@@ -320,7 +332,10 @@ pub fn client() -> reqwest::Client {
             "HTTP client with the proxy settings failed ({}), using the default one",
             crate::utils::error_chain(&error)
         );
-        reqwest::Client::new()
+        reqwest::Client::builder()
+            .http1_only()
+            .build()
+            .unwrap_or_else(|_| reqwest::Client::new())
     })
 }
 

@@ -2832,6 +2832,18 @@
       "autoLanguage": {
         "title": "自動言語で話した内容がそのまま残ります",
         "description": "言語が「自動」のとき、オンライン文字起こし（独自の API サーバー）は言語の判定をサーバーに任せるようになりました。以前は「自動」で「英語」が送られ、Whisper が他の言語を英語に翻訳していました。翻訳できないサーバーはその旨を表示するようになりました。"
+      },
+      "nvidiaEngine": {
+        "title": "NVIDIA クラウドエンジン",
+        "description": "モデルで NVIDIA (Whisper large-v3、クラウド) を選び、プロバイダーで NVIDIA API キーを入力します。停止後、Handy は録音を単語間の間で区切って NVIDIA に送信します。Whisper large-v3 と Parakeet 1.1B multilingual のプリセットがあります。"
+      },
+      "pillBars": {
+        "title": "ピルが表示され、バーが動きます",
+        "description": "長時間アイドル後の最初の録音でピルが表示されない問題や、暗い四角で表示される問題を修正しました。サウンドバーは録音内容 (システム音声を含む) を「音が小さすぎます」のヒントと同じ尺度で表示し、押した瞬間に話し始めても動きます。"
+      },
+      "altGr": {
+        "title": "AltGr で Alt ショートカットが起動しなくなりました",
+        "description": "Windows では、ショートカットの Alt は左 Alt キーを意味します。AltGr で € や @ を入力しても Alt や Ctrl+Alt のショートカットは起動しません。"
       }
     },
     "installed": "インストール済み"
