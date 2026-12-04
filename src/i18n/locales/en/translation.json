@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr no longer runs Alt shortcuts",
         "description": "On Windows, Alt in a shortcut means the left Alt key: typing ą, ę, ś or € with AltGr no longer runs an Alt or Ctrl+Alt shortcut."
+      },
+      "liveWhisperFinish": {
+        "title": "Long Live takes finish at once",
+        "description": "A long take with the live text box on (or in Live mode) and a Whisper model no longer waits for the whole recording to be transcribed again after you stop: its text is settled at pauses as you speak."
       }
     },
     "installed": "Installed"

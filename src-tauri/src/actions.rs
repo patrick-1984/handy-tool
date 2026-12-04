@@ -89,6 +89,11 @@ const PREVIEW_MAX_UNSETTLED_SECS: f32 = 20.0;
 const PREVIEW_CONTEXT_SECS: f32 = 4.0;
 const PREVIEW_FINAL_CONTEXT_SECS: f32 = 8.0;
 const PREVIEW_CONTEXT_SLACK_SECS: f32 = 0.15;
+/// Engines without word timings (Whisper): the take's final text is settled at
+/// the first pause after this much speech, from one read of the whole stretch
+/// (see `LivePreview::clean`). Long enough for Whisper to read a clip well, as
+/// the chunked recording's own segments are.
+const CLEAN_MIN_SECS: f32 = 10.0;
 
 /// A word of the live preview and where its audio starts in the take's kept
 /// samples (None when the engine gives no word timings).
@@ -112,6 +117,18 @@ struct LivePreview {
     /// context and the words outside the window told apart.
     timed: bool,
     updates: usize,
+    /// Engines without word timings (Whisper): the take's text settled only at
+    /// pauses, one entry per stretch of at least CLEAN_MIN_SECS read whole. The
+    /// preview above may freeze mid-word (PREVIEW_MAX_WINDOW_SECS) and is not
+    /// used as the final text; this never is cut mid-word, so at stop only the
+    /// audio since `clean_until` needs reading instead of the whole take.
+    clean: Vec<String>,
+    clean_until: usize,
+    /// Where the last entry of `clean` starts: a short tail at stop is read
+    /// together with it (Whisper alone on a second of audio can invent words).
+    clean_last_from: Option<usize>,
+    /// A read of a clean stretch failed: the whole take is transcribed at stop.
+    clean_broken: bool,
 }
 
 impl LivePreview {
@@ -122,6 +139,33 @@ impl LivePreview {
             .map(|w| w.text.as_str())
             .collect::<Vec<_>>()
             .join(" ")
+    }
+
+    /// Settle the clean stretch `from..len` (see `clean`) with the words read
+    /// over all of it, or mark the take for a whole read when that read failed
+    /// (`None`). Too few words for the stretch: it stays open and is read again
+    /// with what follows, like the preview's own windows.
+    fn settle_clean(&mut self, read: Option<Vec<String>>, from: usize, len: usize) {
+        match read {
+            Some(words) => {
+                let secs = len.saturating_sub(from) as f32 / 16_000.0;
+                if window_settled(words.len(), secs, false) {
+                    if words.is_empty() {
+                        self.clean_last_from = None;
+                    } else {
+                        self.clean.push(words.join(" "));
+                        self.clean_last_from = Some(from);
+                    }
+                    self.clean_until = len;
+                }
+            }
+            None => {
+                debug!(
+                    "Live take: a clean stretch could not be read; the whole take is read at stop"
+                );
+                self.clean_broken = true;
+            }
+        }
     }
 
     /// Drop the newest word; returns where its audio starts. None when there is
@@ -143,6 +187,31 @@ fn window_settled(words: usize, window_secs: f32, last: bool) -> bool {
     last || window_secs < 0.6
         || window_secs > PREVIEW_MAX_UNSETTLED_SECS
         || words as f32 >= window_secs * PREVIEW_MIN_WORDS_PER_SEC
+}
+
+/// Whether `job` closes a clean stretch (LivePreview::clean) that began at
+/// `clean_until`: a pause (utterance end, never a mid-speech snapshot or the
+/// stop) after at least CLEAN_MIN_SECS, and no Undo press riding on it.
+fn clean_stretch_due(job: &LiveJob, clean_until: usize) -> bool {
+    job.utterance_ended
+        && !job.last
+        && job.undo == 0
+        && job.samples.len().saturating_sub(clean_until) as f32 / 16_000.0 >= CLEAN_MIN_SECS
+}
+
+/// Below this much audio since the last clean stretch, the stop reads it
+/// together with that stretch instead of on its own.
+const CLEAN_SHORT_TAIL_SECS: f32 = 3.0;
+
+/// Where a short tail at stop should be read from instead of `clean_until`:
+/// the start of the last clean stretch, which the read then replaces. None when
+/// the tail is long enough on its own or there is no stretch to read it with.
+fn tail_read_from(p: &LivePreview, total: usize) -> Option<usize> {
+    let tail_secs = total.saturating_sub(p.clean_until) as f32 / 16_000.0;
+    if tail_secs >= CLEAN_SHORT_TAIL_SECS || p.clean.is_empty() {
+        return None;
+    }
+    p.clean_last_from.filter(|&from| from < p.clean_until)
 }
 
 /// A snapshot of the take's kept audio for the live preview to catch up on.
@@ -2850,11 +2919,13 @@ impl ShortcutAction for TranscribeAction {
                 // (the last second or two). No second pass over the whole take —
                 // on a long take that took minutes. That holds only when the engine
                 // gives word timings (Parakeet): then windows are cut at word starts
-                // and read with context. Without timings a long window is frozen at
-                // whatever sample the snapshot ended on, usually mid-word, so the
-                // live text would be stitched from cut words; those takes, and any
-                // take whose preview has nothing, get the complete audio
-                // transcribed below, as before 1.13.
+                // and read with context. Without timings (Whisper) the preview is
+                // frozen at whatever sample a long window ended on, usually
+                // mid-word, so its text is not used; the take's text settled at
+                // pauses (LivePreview::clean) is, plus a read of the audio since
+                // the last of them (2.8.1; before, the whole take was read again).
+                // A failed read, an Undo press or an empty result get the complete
+                // audio transcribed below, as before 1.13.
                 // Only once no preview worker runs: a worker still busy after the
                 // waits above could change the preview while finish() reads it.
                 // Then the whole take is transcribed instead, which never touches
@@ -2863,14 +2934,21 @@ impl ShortcutAction for TranscribeAction {
                 if use_live && !worker_idle {
                     warn!("Live preview still busy at stop; transcribing the whole take instead");
                 }
+                // Engines without word timings (Whisper) deliver the text the
+                // take settled at its pauses, plus a read of the audio since the
+                // last one (finish_untimed), unless Undo was pressed (its cuts
+                // need the whole take read again).
                 let live_final = if use_live && worker_idle {
-                    live_session
-                        .as_ref()
-                        .filter(|session| session.has_word_timings())
-                        .and_then(|session| {
-                            let text = session.finish(samples.clone());
-                            (!text.trim().is_empty()).then_some(text)
-                        })
+                    live_session.as_ref().and_then(|session| {
+                        let text = if session.has_word_timings() {
+                            Some(session.finish(samples.clone()))
+                        } else if session.undo_used() {
+                            None
+                        } else {
+                            session.finish_untimed(&samples)
+                        };
+                        text.filter(|t| !t.trim().is_empty())
+                    })
                 } else {
                     None
                 };
@@ -3427,6 +3505,12 @@ impl LiveSession {
             .collect();
         p.frozen_until = samples;
         p.last_len = samples;
+        // That text came from whole chunks cut at pauses: settled for the final text too.
+        if !text.trim().is_empty() {
+            p.clean = vec![text.trim().to_string()];
+        }
+        p.clean_last_from = None;
+        p.clean_until = samples;
         p.updates += 1;
         let (index, text) = (p.updates, p.text());
         drop(p);
@@ -3455,8 +3539,10 @@ impl LiveSession {
         let read_from = if p.timed {
             p.frozen_until
                 .saturating_sub((PREVIEW_FINAL_CONTEXT_SECS * 16_000.0) as usize)
+        } else if p.clean_broken {
+            0
         } else {
-            p.frozen_until
+            p.clean_until
         };
         total.saturating_sub(read_from) as f32 / 16_000.0
     }
@@ -3506,6 +3592,50 @@ impl LiveSession {
             .lock()
             .unwrap_or_else(|p| p.into_inner())
             .text();
+        self.corrected(raw)
+    }
+
+    /// The take is over, on an engine without word timings: the text settled at
+    /// pauses (LivePreview::clean) plus one read of the audio since the last of
+    /// them, corrected like any transcription. None when a clean read failed or
+    /// the tail cannot be read: the caller then transcribes the whole take. Call
+    /// once the worker has stopped.
+    fn finish_untimed(&self, samples: &[f32]) -> Option<String> {
+        let (mut parts, mut from) = {
+            let p = self.preview.lock().unwrap_or_else(|p| p.into_inner());
+            if p.clean_broken || p.clean_until > samples.len() {
+                return None;
+            }
+            let (mut parts, mut from) = (p.clean.clone(), p.clean_until);
+            // A short tail is read with the stretch before it, which it replaces.
+            if let Some(last_from) = tail_read_from(&p, samples.len()) {
+                parts.pop();
+                from = last_from;
+            }
+            (parts, from)
+        };
+        from = from.min(samples.len());
+        if from < samples.len() {
+            let (words, _) = self.transcribe(&samples[from..], from)?;
+            let tail = words
+                .into_iter()
+                .map(|w| w.text)
+                .collect::<Vec<_>>()
+                .join(" ");
+            if !tail.trim().is_empty() {
+                parts.push(tail);
+            }
+        }
+        info!(
+            "Live take without word timings: {} stretch(es) settled at pauses, {:.1} s read at stop",
+            parts.len(),
+            samples.len().saturating_sub(from) as f32 / 16_000.0
+        );
+        Some(self.corrected(parts.join(" ")))
+    }
+
+    /// Custom Words and the filler filter, as any transcription gets them.
+    fn corrected(&self, raw: String) -> String {
         let settings = get_settings(&self.app);
         let corrected = if settings.custom_words.is_empty() {
             raw
@@ -3524,9 +3654,15 @@ impl LiveSession {
     /// then carry out the snapshot's undo presses.
     fn update(&self, job: LiveJob) {
         let len = job.samples.len();
-        let (from, last_len, timed) = {
+        let (from, last_len, timed, clean_until, clean_broken) = {
             let p = self.preview.lock().unwrap_or_else(|p| p.into_inner());
-            (p.frozen_until, p.last_len, p.timed)
+            (
+                p.frozen_until,
+                p.last_len,
+                p.timed,
+                p.clean_until,
+                p.clean_broken,
+            )
         };
         // Settling a window (utterance end, stop) reads the audio before it
         // along, for context; only the window's own words are kept.
@@ -3555,7 +3691,30 @@ impl LiveSession {
             None
         };
 
+        // Engines without word timings: at a pause after CLEAN_MIN_SECS of
+        // speech, settle the final text of the stretch since the last such pause
+        // from one read of all of it (LivePreview::clean). The preview's own read
+        // is reused when it covered exactly that stretch.
+        let untimed = !timed && !words.as_ref().is_some_and(|(_, t)| *t);
+        let clean_due = untimed && !clean_broken && clean_stretch_due(&job, clean_until);
+        let extra_clean = (clean_due && clean_until != from).then(|| {
+            self.transcribe(&job.samples[clean_until..], clean_until)
+                .map(|(words, _)| words.into_iter().map(|w| w.text).collect::<Vec<_>>())
+        });
+
         let mut p = self.preview.lock().unwrap_or_else(|p| p.into_inner());
+        let clean_read: Option<Option<Vec<String>>> = if !clean_due {
+            None
+        } else if let Some(read) = extra_clean {
+            Some(read)
+        } else {
+            // The preview read this very stretch (from == clean_until).
+            Some(match &words {
+                Some((w, _)) => Some(w.iter().map(|w| w.text.clone()).collect()),
+                None if len == p.last_len => Some(p.tail.iter().map(|w| w.text.clone()).collect()),
+                None => None,
+            })
+        };
         let window_secs = (len - from.min(len)) as f32 / 16_000.0;
         // Too few words for this much speech: probably misheard for want of
         // context, so keep the window open — the next read takes in more.
@@ -3607,6 +3766,9 @@ impl LiveSession {
                 p.frozen_until = len;
             }
             None => {}
+        }
+        if let Some(read) = clean_read {
+            p.settle_clean(read, clean_until, len);
         }
 
         let mut cut = None;
@@ -4395,5 +4557,89 @@ mod live_preview_tests {
         assert!(window_settled(0, 5.5, true));
         assert!(window_settled(0, 25.0, false));
         assert!(window_settled(0, 0.4, false));
+    }
+}
+
+#[cfg(test)]
+mod live_clean_tests {
+    use super::{CLEAN_MIN_SECS, LiveJob, LivePreview, clean_stretch_due, tail_read_from};
+
+    const SEC: usize = 16_000;
+
+    fn job(len: usize, utterance_ended: bool, undo: usize, last: bool) -> LiveJob {
+        LiveJob {
+            samples: vec![0.0; len],
+            utterance_ended,
+            undo,
+            last,
+        }
+    }
+
+    fn words(n: usize) -> Option<Vec<String>> {
+        Some((0..n).map(|i| format!("w{i}")).collect())
+    }
+
+    #[test]
+    fn a_stretch_closes_only_at_a_pause_after_enough_speech() {
+        let min = (CLEAN_MIN_SECS as usize) * SEC;
+        assert!(clean_stretch_due(&job(min, true, 0, false), 0));
+        // Too short since the last stretch.
+        assert!(!clean_stretch_due(&job(min - 1, true, 0, false), 0));
+        assert!(!clean_stretch_due(
+            &job(min + 5 * SEC, true, 0, false),
+            6 * SEC
+        ));
+        // A mid-speech snapshot is never a cut point, however long.
+        assert!(!clean_stretch_due(&job(60 * SEC, false, 0, false), 0));
+        // The stop and an Undo press are not either.
+        assert!(!clean_stretch_due(&job(60 * SEC, true, 0, true), 0));
+        assert!(!clean_stretch_due(&job(60 * SEC, true, 1, false), 0));
+        // A recorder cut shortened the take below the stretch start.
+        assert!(!clean_stretch_due(&job(SEC, true, 0, false), 20 * SEC));
+    }
+
+    #[test]
+    fn settled_stretches_join_in_order_and_move_the_start() {
+        let mut p = LivePreview::default();
+        p.settle_clean(words(30), 0, 12 * SEC);
+        p.settle_clean(words(40), 12 * SEC, 27 * SEC);
+        assert_eq!(p.clean.len(), 2);
+        assert_eq!(p.clean_until, 27 * SEC);
+        assert!(p.clean[0].starts_with("w0") && p.clean[1].ends_with("w39"));
+        assert!(!p.clean_broken);
+    }
+
+    #[test]
+    fn too_few_words_keep_the_stretch_open() {
+        let mut p = LivePreview::default();
+        // 2 words for 12 s of speech: probably misheard without what follows.
+        p.settle_clean(words(2), 0, 12 * SEC);
+        assert!(p.clean.is_empty());
+        assert_eq!(p.clean_until, 0);
+    }
+
+    #[test]
+    fn a_short_tail_is_read_with_the_stretch_before_it() {
+        let mut p = LivePreview::default();
+        p.settle_clean(words(30), 0, 12 * SEC);
+        p.settle_clean(words(40), 12 * SEC, 27 * SEC);
+        // 1 s after the last stretch: read from 12 s, replacing it.
+        assert_eq!(tail_read_from(&p, 28 * SEC), Some(12 * SEC));
+        // 5 s after it: long enough on its own.
+        assert_eq!(tail_read_from(&p, 32 * SEC), None);
+        // No stretch yet: the tail is the whole take anyway.
+        assert_eq!(tail_read_from(&LivePreview::default(), SEC), None);
+        // The last stretch was silence (nothing kept): nothing to replace.
+        p.settle_clean(Some(Vec::new()), 27 * SEC, 30 * SEC);
+        assert_eq!(tail_read_from(&p, 31 * SEC), None);
+    }
+
+    #[test]
+    fn a_failed_read_sends_the_take_to_a_whole_read() {
+        let mut p = LivePreview::default();
+        p.settle_clean(words(30), 0, 12 * SEC);
+        p.settle_clean(None, 12 * SEC, 25 * SEC);
+        assert!(p.clean_broken);
+        assert_eq!(p.clean_until, 12 * SEC);
     }
 }

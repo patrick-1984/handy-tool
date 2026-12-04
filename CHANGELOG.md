@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.8.1] - 2026-12-04
+
+### Fixed
+
+- **A long Live take with a Whisper model no longer waits for the whole take to be transcribed
+  again after you stop.** A Live take (also any take while the live text box is on) with a model
+  that gives no word timings (Whisper, e.g. turbo) threw the live text away at stop and read the
+  whole recording once more: 11 seconds after a 2-minute take. The take's text is now settled at
+  pauses as you speak (each stretch of 10 seconds or more read whole, never cut mid-word), so at
+  stop only the last few seconds are read. A failed read, Undo last word, or an empty result still
+  get the whole take read, as before. Parakeet takes are unchanged.
+
 ## [2.8.0] - 2026-12-04
 
 ### Added

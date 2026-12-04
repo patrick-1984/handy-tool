@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr nie uruchamia już skrótów z Alt",
         "description": "W Windows Alt w skrócie oznacza lewy Alt: pisanie ą, ę, ś lub € z AltGr nie uruchamia już skrótu Alt ani Ctrl+Alt."
+      },
+      "liveWhisperFinish": {
+        "title": "Długie nagrania na żywo kończą się od razu",
+        "description": "Długie nagranie z włączonym polem tekstu na żywo (lub w trybie na żywo) i modelem Whisper nie czeka już po zatrzymaniu na ponowną transkrypcję całości: tekst jest ustalany w pauzach, gdy mówisz."
       }
     },
     "installed": "Zainstalowana"

@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr už nespouští zkratky s Alt",
         "description": "Ve Windows znamená Alt ve zkratce levý Alt: psaní ě, € nebo @ s AltGr už nespustí zkratku Alt ani Ctrl+Alt."
+      },
+      "liveWhisperFinish": {
+        "title": "Dlouhé živé záznamy skončí hned",
+        "description": "Dlouhý záznam se zapnutým polem živého textu (nebo v živém režimu) a modelem Whisper už po zastavení nečeká na nový přepis celé nahrávky: text se ustálí v pauzách, zatímco mluvíte."
       }
     },
     "installed": "Nainstalovaná"

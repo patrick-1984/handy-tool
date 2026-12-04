@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr không còn kích hoạt phím tắt Alt",
         "description": "Trên Windows, Alt trong phím tắt là phím Alt bên trái: gõ € hoặc @ bằng AltGr không còn kích hoạt phím tắt Alt hay Ctrl+Alt."
+      },
+      "liveWhisperFinish": {
+        "title": "Bản ghi trực tiếp dài hoàn tất ngay",
+        "description": "Bản ghi dài khi bật hộp văn bản trực tiếp (hoặc ở chế độ Trực tiếp) với mô hình Whisper không còn phải chờ chép lại toàn bộ sau khi dừng: văn bản được chốt tại các khoảng lặng khi bạn nói."
       }
     },
     "installed": "Đã cài"

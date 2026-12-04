@@ -37,6 +37,10 @@ interface Item {
  */
 const RELEASES: { version: string; items: Item[] }[] = [
   {
+    version: "2.8.1",
+    items: [{ key: "liveWhisperFinish" }],
+  },
+  {
     version: "2.8.0",
     items: [
       { key: "nvidiaEngine", section: "models" },

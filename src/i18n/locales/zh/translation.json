@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr 不再触发 Alt 快捷键",
         "description": "在 Windows 上，快捷键中的 Alt 指左 Alt 键：用 AltGr 输入 € 或 @ 不再触发 Alt 或 Ctrl+Alt 快捷键。"
+      },
+      "liveWhisperFinish": {
+        "title": "长时间实时录音即刻完成",
+        "description": "在打开实时文本框（或实时模式）并使用 Whisper 模型进行长时间录音时，停止后不再需要等待整段录音重新转写：文本会在你说话时于停顿处确定。"
       }
     },
     "installed": "已安装"

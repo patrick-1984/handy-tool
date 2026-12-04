@@ -2844,6 +2844,10 @@
       "altGr": {
         "title": "AltGr non attiva più le scorciatoie Alt",
         "description": "Su Windows, Alt in una scorciatoia indica il tasto Alt sinistro: digitare € o @ con AltGr non attiva più una scorciatoia Alt o Ctrl+Alt."
+      },
+      "liveWhisperFinish": {
+        "title": "Le lunghe registrazioni dal vivo finiscono subito",
+        "description": "Una lunga registrazione con la casella di testo dal vivo attiva (o in modalità Dal vivo) e un modello Whisper non aspetta più, dopo l'arresto, che tutto venga trascritto di nuovo: il testo viene fissato nelle pause mentre parli."
       }
     },
     "installed": "Installata"
