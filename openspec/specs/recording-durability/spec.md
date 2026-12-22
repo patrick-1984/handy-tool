@@ -8,23 +8,23 @@ This capability keeps what the user said safe on disk: speech is written while i
 
 ### Requirement: Speech is written to disk while the user speaks
 
-With crash-safe recording on, which is the default, Handy SHALL write the recorded speech of every take to the recordings folder while the user is still speaking, so that a crash costs no more than about the last second.
+With crash-safe recording on, which is the default, Handy SHALL write the speech it records to the recordings folder about every half second while the user is still speaking. As long as the folder can be written, a crash of Handy costs no more than about the last second; after a power cut more can be missing.
 
 #### Scenario: Every half second of speech is a complete page on disk
 
 <!-- rule: T-247 -->
 
-- **WHEN** a crash-safe take records
+- **WHEN** a crash-safe take records and the recordings folder can be written
 - **THEN** About every 0.5 s of recorded speech is written as a complete page and handed to the operating system at once.
-- **NEVER** A crash of Handy loses more than about a second of speech.
+- **NEVER** A crash of Handy then loses more than about a second of recorded speech.
 
 #### Scenario: A fresh install has crash-safe recording switched on
 
 <!-- rule: D-338 -->
 
 - **WHEN** Handy is installed fresh, or the settings hold no choice for crash-safe recording
-- **THEN** Speech is written to disk while the user speaks.
-- **NEVER** A crash loses the whole take by default.
+- **THEN** Speech is written to disk while the user speaks, as long as the recordings folder can be written.
+- **NEVER** With untouched settings crash-safe recording is off.
 
 #### Scenario: The switch in History decides about the next take
 
@@ -88,15 +88,15 @@ With crash-safe recording on, which is the default, Handy SHALL write the record
 
 ### Requirement: An interrupted recording comes back at the next start
 
-When Handy was ended while a take was recorded with crash-safe recording on, the next start SHALL try to repair every piece that holds sound, put the pieces together and list the recording once in History, ready to be transcribed again. A recording that cannot be repaired SHALL never keep Handy from starting.
+When Handy was ended while a take was recorded with crash-safe recording on, the next start SHALL try to repair the unfinished piece, put all pieces together and list the recording once in History, ready to be transcribed again. A piece that holds no complete stretch of sound is removed. A recording that cannot be repaired SHALL never keep Handy from starting.
 
 #### Scenario: Every complete page of a cut-off file is kept
 
 <!-- rule: T-251 -->
 
 - **WHEN** a recording file was cut off by a crash
-- **THEN** The repair keeps every complete page, cuts the file at the end of the last one and closes it properly.
-- **NEVER** The whole file is refused.
+- **THEN** The repair keeps every complete page up to the first damaged spot, cuts the file there and closes it properly.
+- **NEVER** A file with complete pages of sound is refused because its end is torn.
 
 #### Scenario: A repaired file ends the way a finished one does
 
@@ -160,23 +160,23 @@ When Handy was ended while a take was recorded with crash-safe recording on, the
 
 ### Requirement: Handy touches only files it made itself
 
-In the recordings folder, which users also keep files of their own in, Handy SHALL rename, join, replace or delete only files that carry its own names, and SHALL give a saved or recovered WAV file a free name instead of writing over an existing one.
+In the recordings folder, which users also keep files of their own in, Handy SHALL by itself rename, join, replace or delete only files whose names follow its own pattern, such as handy-{time}.opus; only the restore of a backup also replaces .opus and .ogg files with other names. A saved or recovered WAV file SHALL get a free name instead of writing over an existing one.
 
 #### Scenario: Recovery leaves the user's files in the folder alone
 
 <!-- rule: D-124 -->
 
 - **WHEN** Handy looks through the recordings folder for interrupted recordings at start
-- **THEN** Only files with Handy's own recording names are renamed or removed.
-- **NEVER** A file of the user in that folder is touched.
+- **THEN** Only files whose names follow Handy's own pattern for recordings are repaired, renamed, joined or removed; the name alone decides.
+- **NEVER** A file with any other name is changed or removed.
 
 #### Scenario: Old interrupted WAV files are known by their name
 
 <!-- rule: F-393 -->
 
 - **WHEN** the start looks for interrupted WAV recordings of older versions
-- **THEN** Only handy-*.recording.wav is touched.
-- **NEVER** Another file of the user is renamed or deleted.
+- **THEN** Handy tries to repair only files named handy-*.recording.wav, and gives a recovered recording a .wav name that is still free; the name alone decides.
+- **NEVER** A file with another name is changed by this step.
 
 #### Scenario: The pieces of a take carry the time and a number
 
@@ -370,7 +370,7 @@ When the file of a take cannot be made, Handy SHALL go on recording and transcri
 
 ### Requirement: The text of a take lies beside its recording
 
-While the option is on, which is the default, each take saved with a text SHALL get a text file with the name of its recording and its transcript, as it was before any AI post-processing. Handy SHALL never replace a file the user made or edited.
+While the option is on, which is the default, Handy SHALL write the transcript of a take that is saved with a text, as it was before any AI post-processing, into a text file with the name of its recording, unless a file with that name is already there or the file cannot be written. Handy SHALL replace an existing text file only when it still holds the earlier text from History, apart from blanks and line breaks at its ends.
 
 #### Scenario: Text files are on by default
 
@@ -416,7 +416,7 @@ While the option is on, which is the default, each take saved with a text SHALL 
 
 - **WHEN** Handy is about to change or remove the text file of a take
 - **THEN** It counts as Handy's only when its content is exactly the text of the History row, apart from blanks and line breaks at its ends.
-- **NEVER** A file the user edited is changed or removed.
+- **NEVER** A file whose text the user changed, by more than blanks and line breaks at its ends, is changed or removed.
 
 #### Scenario: A text file that cannot be written does not cost the take
 
@@ -450,7 +450,7 @@ After 'Transcribe again' Handy SHALL bring its own text file in line with the ne
 
 <!-- rule: D-139 -->
 
-- **WHEN** "Transcribe again" gives new text and the user changed the text file
+- **WHEN** "Transcribe again" gives new text and the user changed the text file by more than blanks and line breaks at its ends
 - **THEN** The user's file stays as it is.
 
 #### Scenario: No file is made when the option is off

@@ -8,13 +8,13 @@ How Handy Tool is built from its source, checked, signed and published for Windo
 
 ### Requirement: Nothing is signed or published without a person's approval
 
-Publishing a release SHALL start the build, and only a person's approval SHALL let the finished files be signed and attached. Code from the project and its dependencies SHALL never run beside the signing key before that approval.
+Publishing a release SHALL start the build. As long as the release environment of the repository asks for a reviewer, only that person's approval SHALL let the finished files be signed and attached. The jobs that build Handy SHALL never get the signing key.
 
 #### Scenario: Builds finished: signing and publishing wait for an approval
 
 <!-- rule: P-194 -->
 
-- **WHEN** The builds are finished
+- **WHEN** The builds are finished, and the release environment of the repository asks for a reviewer
 - **THEN** Signing and publishing wait for a person's approval.
 - **NEVER** Files are signed without approval.
 
@@ -128,7 +128,7 @@ The release workflow SHALL mark a release, published as a pre-release first, as 
 
 ### Requirement: Every release carries the version and the key that installed copies expect
 
-The publish step SHALL refuse files of another version, a missing key, or a signature that installed copies would reject.
+The publish step SHALL refuse installers whose file name does not carry the released version, SHALL stop when the signing key is missing, and SHALL stop when the Windows installer was signed with another key than the one built into the released version.
 
 #### Scenario: Signing key missing: the publish fails with a clear message
 
@@ -142,9 +142,9 @@ The publish step SHALL refuse files of another version, a missing key, or a sign
 
 <!-- rule: P-199 -->
 
-- **WHEN** The key that signed the installer is not the one whose public half is built into the app
-- **THEN** The publish stops.
-- **NEVER** Every installed copy refuses all further updates.
+- **WHEN** The key that signed the installer is not the one whose public half is built into the released version
+- **THEN** The publish stops before any file is attached to the release.
+- **NEVER** An installer that the released version itself would not trust is attached.
 
 #### Scenario: A file without the released version in its name: the publish stops
 
@@ -523,13 +523,13 @@ Released packages SHALL NOT be tuned to the processor of the machine that built 
 
 ### Requirement: The released program contains every part it needs
 
-A released program SHALL contain all pages, all speech engines and the project's own copies of the libraries it changed, and SHALL be an optimised release build. Pages that cannot be built SHALL stop the build.
+A released program SHALL contain all pages, the speech engines Whisper, Parakeet, Moonshine and SenseVoice and the project's own copies of the libraries it changed, and SHALL be an optimised release build. Pages that cannot be built SHALL stop the build.
 
 #### Scenario: Libraries updated: the project's own whisper.cpp is still built in
 
 <!-- rule: K6-094 -->
 
-- **WHEN** The libraries are updated and Handy is built
+- **WHEN** The libraries are updated while the project still asks for whisper-rs 0.15, the version of its own copy, and Handy is built
 - **THEN** The copy of whisper.cpp in the project is still the one that is built in, for whisper-rs and for whisper-rs-sys.
 - **NEVER** The changes for PCs without a Vulkan driver and for older processors are gone without an error, and Handy does not start there.
 
@@ -905,15 +905,15 @@ The build, check and test scripts for Windows SHALL look for the Visual Studio b
 
 ### Requirement: Secrets stay out of the repository and pull requests are checked for format
 
-Keys and passwords SHALL be left out when files are added to the public repository, and the format of a pull request SHALL be checked.
+Files with the usual names of keys and passwords, such as *.key, *.pem, *.password and .env, SHALL be left out when all files are added to the public repository, and the format of a pull request SHALL be checked.
 
 #### Scenario: Key, password or .env file in the clone: it is not added to a commit
 
 <!-- rule: H5-015 -->
 
 - **WHEN** a file ending in .key, .password, .pem, .pfx or .p12, an .env file, .npmrc, credentials.json or the folder .keys lies in the clone when everything is added to a commit
-- **THEN** It is left out; only .env.example may go in.
-- **NEVER** A signing key or password reaches the public repository.
+- **THEN** It is left out unless somebody adds it by force. Of the .env files only .env.example may go in.
+- **NEVER** A file with one of these names gets into a commit by accident.
 
 #### Scenario: Pull request opened or changed: the code format is checked
 

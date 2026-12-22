@@ -8,15 +8,15 @@ History is the library of finished takes: it lists them, finds them by text, dat
 
 ### Requirement: A finished take is in History before its text is delivered
 
-Handy SHALL save a finished take to History first and paste or type its text only after that, so that the text is still there when the delivery fails or is interrupted. Only a very short take without text and without an error is dropped.
+Handy SHALL first try to save a finished take to History and paste or type its text only after that, so that a saved text is still there when the delivery fails or is interrupted. If saving fails, the text is delivered all the same. No row is made for a take without any sound, for one under 1 second without text and without an error, and for one that Cancel discarded.
 
-#### Scenario: The History row is written before the delivery starts
+#### Scenario: The History row comes before the delivery
 
 <!-- rule: D-148 -->
 
 - **WHEN** A take has been turned into text, in one go or in pieces
-- **THEN** Its History row is written before the text is delivered.
-- **NEVER** A failed delivery, or a crash during the paste, loses the text because no row exists yet.
+- **THEN** Handy waits until its History row is written, or until writing it has failed, and only then delivers the text.
+- **NEVER** The delivery starts while the History row is still being written.
 
 #### Scenario: A take read in pieces is kept when it is long enough, has text or failed
 
@@ -42,13 +42,13 @@ Handy SHALL save a finished take to History first and paste or type its text onl
 - **THEN** The take is saved from memory as a .wav file and its row points to that file.
 - **NEVER** The History row points at nothing.
 
-#### Scenario: A take that a crash cut off appears in History at the next start
+#### Scenario: After a crash the next start tries to bring the saved part of the take into History
 
 <!-- rule: P-036 -->
 
 - **WHEN** Handy starts after it crashed or was ended by force while a take was being recorded with Crash-Safe Recording switched on
-- **THEN** Left-over recordings that hold sound are put into History without a text, ready to be transcribed again; a failure of this step is logged and the start goes on.
-- **NEVER** A crash while recording loses the take, or the recovery stops the start.
+- **THEN** Handy tries to repair the recording up to the last part that reached the disk (one is written about every half second) and to add it to History without a text, ready to be transcribed again; when that fails, the start goes on.
+- **NEVER** A recovery that fails stops the start of Handy.
 
 #### Scenario: A new recording never overwrites an older file
 

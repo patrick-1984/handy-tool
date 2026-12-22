@@ -11,8 +11,9 @@ starts with that test.
 ## How exact the wording is
 
 An independent reviewer compared 40 scenarios picked at random with the source. 26 were exact and 14 needed a
-correction, most of them a detail that was said too broadly. Those are corrected. Expect the same among the scenarios nobody
-has compared a second time: when a scenario and the source disagree, look at both before you change either.
+correction, most of them a detail that was said too broadly. After that, all 156 critical scenarios (lost data, a
+crash, privacy) were compared once more in the same strict way, and 129 of them or their requirement got a narrower
+wording. Expect similar slips in the other scenarios: when a scenario and the source disagree, look at both before you change either.
 
 ## Left out until settled
 

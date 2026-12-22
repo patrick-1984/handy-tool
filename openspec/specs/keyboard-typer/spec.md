@@ -8,14 +8,14 @@ The Keyboard Typer types a text that the user supplies as single key presses int
 
 ### Requirement: The text to type is not saved
 
-The Keyboard Typer SHALL keep the text, which is often a password, for the running app only. It SHALL never save that text in a setting, in History or in a backup.
+The Keyboard Typer SHALL hold the text, which is often a password, in memory for typing, and SHALL never save it in a setting, in History or in a backup. With the log level on Info, the default, the log SHALL say no more about the text than how many characters it has.
 
-#### Scenario: Handy forgets the text when it ends
+#### Scenario: After a restart the Keyboard Typer is empty
 
 <!-- rule: F-312 -->
 
 - **WHEN** A text (often a password) is in the Keyboard Typer
-- **THEN** Handy holds it in memory for typing and no longer knows it after a restart.
+- **THEN** Handy holds it in memory for typing, and after a restart the field is empty and there is nothing to type.
 - **NEVER** It is in the settings, in History or in a backup.
 
 #### Scenario: The log line about a finished run holds only the number of characters

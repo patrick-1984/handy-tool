@@ -8,7 +8,7 @@ Dictation through hosted services: an OpenAI-compatible API server, NVIDIA and O
 
 ### Requirement: Speech and keys go only to the service the user chose
 
-Handy SHALL send speech and a key only to the online service that is chosen for that work, be it as dictation model, as backup model or for files, and SHALL keep the key out of logs and messages. As dictation model, OpenRouter and NVIDIA SHALL get no sound before the take was stopped.
+Handy SHALL send speech and a key only to the online service that is chosen for that work, be it as dictation model, as backup model, for files or for speakers, and SHALL keep the key out of logs and messages. When OpenRouter or NVIDIA is the dictation model as a take starts, it SHALL get no sound before the take was stopped.
 
 #### Scenario: Sound for NVIDIA goes to NVIDIA with the NVIDIA key
 

@@ -8,7 +8,7 @@ Turns the recording of a take into its text. It covers reading a take in pieces 
 
 ### Requirement: Longer takes are read in pieces while the user speaks
 
-When a take is not live and crash-safe recording is on, Handy SHALL cut it into pieces, at pauses where there are any, and read them in the background during the recording, so that little is left to do at the stop. OpenRouter and NVIDIA get nothing before the stop. No piece is lost or mixed with another take.
+When a take is not live and crash-safe recording is on, Handy SHALL cut a longer take into pieces, at pauses where there are any, and read them in the background during the recording, so that little is left to do at the stop. When OpenRouter or NVIDIA is the dictation model as the take starts, no sound is sent before the stop. The pieces SHALL keep their order and never mix with another take.
 
 #### Scenario: The reading does not wait for the ten-minute files
 
@@ -52,8 +52,8 @@ When a take is not live and crash-safe recording is on, Handy SHALL cut it into 
 <!-- rule: T-204 -->
 
 - **WHEN** a take that is read in pieces stops
-- **THEN** The speech since the last cut becomes the last piece.
-- **NEVER** The end of the take is not transcribed.
+- **THEN** The speech that was kept since the last cut, if there is any, becomes the last piece, without waiting for a pause.
+- **NEVER** This speech is left unread because no pause followed it.
 
 #### Scenario: A piece is counted before anyone works on it
 
@@ -69,7 +69,7 @@ When a take is not live and crash-safe recording is on, Handy SHALL cut it into 
 
 - **WHEN** several pieces are ready at once
 - **THEN** They are read one at a time.
-- **NEVER** A piece fails because the engine was busy.
+- **NEVER** A piece fails because another piece is being read.
 
 #### Scenario: Nothing of the take before gets into a new take
 
@@ -147,13 +147,13 @@ When a take that is read in pieces stops, Handy SHALL wait for the pieces that a
 
 ### Requirement: Failed online pieces get a second try
 
-When a request to API Transcription or to the user's own STT server failed for some pieces of a take, Handy SHALL keep their audio and send exactly these pieces once more after the stop, for a limited time. A second try that works leaves no warning behind.
+When a piece of a take got no text because the request to API Transcription or to the user's own STT server failed and no backup model could read it, Handy SHALL keep its audio and send it once more after the stop, for a limited time, unless the take was cancelled or the wait for the pieces hit its 15-minute limit. A piece whose second try works SHALL not be reported as missing.
 
 #### Scenario: A piece that failed is remembered by its number
 
 <!-- rule: T-069 -->
 
-- **WHEN** a piece cannot be transcribed
+- **WHEN** a piece that is read during the recording cannot be transcribed, neither by the dictation model nor by a backup model
 - **THEN** Its number is noted as failed; a piece without speech is not a failure.
 - **NEVER** A failed piece counts as silence.
 
@@ -213,15 +213,15 @@ When a request to API Transcription or to the user's own STT server failed for s
 
 ### Requirement: Missing pieces are reported and the recording is kept
 
-When pieces of a take have no text, Handy SHALL deliver what it has and say how many are missing; when there is no text at all because the engine failed, it says why. The recording stays in History, where it can be transcribed again.
+When pieces of a take that was not cancelled failed or have no result, Handy SHALL deliver the text it has and say how many pieces are missing; when there is no text at all because the engine failed, it says why. The recording SHALL be saved to History, where it can be transcribed again for as long as the History rules keep it.
 
-#### Scenario: Every piece without a text counts as missing
+#### Scenario: A piece without a result counts as missing, a silent one does not
 
 <!-- rule: T-088 -->
 
 - **WHEN** the text of a take in pieces is put together
-- **THEN** Pieces without a result and failed pieces are counted as missing.
-- **NEVER** A gap is passed off as complete text.
+- **THEN** Pieces without a result and failed pieces are counted as missing; a piece that was read without an error and gave no words is not.
+- **NEVER** A failed or unfinished piece is left out of the count.
 
 #### Scenario: Some pieces are missing: the text comes with a warning
 
@@ -251,8 +251,8 @@ When pieces of a take have no text, Handy SHALL deliver what it has and say how 
 <!-- rule: T-138 -->
 
 - **WHEN** a take that is read in one go, or a live take without any live text, cannot be transcribed
-- **THEN** Its audio is saved to History however short it is, and Handy waits until it is saved.
-- **NEVER** The recording is lost.
+- **THEN** Its audio is saved to History however short it is, unless it holds nothing but digital silence, and Handy waits until the saving is done.
+- **NEVER** The recording is thrown away because the take was short.
 
 #### Scenario: An error of a local engine is not an empty text
 
@@ -315,7 +315,7 @@ Handy SHALL read a take with the model the user chose, or with a backup model th
 
 ### Requirement: The engine hears the whole ending and its text is cleaned up
 
-Before the dictation model on this PC reads a take, Handy SHALL add silence behind the audio so that the last word is not cut off. The language stays open when it is to be detected, and Custom Words and the removal of filler words are applied to the text of every engine.
+Before a dictation model that runs inside Handy reads a take, Handy SHALL add 1 s of silence behind the audio, so that the engine can hear the last word to its end. The language stays open when it is to be detected. Custom Words and the removal of filler words SHALL be applied to the text of every engine, except for preview words that are delivered because the last reading failed.
 
 #### Scenario: One second of silence is added for engines on the PC
 
@@ -323,7 +323,7 @@ Before the dictation model on this PC reads a take, Handy SHALL add silence behi
 
 - **WHEN** the dictation model runs inside Handy (Whisper, Parakeet, Moonshine, SenseVoice) and reads a take or a piece
 - **THEN** 1 s of silence is added at the end.
-- **NEVER** The last word is lost because the audio ends in the middle of it.
+- **NEVER** The audio of a take or a piece reaches such an engine without this silence behind it.
 
 #### Scenario: The added silence does not change the audio before it
 

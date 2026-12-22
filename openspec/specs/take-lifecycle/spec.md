@@ -8,7 +8,7 @@ How one dictation take begins, runs and ends: which shortcut starts it and which
 
 ### Requirement: Any take shortcut finishes the running take
 
-Four shortcuts control takes. Handy SHALL start a take with one of them when nothing is running (with Transcribe & Submit only when it is set so), and a press of Transcribe, Transcribe with post-processing or Transcribe & Submit SHALL finish a running take, whichever of the four started it.
+Four shortcuts control takes. When nothing is running and no update is being installed, Handy SHALL try to start a take with each of them (with Transcribe & Submit only when it is set so). While a take is recording, a press of Transcribe, Transcribe with post-processing or Transcribe & Submit SHALL finish it, whichever of the four started it. A repeat of the same press within 30 ms does not count.
 
 #### Scenario: Exactly four shortcuts start and finish takes
 
@@ -30,20 +30,20 @@ Four shortcuts control takes. Handy SHALL start a take with one of them when not
 <!-- rule: T-013 -->
 
 - **WHEN** A take is finished with another shortcut than the one that started it
-- **THEN** The recorder is stopped under the shortcut that started the take, and that shortcut also decides whether the text is post-processed.
+- **THEN** The recorder is stopped under the shortcut that started the take, and that shortcut also decides whether post-processing is tried.
 - **NEVER** The recorder does not recognise the finishing shortcut and goes on recording.
 
 ### Requirement: Transcribe & Submit sends the text and starts a take only as chosen
 
-Finishing a take with Transcribe & Submit SHALL paste the text and press the submit key set for this shortcut. What the shortcut does while no take runs SHALL follow the user's choice.
+Finishing a take with Transcribe & Submit SHALL use the paste method and submit key set for this shortcut. The key follows once the text went out; it is not pressed when the paste method is None, the take gave no text or was cancelled, or, on Windows, another window came to the front meanwhile. What the shortcut does while no take runs SHALL follow the user's choice.
 
 #### Scenario: Finishing with Transcribe & Submit uses its own delivery settings
 
 <!-- rule: T-014 -->
 
 - **WHEN** A take is recording, whichever shortcut started it, and Transcribe & Submit is pressed
-- **THEN** The take stops and its text is delivered with the paste method, submit key, clipboard handling and restore delay set for Transcribe & Submit.
-- **NEVER** The text is pasted and the submit key is left out.
+- **THEN** The take stops, and text that is delivered goes out with the paste method, submit key, clipboard handling and restore delay set for Transcribe & Submit; a separate restore delay set for remote-desktop windows wins there.
+- **NEVER** The submit key is left out although the text was pasted and its window is still in front.
 
 #### Scenario: By default the first press starts a normal take
 
@@ -85,14 +85,14 @@ Finishing a take with Transcribe & Submit SHALL paste the text and press the sub
 
 ### Requirement: Push-to-talk records exactly while the key is held
 
-Holding the push-to-talk key SHALL record and letting it go SHALL end that take, also on Linux, where a held key can report releases of its own.
+When no take runs and the microphone can be opened, holding the push-to-talk key SHALL record, and letting it go SHALL end that take unless another shortcut has already ended it. On Linux, where a held key can report releases of its own, a release counts when no new press follows within about 40 ms.
 
 #### Scenario: Pressing the key starts a take
 
 <!-- rule: T-010 -->
 
-- **WHEN** No take runs and the push-to-talk key goes down
-- **THEN** A take that belongs to push-to-talk starts, after the Jumper action set for the start of a dictation.
+- **WHEN** No take runs, no update is being installed and the push-to-talk key goes down
+- **THEN** Handy carries out the Jumper action set for the start of a dictation and then starts a take that belongs to push-to-talk; if the microphone cannot be opened, no take starts.
 
 #### Scenario: Letting go stops only a take that push-to-talk started
 
@@ -127,7 +127,7 @@ Holding the push-to-talk key SHALL record and letting it go SHALL end that take,
 
 ### Requirement: Only one take runs at a time
 
-Handy SHALL run one take at a time, from the start of the recording to the end of its processing. A take shortcut that is pressed meanwhile and cannot finish the take SHALL be answered with a busy sound (when sounds are on) and forgotten.
+Handy SHALL record and transcribe one take at a time: the next one can start when the text of the last has been handed over for delivery. A take shortcut that is pressed meanwhile and cannot finish the take SHALL be answered with a busy sound (when sounds are on) and forgotten.
 
 #### Scenario: A second start leaves the running take alone
 
@@ -166,8 +166,8 @@ Handy SHALL run one take at a time, from the start of the recording to the end o
 <!-- rule: T-022 -->
 
 - **WHEN** Cancel is used while a take is being processed
-- **THEN** Handy still counts as busy until the work on that take has really ended.
-- **NEVER** A new take starts while the old one still uses the speech engine.
+- **THEN** Handy still counts as busy until the processing of that take has ended; only a piece still unread after 15 minutes, or an online retry past its time limit, is no longer waited for.
+- **NEVER** The cancel makes Handy idle while the take is still being processed.
 
 #### Scenario: After every take the shortcuts work again
 
@@ -214,7 +214,7 @@ Handy SHALL ignore the second signal of a bouncing key and a kept press whose Re
 
 ### Requirement: A take is finished the way it was started
 
-Whether a take is live, is transcribed in pieces and is written to disk while the user speaks SHALL be fixed when recording starts and SHALL hold until the take is done. Only switching on the live text box during a take SHALL still make that take live.
+Handy SHALL settle at the start of a recording whether the take is live, is transcribed in pieces and is written to disk while the user speaks, and a later change of these settings SHALL NOT change the running take. Only switching on the live text box during a take can still make it live, and only a disk that takes no more data ends the writing early.
 
 #### Scenario: The way of working is fixed at the start
 
@@ -228,7 +228,7 @@ Whether a take is live, is transcribed in pieces and is written to disk while th
 <!-- rule: T-071 -->
 
 - **WHEN** The transcription mode, crash-safe recording or the model is changed during a recording and the take is stopped
-- **THEN** The take is still finished in the way fixed at its start: live, in pieces or as a whole.
+- **THEN** The take is still finished as fixed at its start: live, in pieces or as a whole. When the text of a live take cannot be completed, the whole recording is transcribed instead.
 - **NEVER** The take is thrown away because the mode was changed.
 
 #### Scenario: Without a stored plan the settings of now apply
@@ -291,14 +291,14 @@ The Cancel shortcut, the pill, the tray and the command line SHALL all do what t
 
 ### Requirement: "Finish silently" keeps the text and touches nothing else
 
-With the Cancel setting on "Finish silently", Handy SHALL transcribe the take and save it to History, and SHALL NOT paste, copy, submit or jump. This SHALL hold for exactly the take that was cancelled.
+With the Cancel setting on "Finish silently", Handy SHALL transcribe the cancelled take and save it to History, and SHALL NOT paste, copy, submit or jump for it unless its delivery had already begun. A take without any text is saved only when it holds about 1 second of sound or more, or when its transcription failed. The next take is delivered as usual.
 
 #### Scenario: Cancelling a recording saves it and delivers nothing
 
 <!-- rule: T-025 -->
 
 - **WHEN** A take is recording and Cancel is used with "Finish silently"
-- **THEN** The take stops, is transcribed and saved to History; nothing is pasted, copied, submitted or jumped to.
+- **THEN** The take stops, is transcribed (and post-processed when it was started that way) and saved to History, unless it holds under about 1 second of sound and no text; nothing is pasted, copied, submitted or jumped to.
 - **NEVER** A cancelled take is pasted.
 
 #### Scenario: The recorder really stops, whichever shortcut started it
@@ -309,13 +309,13 @@ With the Cancel setting on "Finish silently", Handy SHALL transcribe the take an
 - **THEN** The take is finished under the shortcut that started it and saved in History.
 - **NEVER** The recorder keeps running.
 
-#### Scenario: Cancelling during processing only stops the delivery
+#### Scenario: Cancelling during processing keeps the History entry
 
 <!-- rule: T-026 -->
 
 - **WHEN** A take is being processed and Cancel is used with "Finish silently"
-- **THEN** Transcription and the History entry are completed; only the delivery is left out, and post-processing that has not begun is skipped.
-- **NEVER** The History entry is lost.
+- **THEN** Transcription is completed and the take is saved to History as usual, but it is not delivered. Post-processing, speaker recognition and the second try for failed online pieces are skipped if they have not begun.
+- **NEVER** The History entry is left out because of the cancel.
 
 #### Scenario: One cancel silences exactly one take
 
@@ -329,9 +329,9 @@ With the Cancel setting on "Finish silently", Handy SHALL transcribe the take an
 
 <!-- rule: T-040 -->
 
-- **WHEN** "Finish silently" is asked for while a take is recording and a normal stop is already waiting in line
-- **THEN** The mark "deliver nothing" is set before the request is queued, so the stop that comes first already obeys it.
-- **NEVER** The cancelled take is pasted because the normal stop came first.
+- **WHEN** "Finish silently" is asked for while a take is recording and a normal stop is waiting in line that Handy has not begun to carry out
+- **THEN** The mark "deliver nothing" is set before the request is queued; a stop that begins after that already obeys it.
+- **NEVER** The cancelled take is pasted because a normal stop that began after the mark was set came first.
 
 #### Scenario: The mark cannot be left over when the stop does not happen
 
@@ -402,14 +402,14 @@ With the Cancel setting on "Discard recording", Handy SHALL throw a running reco
 
 ### Requirement: A cancelled take is never delivered late
 
-A cancel SHALL count until Handy begins to deliver the text, and SHALL count only for the take it was meant for.
+A cancel that comes after a take was stopped SHALL count until Handy begins to deliver its text; the jump to the target window and the waits before the paste already belong to the delivery. It SHALL NOT keep a later take from being delivered.
 
 #### Scenario: A cancel during the work stops the delivery of that take only
 
 <!-- rule: F-076 -->
 
-- **WHEN** Cancel is used while a take is being processed or is about to be delivered
-- **THEN** That take is recognised as cancelled and is not delivered; the next one is.
+- **WHEN** Cancel is used while a take is being processed, before its delivery has begun
+- **THEN** That take is recognised as cancelled and is not delivered; the next one is not affected.
 
 #### Scenario: Delivery needs a take that is neither silent nor cancelled
 
@@ -436,7 +436,7 @@ A cancel SHALL count until Handy begins to deliver the text, and SHALL count onl
 
 ### Requirement: Without a working microphone Handy stays ready for the next try
 
-When the microphone does not start or gives no sound data, Handy SHALL give back the system sound, the pill and the tray, and SHALL be ready for the next try.
+When the microphone cannot be opened, Handy SHALL start no take, undo a mute it has set, reset the pill and the tray, and be ready for the next try. When an opened microphone gives no sound data, the take goes on until the user ends it; then Handy SHALL do the same.
 
 #### Scenario: A failed start gives sound, pill and tray back
 
@@ -446,13 +446,13 @@ When the microphone does not start or gives no sound data, Handy SHALL give back
 - **THEN** The system sound is unmuted, the tray goes back to idle, and the pill names a microphone problem for 2.5 seconds or goes away at once.
 - **NEVER** The PC stays muted, or the tray stays on Recording.
 
-#### Scenario: Handy counts as recording only when it really records
+#### Scenario: Handy counts as recording only when the recorder accepted the start
 
 <!-- rule: T-032 -->
 
 - **WHEN** The start of a take has been carried out
-- **THEN** Handy counts as recording only if the recorder is really running.
-- **NEVER** A failed start leaves the app in "Recording".
+- **THEN** Handy counts as recording only if the recorder accepted the start: the microphone was opened, or had at least not refused within 3 seconds.
+- **NEVER** A start that was refused leaves the app in "Recording".
 
 #### Scenario: A take without any sound data leaves no History entry
 

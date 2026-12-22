@@ -74,7 +74,7 @@ Handy SHALL keep a single list of language model providers that post-processing,
 
 ### Requirement: API keys are hidden on the page and in answers about a provider
 
-The API key of a provider SHALL be shown as dots only. An outside program that lists or changes a provider SHALL get back only whether a key is stored, and a change that names no key SHALL keep the stored one.
+The API key of a provider SHALL be shown as dots in its field on the page. An outside program that lists or changes a provider SHALL get back only whether a key is stored, and a change that names no key SHALL keep the stored one.
 
 #### Scenario: A key on the LLM providers page is shown as dots only
 

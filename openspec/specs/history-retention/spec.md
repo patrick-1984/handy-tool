@@ -8,21 +8,21 @@ How long History keeps recordings and their text: the choice between keeping eve
 
 ### Requirement: The text outlives the recording unless the user says otherwise
 
-When clean-up removes a recording, Handy SHALL by default remove only the sound and keep the text for good. Texts SHALL be deleted by clean-up only after the user has switched "Keep transcriptions when recordings are removed" off.
+When clean-up removes a recording, Handy SHALL by default remove only the sound and keep the text until the user deletes the entry. Texts SHALL be deleted by clean-up only after the user has switched "Keep transcriptions when recordings are removed" off.
 
 #### Scenario: On a fresh install clean-up removes only the sound
 
 <!-- rule: D-339 -->
 
 - **WHEN** Settings were never changed and clean-up removes an old recording
-- **THEN** Only the sound goes; the text stays for good.
-- **NEVER** Texts are deleted by default.
+- **THEN** Only the sound goes; the text stays until the user deletes the entry.
+- **NEVER** Clean-up deletes texts by default.
 
 #### Scenario: The text stays when clean-up removes the recording
 
 <!-- rule: D-373 -->
 
-- **WHEN** Clean-up removes a recording and "Keep transcriptions when recordings are removed" is on
+- **WHEN** Clean-up removes a recording whose sound file can be deleted, and "Keep transcriptions when recordings are removed" is on
 - **THEN** Only the sound goes; the entry, its text and its text file stay, and the entry no longer offers to transcribe the recording again.
 - **NEVER** The text is deleted together with the sound.
 
@@ -59,14 +59,14 @@ When clean-up removes a recording, Handy SHALL by default remove only the sound 
 
 ### Requirement: Clean-up follows the chosen period or number
 
-Handy SHALL remove old recordings only by the rule the user chose: never, all but the newest ones, or older than 3 days, 2 weeks or 3 months.
+Clean-up SHALL remove old recordings only by the rule set under "Auto-Delete Recordings": never, all but the newest ones (the rule until the user picks another, with 5 recordings), or older than 3 days, 2 weeks or 3 months (90 days).
 
 #### Scenario: "Never" removes nothing
 
 <!-- rule: D-149 -->
 
 - **WHEN** "Auto-Delete Recordings" is set to Never
-- **THEN** Nothing is removed.
+- **THEN** Clean-up removes nothing, neither sound nor text; the user can still delete entries by hand.
 
 #### Scenario: "Keep latest" touches only what lies behind the newest N
 
@@ -128,7 +128,7 @@ Handy SHALL remove old recordings only by the rule the user chose: never, all bu
 
 ### Requirement: Favourites are never cleaned up
 
-Clean-up SHALL leave recordings marked as favourites alone, whatever number or period is set.
+Clean-up SHALL leave alone every recording that is marked as a favourite at the moment clean-up picks what to remove, whatever number or period is set.
 
 #### Scenario: Clean-up by number skips favourites
 
@@ -136,7 +136,7 @@ Clean-up SHALL leave recordings marked as favourites alone, whatever number or p
 
 - **WHEN** Clean-up by number runs
 - **THEN** Favourites are neither counted nor removed; entries whose sound was already removed are not counted either.
-- **NEVER** A favourite is deleted.
+- **NEVER** A recording that was a favourite when the clean-up picked what to remove is deleted by it.
 
 #### Scenario: Clean-up by age skips favourites
 
@@ -144,17 +144,17 @@ Clean-up SHALL leave recordings marked as favourites alone, whatever number or p
 
 - **WHEN** Clean-up by age runs
 - **THEN** Favourites are not removed, however old they are.
-- **NEVER** A favourite is deleted.
+- **NEVER** A recording that was a favourite when the clean-up picked what to remove is deleted by it.
 
 ### Requirement: Clean-up leaves the user's own files alone
 
-The recordings folder may also hold the user's own files. Clean-up, deleting an entry and crash recovery SHALL delete only audio files whose names follow Handy's own pattern, and only text files that still hold the text of their entry.
+The recordings folder may also hold the user's own files. Clean-up, deleting an entry and crash recovery SHALL delete only audio files named handy-*.wav, handy-*.opus or handy-*.ogg, and only text files that still hold the text of their entry. The name decides, so the user's own files need other names.
 
 #### Scenario: Only recordings with Handy's names and unchanged text files are deleted
 
 <!-- rule: F-354 -->
 
-- **WHEN** Clean-up, deleting or crash recovery works in the recordings folder
+- **WHEN** Clean-up, deleting an entry or crash recovery works in the recordings folder, and the entries hold plain file names as Handy writes them
 - **THEN** Only recordings named handy-*.wav, handy-*.opus or handy-*.ogg are deleted, and with a deleted entry its handy-*.txt as long as that still holds the text of the entry; spaces and line breaks at the start and end do not count.
 - **NEVER** A file with another name, or a text file with other content, is deleted.
 
@@ -162,9 +162,9 @@ The recordings folder may also hold the user's own files. Clean-up, deleting an 
 
 <!-- rule: D-162 -->
 
-- **WHEN** Clean-up removes an entry whose file does not have the name of a Handy recording
-- **THEN** The file is not deleted.
-- **NEVER** A file of the user is deleted by clean-up.
+- **WHEN** Clean-up removes an entry whose file name does not begin with handy- or does not end in .wav, .opus or .ogg
+- **THEN** That file is not deleted.
+- **NEVER** The file named by such an entry is deleted by clean-up.
 
 #### Scenario: A text file the user edited stays
 
@@ -200,7 +200,7 @@ The recordings folder may also hold the user's own files. Clean-up, deleting an 
 
 ### Requirement: The limit starts at 5 and counts only when it is fully typed
 
-Handy SHALL start with "Keep latest" and a limit of 5, and SHALL use a new limit only once the user has finished typing it.
+Handy SHALL start with "Keep latest" and a limit of 5, and SHALL use a new limit only once the user has left the field or pressed Enter; switching to another window counts as leaving the field.
 
 #### Scenario: Without a choice the newest 5 recordings keep their sound
 
@@ -214,8 +214,8 @@ Handy SHALL start with "Keep latest" and a limit of 5, and SHALL use a new limit
 <!-- rule: K3-197 -->
 
 - **WHEN** The number of recordings to keep is being typed, for example 500
-- **THEN** Nothing is saved until the field is left or Enter is pressed.
-- **NEVER** At "5" the clean-up already removes all but 5 recordings.
+- **THEN** Nothing is saved until the field is left or Enter is pressed; switching to another window counts as leaving the field.
+- **NEVER** While the cursor is still in the field, the clean-up already removes all but 5 recordings at "5".
 
 #### Scenario: A number out of range is taken back
 

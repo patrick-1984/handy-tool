@@ -8,15 +8,15 @@ The recording overlay, called the pill here, is the small bar that shows during 
 
 ### Requirement: The pill leaves the focus with the program the user dictates into
 
-On Windows, on macOS and on Linux desktops with the layer shell, the window the user writes in SHALL keep the keyboard focus while the pill is on the screen, or get it back right after the pill was used, so that the finished text lands there and never in one of Handy's own small windows.
+On Windows, on macOS and on Linux desktops where Handy uses the layer shell, the pill SHALL come up without taking the keyboard focus from the window the user writes in. On Windows, when a left click or a right-click menu on the pill took the front place, Handy SHALL ask Windows to give it back to the window noted before, and SHALL not put the text of a plain dictation into one of its own small windows.
 
 #### Scenario: Windows: the pill comes up on top, the user's window keeps the focus
 
 <!-- rule: P-334 -->
 
 - **WHEN** the pill appears on Windows
-- **THEN** It stands above the other windows, and the window the user works in keeps the focus.
-- **NEVER** The window the text is meant for loses the focus.
+- **THEN** Handy puts it in front of the other windows without activating it, so the window the user works in keeps the focus.
+- **NEVER** Showing the pill takes the focus from the window the text is meant for.
 
 #### Scenario: macOS: the pill is a panel above full screen apps and takes no focus
 
@@ -45,9 +45,9 @@ On Windows, on macOS and on Linux desktops with the layer shell, the window the 
 
 <!-- rule: T-309 -->
 
-- **WHEN** on Windows a click on the pill or one of its right-click menus took the foreground
-- **THEN** After the click, or as soon as the menu closes, the window that was in front before gets the foreground back, if it still exists and one of Handy's helper windows is really in front.
-- **NEVER** The text is pasted into nothing because the pill took the focus.
+- **WHEN** on Windows a left click on the pill or one of its right-click menus took the foreground, and the pill is still on the screen
+- **THEN** After the click, or as soon as the menu closes, Handy asks Windows to bring back the window it noted when the pointer came onto the pill, if that window still exists and one of Handy's helper windows is really in front.
+- **NEVER** The text of a plain dictation is pasted or typed into the pill.
 
 #### Scenario: A helper window in front is never used as the paste target
 
@@ -59,7 +59,7 @@ On Windows, on macOS and on Linux desktops with the layer shell, the window the 
 
 ### Requirement: The pill comes up with the key press and catches up when it missed something
 
-With the pill switched on, a take SHALL show it from the key press on; a pill page that slept or did not answer SHALL ask for the present state, be sent it again and be reloaded, so that the pill comes back by itself.
+With the pill switched on and its window created when Handy started, a take SHALL show it from the key press on. While the pill's page does not confirm a show, Handy SHALL send it again for about 7 seconds and reload the page once in that time, unless it was reloaded less than 10 seconds before. The page SHALL also ask for the present state when it loads, becomes visible or has handled a show or hide.
 
 #### Scenario: The key press shows Recording before the microphone is open
 
@@ -73,9 +73,9 @@ With the pill switched on, a take SHALL show it from the key press on; a pill pa
 
 <!-- rule: G-447 -->
 
-- **WHEN** the pill's page has just loaded, becomes visible again or has handled a show or hide, or it slept and missed one
-- **THEN** It reports what it drew last, asks for the current state and draws that.
-- **NEVER** The pill stays empty or shows an old state because its page slept.
+- **WHEN** the pill's page has just loaded, becomes visible again or has handled a show or hide
+- **THEN** It reports what it drew last, asks for the current state and draws that as soon as the answer comes.
+- **NEVER** A pill whose page answers stays empty or keeps an old state.
 
 #### Scenario: An unconfirmed pill is sent again for about 7 seconds
 
@@ -135,15 +135,15 @@ With the pill switched on, a take SHALL show it from the key press on; a pill pa
 
 ### Requirement: A newer state of the pill always wins over an older one
 
-Each change of the pill SHALL be drawn once and in the right order, so that a delayed or repeated message cannot bring back an older state.
+Every show and every hide of the pill SHALL carry a running number, and the pill's page SHALL draw only one that is newer than the last it drew, so that a delayed or repeated show or hide cannot bring back an older state. A page that was loaded anew SHALL draw the present state.
 
 #### Scenario: A repeated or late show or hide changes nothing
 
 <!-- rule: G-445 -->
 
 - **WHEN** a show or hide of the pill reaches the page twice or too late
-- **THEN** Each is drawn once and an older one never undoes a newer one.
-- **NEVER** An old hide that arrives late undoes a newer show, or a repeated show resets the sound bars or the percentage.
+- **THEN** Each is drawn at most once, and an older one never undoes a newer one.
+- **NEVER** An old hide that arrives late undoes a newer show, or a show the page has already drawn resets the sound bars or the percentage.
 
 #### Scenario: A new take cancels the fade-out of the old pill
 
@@ -1488,15 +1488,15 @@ The main window SHALL learn every state and every percentage of a take, whether 
 
 ### Requirement: The pill never slows down or blocks recording
 
-Sending the sound levels to the pill SHALL never make recording or cancelling wait: they are sent sparingly, only to a pill that is on the screen, and without asking its window anything.
+Sending the sound levels to the pill SHALL never make recording or cancelling wait for the pill's window: they are sent about 30 times a second at most, only while Handy's own mark says that the pill is shown, and without asking its window anything.
 
 #### Scenario: Sending sound levels never waits for the pill's window
 
 <!-- rule: T-303 -->
 
 - **WHEN** sound levels are sent to the pill while the user cancels or stops the take
-- **THEN** Recording only looks at a remembered on/off mark for the pill and never waits for the pill's window.
-- **NEVER** Recording and cancelling wait for each other and Handy hangs.
+- **THEN** Recording reads the pill setting and a remembered on/off mark, and never waits for an answer of the pill's window.
+- **NEVER** Recording waits for the pill's window while cancelling waits for recording, and Handy hangs.
 
 #### Scenario: The bars get about 30 updates a second at most
 

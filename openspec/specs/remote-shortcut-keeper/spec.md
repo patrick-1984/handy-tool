@@ -523,7 +523,7 @@ Handy SHALL never log or store ordinary typing that passes through its keyboard 
 
 - **WHEN** Keys go through a session
 - **THEN** Ordinary typing is neither logged nor stored; Handy knows only which keys are down at this moment, and of all presses the log names only those of ticked shortcuts, for example one that went to the session and why.
-- **NEVER** Typed text or passwords end up in the log.
+- **NEVER** The keyboard hook writes typed text or passwords to the log.
 
 #### Scenario: The hook only hands the press on
 

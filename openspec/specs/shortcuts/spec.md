@@ -190,15 +190,15 @@ Handy SHALL pass on each press and each release of a registered shortcut once an
 
 ### Requirement: Cancel, Pause and Undo word hold their keys only while a take runs
 
-On Windows and macOS, Cancel, Pause and Undo word SHALL get their keys when a take starts and give them back when it ends, so that Escape and Ctrl+Backspace belong to the other programs the rest of the time. Cancel also has its key while the Keyboard Typer types. Every other shortcut that has keys, and whose function is switched on, is always on.
+On Windows and macOS, Cancel and, when they are switched on, Pause and Undo word SHALL ask for their keys when a take starts and give them back when it stops, so that other programs have Escape and Ctrl+Backspace the rest of the time. Undo word does so only in live takes. Cancel also has its key while the Keyboard Typer is at work. Every other shortcut that has keys, and whose function is on, stays registered, except while a new chord is recorded.
 
 #### Scenario: Escape is free for every program while nothing runs
 
 <!-- rule: P-296 -->
 
 - **WHEN** No take runs and the Keyboard Typer is not at work
-- **THEN** Cancel, Pause and Undo word are not registered with the system, so Escape works everywhere.
-- **NEVER** Escape is dead in other programs all day.
+- **THEN** Handy has given the keys of Cancel, Pause and Undo word back to the system, so Escape reaches the program in front, unless the user has put another shortcut of Handy on it.
+- **NEVER** Escape is taken from other programs merely because Handy is open.
 
 #### Scenario: Cancel, Pause and Undo word become active when recording has started
 
@@ -520,7 +520,7 @@ A shortcut field SHALL listen for the keys the user presses, show them, and stor
 <!-- rule: G-272 -->
 
 - **WHEN** The recording of a new chord starts, also while another field is still recording
-- **THEN** All shortcuts of Handy are switched off first and stay off until the last field has finished; only Cancel, Pause and Undo word of a running take keep their keys.
+- **THEN** All shortcuts of Handy are switched off first and stay off until the last field has finished; only Cancel, Pause and Undo word of a running take, and Cancel while the Keyboard Typer is at work, keep their keys.
 - **NEVER** Pressing the keys of an existing shortcut starts a take instead of being recorded.
 
 #### Scenario: The field shows that it waits and which keys are held
@@ -1183,13 +1183,13 @@ The user SHALL be able to switch every shortcut off. A shortcut set to None take
 
 ### Requirement: An update never changes a chord the user has saved
 
-A new version SHALL add the shortcuts it brings and update what Reset goes back to, but SHALL never rewrite a chord that is saved in the settings.
+As long as the saved settings can be read, a new version SHALL add the shortcuts it brings and update what Reset goes back to, but SHALL never rewrite a chord that is saved in them.
 
 #### Scenario: A new action gets its default keys and saved chords stay
 
 <!-- rule: P-280 -->
 
-- **WHEN** An update brings an action that the saved settings do not have yet
+- **WHEN** The saved settings can be read and do not have an action yet that the update brings
 - **THEN** Only the missing action is added, with its default chord.
 - **NEVER** A chord the user saved is changed, or the new function has no shortcut row.
 
@@ -1197,7 +1197,7 @@ A new version SHALL add the shortcuts it brings and update what Reset goes back 
 
 <!-- rule: D-061 -->
 
-- **WHEN** An update changes the default chord of an action
+- **WHEN** An update changes the default chord of an action, and the saved settings can be read
 - **THEN** The saved chord stays; only the chord that Reset goes back to, the name and the description follow the new version.
 - **NEVER** A chord the user chose is replaced by the new default.
 
@@ -1423,15 +1423,15 @@ When the keyboard engine reports that it cannot register a shortcut that is alwa
 
 ### Requirement: Typing with AltGr starts no action
 
-Windows reports AltGr as Ctrl+Alt. On Windows, Alt in a shortcut SHALL therefore mean the left Alt key, so that typing a character with AltGr runs no action. A shortcut that was really pressed SHALL always get its release.
+Windows reports AltGr as Ctrl+Alt. On Windows, Alt in a shortcut SHALL therefore mean the left Alt key, unless the user recorded a chord with the right one for Handy Keys. A press that arrives while the right Alt key is held without the left one SHALL run no other shortcut with Alt or Ctrl. When a press was passed on, its release SHALL be passed on too.
 
 #### Scenario: AltGr with a letter does not run a shortcut with Alt or Ctrl
 
 <!-- rule: P-287 -->
 
-- **WHEN** On Windows, AltGr and a key together match a chord with Alt or Ctrl
-- **THEN** The press is ignored and no action runs; chords without Alt and Ctrl still work. With Handy Keys the character is typed as usual; with the system shortcuts Windows may still keep it from the program in front.
-- **NEVER** Typing a letter starts a take.
+- **WHEN** On Windows a key pressed with AltGr matches a chord with Alt or Ctrl, and AltGr is still held without the left Alt key when the press reaches Handy
+- **THEN** The press is ignored and no action runs, unless the user recorded the chord with the right Alt key for Handy Keys; chords without Alt and Ctrl still work. With Handy Keys the character is typed as usual; with the system shortcuts Windows may still keep it from the program in front.
+- **NEVER** A letter typed with AltGr held starts a take through a chord that uses Ctrl or the left Alt key.
 
 #### Scenario: The system shortcuts check which Alt key is down when a chord fires
 
