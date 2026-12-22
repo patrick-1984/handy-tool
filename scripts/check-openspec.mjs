@@ -189,6 +189,8 @@ function main() {
     errors.push(
       `${removedFile}: write "- ID removed in 2.9.0: reason" (or "changed in"), with a reason of three words or more, instead of "${line}"`,
     );
+  if (!existsSync(path.join(root, specs)))
+    throw new Error(`${specs} is missing`);
   const capabilities = readdirSync(path.join(root, specs)).filter((d) =>
     statSync(path.join(root, specs, d)).isDirectory(),
   );
@@ -311,7 +313,7 @@ function main() {
 
     // The list of removed rules only grows, and a reason counts once: in the change that needs it.
     const known = filesAt(removedFile).length
-      ? recordsOf(git("show", `${start}:${removedFile}`)).good
+      ? recordsOf(git("cat-file", "blob", `${start}:${removedFile}`)).good
       : [];
     const now = new Set(records.good.map((r) => r.line));
     const then = new Set(known.map((r) => r.line));
@@ -327,7 +329,9 @@ function main() {
     const before = [];
     for (const file of filesAt(trace))
       if (file.endsWith(".json"))
-        for (const row of JSON.parse(git("show", `${start}:${file}`)))
+        for (const row of JSON.parse(
+          git("cat-file", "blob", `${start}:${file}`),
+        ))
           before.push({
             ...row,
             capability: file.slice(trace.length + 1, -".json".length),
@@ -337,7 +341,7 @@ function main() {
     if (changed.some((f) => f.startsWith("openspec/")))
       for (const file of filesAt(specs)) {
         if (!file.endsWith("/spec.md")) continue;
-        const text = git("show", `${start}:${file}`);
+        const text = git("cat-file", "blob", `${start}:${file}`);
         const capability = file.split("/").at(-2);
         for (const s of scenariosOf(text)) if (s.id) oldScenario.set(s.id, s);
         for (const [name, promise] of requirementsOf(text)) {
@@ -429,10 +433,10 @@ function main() {
       product.filter((f) => !seen.has(f)).forEach((f) => bare.push(f));
       const old = new Map();
       for (const h of hunks) {
-        if (h.from && !old.has(h.from))
-          old.set(h.from, git("show", `${start}:${h.from}`));
-        const near = h.from
-          ? rulesNear(byFile.get(h.from) ?? [], old.get(h.from), h)
+        if (byFile.has(h.from) && !old.has(h.from))
+          old.set(h.from, git("cat-file", "blob", `${start}:${h.from}`));
+        const near = byFile.has(h.from)
+          ? rulesNear(byFile.get(h.from), old.get(h.from), h)
           : [];
         near.forEach((r) => touched.set(r.id, r));
         if (!near.length)
@@ -492,4 +496,9 @@ if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 )
-  main();
+  try {
+    main();
+  } catch (e) {
+    console.error(`The check could not finish: ${e.message}`);
+    process.exitCode = 1;
+  }
