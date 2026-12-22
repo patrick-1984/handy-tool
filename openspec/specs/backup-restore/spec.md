@@ -8,7 +8,7 @@ Saving the settings, the History and, if wanted, the compressed recordings of Ha
 
 ### Requirement: A backup holds what its name promises
 
-A backup SHALL hold the settings and the History; a full backup SHALL add the compressed recordings. When the settings or the History are there but cannot be read, the backup SHALL fail instead of being called complete.
+A backup SHALL hold the settings and the History; a full backup SHALL add the finished compressed recordings. When the settings or the History are there but cannot be read, the backup SHALL fail instead of being called complete. A single recording that cannot be read is left out and named in the log.
 
 #### Scenario: Full backup: settings, History and compressed recordings, but no models or WAV
 
@@ -145,13 +145,13 @@ When one part of a readable archive cannot be put back, Handy SHALL go on with t
 
 ### Requirement: Restored settings and History count after a restart
 
-After a restore of settings or History, Handy SHALL say that a restart is needed and SHALL offer it, because the running program still holds the old settings.
+When a restore has come to its end and brought back settings or History, Handy SHALL say that a restart is needed and SHALL offer it, because the running program still holds the old settings.
 
 #### Scenario: Settings or History restored: the page asks for a restart and offers it
 
 <!-- rule: G-433 -->
 
-- **WHEN** settings or history were restored
+- **WHEN** a restore has come to its end and settings or history were restored
 - **THEN** The page says that a restart is needed and that the running app may overwrite the restored files until then, and it offers the restart.
 - **NEVER** The running app writes its old settings over the restored ones without the user knowing.
 

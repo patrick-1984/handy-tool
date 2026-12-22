@@ -762,7 +762,7 @@ A sign-in with Negotiate or NTLM takes several messages. Handy SHALL send them a
 
 <!-- rule: Z7-030 -->
 
-- **WHEN** a line in the body of a refusal is longer than 32 KB
+- **WHEN** a line that gives the size of a piece, or a line after the last piece, is longer than 32 KB in the body of a refusal
 - **THEN** Reading stops with an error and the connection is not used again.
 
 #### Scenario: A connection the proxy closes is not used again

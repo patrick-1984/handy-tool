@@ -88,7 +88,7 @@ With crash-safe recording on, which is the default, Handy SHALL write the record
 
 ### Requirement: An interrupted recording comes back at the next start
 
-When Handy was ended while a take was recorded with crash-safe recording on, the next start SHALL repair every piece that holds sound, put the pieces together and list the recording once in History, ready to be transcribed again.
+When Handy was ended while a take was recorded with crash-safe recording on, the next start SHALL try to repair every piece that holds sound, put the pieces together and list the recording once in History, ready to be transcribed again. A recording that cannot be repaired SHALL never keep Handy from starting.
 
 #### Scenario: Every complete page of a cut-off file is kept
 

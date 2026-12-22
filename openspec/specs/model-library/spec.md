@@ -179,7 +179,7 @@ A press on a card of the Models page SHALL download, use or open the settings of
 <!-- rule: Z8-177 -->
 
 - **WHEN** a model is being unpacked, downloaded or switched to
-- **THEN** The card shows exactly one state, first match in this order: unpacking, downloading, switching, in use, on the PC, to download.
+- **THEN** The card shows exactly one state, first match in this order: unpacking, downloading, switching, in use, on the PC, to download. The Parakeet V3 card also shows in use while one of its Hugging Face versions is the chosen model.
 - **NEVER** A downloading model shows a Use button.
 
 #### Scenario: The Tab key reaches every card that can be used

@@ -146,17 +146,17 @@ Clean-up SHALL leave recordings marked as favourites alone, whatever number or p
 - **THEN** Favourites are not removed, however old they are.
 - **NEVER** A favourite is deleted.
 
-### Requirement: Handy deletes only files it made itself
+### Requirement: Clean-up leaves the user's own files alone
 
-The recordings folder may also hold the user's own files. Clean-up, deleting an entry and crash recovery SHALL delete nothing but recordings Handy wrote and the text files that belong to them.
+The recordings folder may also hold the user's own files. Clean-up, deleting an entry and crash recovery SHALL delete only audio files whose names follow Handy's own pattern, and only text files that still hold the text of their entry.
 
-#### Scenario: Only Handy's recordings and unchanged text files are deleted
+#### Scenario: Only recordings with Handy's names and unchanged text files are deleted
 
 <!-- rule: F-354 -->
 
 - **WHEN** Clean-up, deleting or crash recovery works in the recordings folder
-- **THEN** Only recordings named handy-*.wav, handy-*.opus or handy-*.ogg are deleted, and with a deleted entry its handy-*.txt as long as that still holds exactly the text of the entry.
-- **NEVER** A file of the user is deleted.
+- **THEN** Only recordings named handy-*.wav, handy-*.opus or handy-*.ogg are deleted, and with a deleted entry its handy-*.txt as long as that still holds the text of the entry; spaces and line breaks at the start and end do not count.
+- **NEVER** A file with another name, or a text file with other content, is deleted.
 
 #### Scenario: A foreign file named by an entry stays
 
@@ -170,8 +170,9 @@ The recordings folder may also hold the user's own files. Clean-up, deleting an 
 
 <!-- rule: D-142 -->
 
-- **WHEN** An entry is deleted and its text file was edited by the user
-- **THEN** The text file stays.
+- **WHEN** An entry is deleted and the user has changed the words in its text file
+- **THEN** The text file stays; only added spaces or line breaks at its start or end do not count as a change.
+- **NEVER** A note of the user is deleted together with the entry.
 
 #### Scenario: No text file is touched for a file name that contains a path
 

@@ -815,7 +815,7 @@ While an update is known, runs or failed, Handy SHALL show one card in the sideb
 <!-- rule: Z4-292 -->
 
 - **WHEN** "Turn on automatic updates" is pressed on the card
-- **THEN** Silent installs are on from now on; the update on the card is installed in the next silent window, or at once when Install is pressed.
+- **THEN** Silent installs are on from now on; the update on the card is installed in a silent window in which Handy is not busy, or when Install is pressed.
 - **NEVER** Handy restarts outside the window because of this press.
 
 #### Scenario: The arrow on the card turns only while a check runs

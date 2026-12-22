@@ -301,7 +301,7 @@ For engines that give no time for each word, such as Whisper, Handy SHALL build 
 
 ### Requirement: Undo last word takes back exactly the last word
 
-During a live take with an engine that gives word times, Handy SHALL remove one spoken word for each press of the Undo word shortcut, from the text and from the audio the final text is made from. What was said after a press stays, and nothing else is removed.
+During a live take with an engine that gives word times, Handy SHALL remove one spoken word for each press of the Undo word shortcut, and more words one after the other while it is held, from the text and from the audio the final text is made from. What was said after a press stays, and nothing else is removed.
 
 #### Scenario: Engines without word times: nothing is removed
 

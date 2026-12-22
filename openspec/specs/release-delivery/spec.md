@@ -561,7 +561,7 @@ A released program SHALL contain all pages, all speech engines and the project's
 
 <!-- rule: K6-104 -->
 
-- **WHEN** the pages are built and the code has a type error
+- **WHEN** the pages are built and the type check of the project finds an error
 - **THEN** The build stops and no program is made.
 - **NEVER** A page that calls a command with wrong values is published.
 

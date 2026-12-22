@@ -173,12 +173,12 @@ Handy SHALL cut its log at 10 MB, pack old logs in the background and keep at mo
 - **THEN** The surplus and the too old ones are deleted, the newest are kept.
 - **NEVER** The newest archives are removed.
 
-#### Scenario: Logs are packed at the start and every 5 minutes, in the background
+#### Scenario: Logs are packed at the start and again and again, in the background
 
 <!-- rule: Z3-271 -->
 
 - **WHEN** Handy starts and runs on
-- **THEN** Logs are packed at once and then every 5 minutes, in the background.
+- **THEN** Logs are packed at once and then again five minutes after each pass, in the background.
 - **NEVER** Logs pile up until the next start, or the start waits for it.
 
 #### Scenario: An archive keeps the date of its log
@@ -406,12 +406,12 @@ When a shortcut that should stay on this PC goes to a Remote Desktop session ins
 - **WHEN** a ticked shortcut was let through because a modifier was held when the session got the keyboard
 - **THEN** The log says just that, so the user knows to press again.
 
-#### Scenario: Pressed after the session was left: the log says the hook was not ready
+#### Scenario: Pressed before the hook was ready: the log says so
 
 <!-- rule: Z5-081 -->
 
-- **WHEN** a ticked shortcut is pressed after the session was left while the hook still waits for a held key
-- **THEN** The log says that the hook was not ready because it was still releasing a kept key.
+- **WHEN** a ticked shortcut is pressed when a session was just entered, or while the hook still waits for a kept key to be released
+- **THEN** The log says that the hook was not ready and names these two causes.
 
 #### Scenario: Not kept just before the session is left: noted at once
 

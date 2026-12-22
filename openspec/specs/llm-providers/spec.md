@@ -261,7 +261,7 @@ The model field SHALL offer the models that its provider reports, ask for them o
 
 ### Requirement: The model field accepts any name
 
-The user SHALL be able to type any model name, listed or not, or pick one from the list with one click, and the field SHALL save exactly that choice for the provider it belongs to.
+The user SHALL be able to type any model name, listed or not, or pick one from the list with one click. The field SHALL save a typed name without the spaces around it, and a listed name as it stands, for the provider it belongs to.
 
 #### Scenario: A typed name is saved without surrounding spaces even if it is not listed
 

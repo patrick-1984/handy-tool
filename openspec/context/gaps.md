@@ -8,6 +8,12 @@ The specs hold 4,871 scenarios. They were read from the source of 2.8.1 and chec
 1,478 critical or important rules, 1,223 have no automated test that proves them. A change next to one of them
 starts with that test.
 
+## How exact the wording is
+
+An independent reviewer compared 40 scenarios picked at random with the source. 26 were exact and 14 needed a
+correction, most of them a detail that was said too broadly. Those are corrected. Expect the same among the scenarios nobody
+has compared a second time: when a scenario and the source disagree, look at both before you change either.
+
 ## Left out until settled
 
 For 700 more statements, reading suggested that the app may not do what a user would expect. They are not in the

@@ -333,7 +333,7 @@ For a take made with the user's own speech server and speakers on, Handy SHALL a
 <!-- rule: Z7-128 -->
 
 - **WHEN** "Transcribe again with speakers" on this PC ends, well or badly
-- **THEN** The speakers model is out of memory, and a speech model that was loaded beside the dictation model only for this job is unloaded.
+- **THEN** The speakers model is dropped from memory; a speech model that was loaded beside the dictation model only for this job is unloaded, unless a batch or a watched folder still needs it.
 
 ### Requirement: A recording goes to the speech server only when the chosen source allows it
 

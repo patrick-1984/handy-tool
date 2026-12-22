@@ -1117,7 +1117,7 @@ Handy SHALL treat a target as a remote desktop window when its program, window c
 <!-- rule: D-354 -->
 
 - **WHEN** The list of remote names is stored with blank or double words in it
-- **THEN** They are dropped; an empty list is allowed and means no window is remote.
+- **THEN** They are dropped; names that differ only in capital letters A to Z count as double. An empty list is allowed and means no window is remote.
 
 #### Scenario: The mark "Remote" follows a change of the list at once
 
@@ -1129,7 +1129,7 @@ Handy SHALL treat a target as a remote desktop window when its program, window c
 
 ### Requirement: Slots are remembered across restarts only if the user wants it
 
-Places SHALL be written to disk only while "Remember slots across restarts" is on. Switching it off SHALL remove everything that was stored, and window titles SHALL never be readable on disk.
+Places SHALL be written to disk only while "Remember slots across restarts" is on. Switching it off SHALL clear the stored places and delete the file that held them as soon as the system allows it, and window titles SHALL never be readable on disk.
 
 #### Scenario: Remembering is off in a new installation
 
@@ -1245,8 +1245,8 @@ Places SHALL be written to disk only while "Remember slots across restarts" is o
 <!-- rule: Z1-050 -->
 
 - **WHEN** "Remember slots" is switched off and there is no hint file, or it cannot be deleted
-- **THEN** Switching off still works; a file that cannot be deleted only leaves a log line.
-- **NEVER** An error for the user.
+- **THEN** Switching off still works; a file that cannot be deleted is named in the log.
+- **NEVER** The switch stays on because of the file.
 
 #### Scenario: Without a data folder a slot still works until Handy closes
 

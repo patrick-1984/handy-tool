@@ -190,7 +190,7 @@ Handy SHALL pass on each press and each release of a registered shortcut once an
 
 ### Requirement: Cancel, Pause and Undo word hold their keys only while a take runs
 
-On Windows and macOS, Cancel, Pause and Undo word SHALL get their keys when a take starts and give them back when it ends, so that Escape and Ctrl+Backspace belong to the other programs the rest of the time. Every other shortcut that has keys, and whose function is switched on, is always on.
+On Windows and macOS, Cancel, Pause and Undo word SHALL get their keys when a take starts and give them back when it ends, so that Escape and Ctrl+Backspace belong to the other programs the rest of the time. Cancel also has its key while the Keyboard Typer types. Every other shortcut that has keys, and whose function is switched on, is always on.
 
 #### Scenario: Escape is free for every program while nothing runs
 

@@ -105,12 +105,12 @@ Once the microphone delivers sound, a take SHALL hold the speech from the press 
 - **THEN** Sound still waiting to be converted, a few hundredths of a second from before the press, is thrown away.
 - **NEVER** The take begins with a word spoken before the press.
 
-#### Scenario: The converter starts each take without a memory of the last one
+#### Scenario: The converter starts each take without sound from the last one
 
 <!-- rule: Z2-241 -->
 
 - **WHEN** a take starts
-- **THEN** The converter begins without a memory of earlier sound.
+- **THEN** Sound that the converter still held from before is cleared.
 - **NEVER** A trace of the last take at the start of the new one.
 
 ### Requirement: Speech detection keeps whole words
@@ -298,7 +298,7 @@ When Handy learns at the start that the microphone cannot be used, the take SHAL
 <!-- rule: Z6-131 -->
 
 - **WHEN** a take cannot start because of the microphone
-- **THEN** The pill says "No microphone", "Microphone blocked" or "Microphone error"; when the cause is not the microphone, for example system audio, the pill closes without a reason and the log holds it.
+- **THEN** The pill says "No microphone", "Microphone blocked" or "Microphone error"; when the cause is something else, for example system audio, the log holds the reason.
 
 #### Scenario: Missing, blocked and broken stay three different reasons
 
@@ -1405,7 +1405,7 @@ System audio SHALL be recorded from the playback device the user named, or from 
 <!-- rule: H4-004 -->
 
 - **WHEN** System audio follows the system's default and the PC has no playback device
-- **THEN** The take does not start, the pill closes without a reason, and the log says "No playback device is available to capture.".
+- **THEN** The take does not start, and the log says "No playback device is available to capture.".
 - **NEVER** A take without sound is shown as recording.
 
 #### Scenario: Only a device with exactly the chosen name is used
@@ -1421,7 +1421,7 @@ System audio SHALL be recorded from the playback device the user named, or from 
 <!-- rule: H4-002 -->
 
 - **WHEN** A playback device was chosen by name and is not there when the take opens system audio
-- **THEN** The take does not start and the pill closes without a reason; the log names the device and says to pick another system-audio source in Settings.
+- **THEN** The take does not start; the log names the device and says to pick another system-audio source in Settings.
 - **NEVER** Another device is recorded in its place, or the take runs on silence.
 
 #### Scenario: A name that fits several devices stops the take
@@ -1429,7 +1429,7 @@ System audio SHALL be recorded from the playback device the user named, or from 
 <!-- rule: Z7-192 -->
 
 - **WHEN** two or more playback devices have the chosen name
-- **THEN** The take does not start and the pill closes without a reason; the log gives their number and says to rename one in the Windows sound settings.
+- **THEN** The take does not start; the log gives their number and says to rename one in the Windows sound settings.
 - **NEVER** One of them is picked by chance.
 
 #### Scenario: Default is stored without a device name
@@ -1479,7 +1479,7 @@ When system audio is part of the source, a take SHALL start only if system audio
 <!-- rule: H4-010 -->
 
 - **WHEN** Microphone and system audio are the source and system audio cannot be opened
-- **THEN** The take does not start; the pill closes without a reason, and the reason is in the log.
+- **THEN** The take does not start; the reason is in the log.
 - **NEVER** The take goes on with the microphone alone while the user believes that both are recorded.
 
 #### Scenario: System audio is opened before the microphone
