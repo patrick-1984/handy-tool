@@ -16,7 +16,7 @@ Handy SHALL leave alone the audio files it finds at its first look into a folder
 
 - **WHEN** Handy looks into a watched folder for the first time after Handy started, after the folder was added, or after the folder itself had been switched off for longer than one scan interval
 - **THEN** The audio files already in it are left alone as long as nobody changes them; transcribed are only files that arrive or are changed afterwards, and files that were still queued when Handy ended.
-- **NEVER** Recordings that lay in the folder at this first look and were not changed since are transcribed.
+- **NEVER** A recording that lay in the folder at this first look, was not changed since and was not already queued is transcribed.
 
 #### Scenario: What came while a folder was switched off counts as old
 

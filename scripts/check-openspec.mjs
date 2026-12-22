@@ -241,7 +241,7 @@ function main() {
     for (const row of own) {
       if (rows.has(row.id))
         errors.push(`${traceFile}: rule ${row.id} has two rows`);
-      if (!/^P[0-3]$/.test(row.risk))
+      if (typeof row.risk !== "string" || !/^P[0-3]$/.test(row.risk))
         errors.push(`${traceFile}: rule ${row.id} needs a risk from P0 to P3`);
       rows.set(row.id, { ...row, capability });
       if (!ids.has(row.in ?? row.id))

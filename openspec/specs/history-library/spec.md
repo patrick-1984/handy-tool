@@ -47,8 +47,8 @@ Handy SHALL first try to save a finished take to History and paste or type its t
 <!-- rule: P-036 -->
 
 - **WHEN** Handy starts after it crashed or was ended by force while a take was being recorded with Crash-Safe Recording switched on
-- **THEN** Left-over recordings that can still be read and hold sound are put into History without a text, up to the last part that reached the disk (one is written about every half second), ready to be transcribed again; a failure of this step is logged and the start goes on.
-- **NEVER** The recovery stops the start of Handy, or a left-over recording that can be read and holds sound is passed over without a line in the log.
+- **THEN** Handy tries to repair the recording up to the last part that reached the disk (one is written about every half second) and puts what it could recover into History without a text, ready to be transcribed again.
+- **NEVER** A recovery that fails stops the start of Handy.
 
 #### Scenario: A new recording never overwrites an older file
 

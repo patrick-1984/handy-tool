@@ -175,8 +175,8 @@ In the recordings folder, which users also keep files of their own in, Handy SHA
 <!-- rule: F-393 -->
 
 - **WHEN** the start looks for interrupted WAV recordings of older versions
-- **THEN** Only files named handy-*.recording.wav are repaired and renamed, or removed when no sound can be recovered from them; the name alone decides.
-- **NEVER** A file with another name is renamed or deleted by this step.
+- **THEN** Handy tries to repair only files named handy-*.recording.wav, and gives a recovered recording a .wav name that is still free; the name alone decides.
+- **NEVER** A file with another name is changed by this step.
 
 #### Scenario: The pieces of a take carry the time and a number
 
@@ -370,7 +370,7 @@ When the file of a take cannot be made, Handy SHALL go on recording and transcri
 
 ### Requirement: The text of a take lies beside its recording
 
-While the option is on, which is the default, Handy SHALL write the transcript of a take that is saved with a text, as it was before any AI post-processing, into a text file with the name of its recording, unless a file with that name is already there or the file cannot be written. Handy SHALL never replace a file whose text differs from the transcript in History.
+While the option is on, which is the default, Handy SHALL write the transcript of a take that is saved with a text, as it was before any AI post-processing, into a text file with the name of its recording, unless a file with that name is already there or the file cannot be written. Handy SHALL replace an existing text file only when it still holds the earlier text from History, apart from blanks and line breaks at its ends.
 
 #### Scenario: Text files are on by default
 

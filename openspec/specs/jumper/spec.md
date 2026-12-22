@@ -114,7 +114,7 @@ On Windows the user SHALL be able to store the text field that has the focus in 
 
 ### Requirement: Password fields and Handy's own windows are never a target
 
-Handy SHALL refuse to store a password field in a slot and to deliver a take to a slot whose field is one, as far as Windows reports the field as such. It SHALL refuse a jump to a slot whose field has become a standard Windows password box, and SHALL refuse to store one of its own windows in a slot. A plain dictation goes to the field that has the focus, without this check.
+Handy SHALL refuse to store one of its own windows, or a field that Windows reports as a password field, in a slot. It SHALL refuse to deliver a take to a slot whose field is such a password field, and SHALL refuse a jump to a slot whose field has become a standard Windows password box.
 
 #### Scenario: A standard Windows password box cannot be stored in a slot
 

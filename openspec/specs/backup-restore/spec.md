@@ -85,7 +85,7 @@ Before an export the Backup page SHALL say that the archive is not encrypted and
 
 ### Requirement: A restore writes only files that Handy knows
 
-A restore SHALL write only entries named like the settings, the History or a compressed recording (.opus or .ogg directly in the folder "recordings"), and SHALL skip everything else in the archive, whoever made the archive.
+A restore SHALL write only entries named like the settings, the History or a compressed recording (.opus or .ogg directly in the folder "recordings"), and SHALL skip everything else in the archive, whoever made it. Settings and History SHALL go to their place in the data folder, and the recordings of a Handy backup into its recordings folder.
 
 #### Scenario: Path outside the known layout in the archive: skipped
 
@@ -145,7 +145,7 @@ When one part of a readable archive cannot be put back, Handy SHALL go on with t
 
 ### Requirement: Restored settings and History count after a restart
 
-When a restore has come to its end and brought back settings or History, the Backup page SHALL say, as long as it stays open, that a restart is needed and SHALL offer it, because the running program still holds the old settings.
+When a restore has come to its end and brought back settings or History, the Backup page SHALL say that a restart is needed and SHALL offer it, until the page is left or another restore begins, because the running program still holds the old settings.
 
 #### Scenario: Settings or History restored: the page asks for a restart and offers it
 
