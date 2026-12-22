@@ -42,12 +42,12 @@ Handy SHALL first try to save a finished take to History and paste or type its t
 - **THEN** The take is saved from memory as a .wav file and its row points to that file.
 - **NEVER** The History row points at nothing.
 
-#### Scenario: The saved part of a take that a crash cut off appears in History at the next start
+#### Scenario: After a crash the next start tries to bring the saved part of the take into History
 
 <!-- rule: P-036 -->
 
 - **WHEN** Handy starts after it crashed or was ended by force while a take was being recorded with Crash-Safe Recording switched on
-- **THEN** Handy tries to repair the recording up to the last part that reached the disk (one is written about every half second) and puts what it could recover into History without a text, ready to be transcribed again.
+- **THEN** Handy tries to repair the recording up to the last part that reached the disk (one is written about every half second) and to add it to History without a text, ready to be transcribed again; when that fails, the start goes on.
 - **NEVER** A recovery that fails stops the start of Handy.
 
 #### Scenario: A new recording never overwrites an older file

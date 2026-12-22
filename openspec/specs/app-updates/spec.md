@@ -515,7 +515,7 @@ When an update is installed, Handy SHALL close its local server first, and setup
 
 ### Requirement: An update that did not take effect is reported
 
-Handy SHALL try to write down the expected version before it starts the installer. At the next start of the installed program Handy SHALL read that note, try to remove it at once, and say so when the old version still runs. If the install fails while Handy is still running, Handy SHALL show the reason.
+Handy SHALL try to write down the expected version before it starts the installer. When the installed program finds a valid note of that kind at its next start, it SHALL try to remove the note at once, and SHALL say so when the old version still runs. If the install fails while Handy is still running, Handy SHALL show the reason.
 
 #### Scenario: Still the old version after an update: the user is told
 
