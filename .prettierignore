@@ -21,3 +21,8 @@ src/bindings.ts
 
 # Vendored crate, kept as published (one patched function)
 global-hotkey-local
+
+# Behaviour specs: rewritten by the openspec tool, one trace row per line
+openspec/specs
+openspec/changes
+openspec/trace

@@ -1,0 +1,23 @@
+schema: spec-driven
+
+context: |
+  Handy Tool is a desktop dictation app: Tauri 2, Rust in src-tauri/, React and TypeScript in src/.
+  Windows x64 is the production target. Linux and macOS are built, but hardly tried by people.
+  openspec/README.md explains rule ids, trace rows and the checks. Read it before writing a spec.
+  Specs say what users, scripts and maintainers can rely on, in plain English. They do not explain the code.
+  This repository is public: no names, private paths, keys, recordings or transcripts, also not in examples.
+
+rules:
+  proposal:
+    - Name the capabilities and the rule ids that the change touches.
+    - Say what stays exactly as it is.
+    - A behaviour that goes away is named as removed, with the reason and what the user does instead.
+  specs:
+    - Every scenario has WHEN and THEN, and NEVER when a harm must be ruled out. Use concrete values.
+    - Every scenario carries its rule id in a comment and has a row in openspec/trace/<capability>.json.
+    - Ids are never reused. A removed rule gets a line in openspec/context/removed.md.
+    - Write down what the app does and what it should do separately. A changed intention needs the maintainer's yes.
+  tasks:
+    - The first task is a test that fails without the change.
+    - Break the changed line on purpose once. The test must fail for the right reason.
+    - Settings, history, files on disk and older profiles are checked before and after when they are touched.

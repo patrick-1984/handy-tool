@@ -1,0 +1,37 @@
+name: "openspec"
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+# Checks only: a read-only token. Builds nothing.
+permissions:
+  contents: read
+
+jobs:
+  openspec:
+    runs-on: ubuntu-latest
+    env:
+      OPENSPEC_TELEMETRY: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+
+      - name: Validate the specs
+        run: bunx @fission-ai/openspec@2.4.1 validate --all --strict --no-interactive
+
+      - name: Test the check itself
+        run: bun test scripts/check-openspec.test.ts
+
+      - name: Rules, trace rows and the change
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: bun scripts/check-openspec.mjs --base "$BASE" --title "$TITLE"

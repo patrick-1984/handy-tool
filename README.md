@@ -211,6 +211,7 @@ complete boundary, see [What runs today, and what is planned](docs/features.md#w
 - [Feature catalog](docs/features.md) — look up each capability by the problem it removes.
 - [Changelog](CHANGELOG.md) — the version-by-version record.
 - [Build from source](BUILD.md) — prepare the development toolchain and build the application.
+- [Behaviour specs](openspec/README.md) — what Handy Tool promises to do and never to do, and how a change is checked against it.
 
 ## Why it exists
 
