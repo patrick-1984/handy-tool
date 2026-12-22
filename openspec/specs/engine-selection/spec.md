@@ -8,7 +8,7 @@ Decides which speech model reads the dictation, brings it into memory in time an
 
 ### Requirement: A chosen model is kept only when it can be used
 
-Handy SHALL store a model from this PC as the dictation model only after it was loaded, and an online or FLM model at once, so that it can be set up afterwards. The late preparation of an online or FLM model SHALL not undo a choice that was made after it.
+When the user chooses a dictation model, Handy SHALL store a model from this PC only after it was loaded, and an online or FLM model at once, so that it can be set up afterwards. The late preparation of an online or FLM model SHALL not undo a choice that was made after it.
 
 #### Scenario: A model that is not downloaded cannot be chosen
 
@@ -114,7 +114,7 @@ Handy SHALL store a model from this PC as the dictation model only after it was 
 
 - **WHEN** Handy starts and no dictation model is chosen
 - **THEN** Only a model that is downloaded on this PC is taken by itself; when there is none, the choice stays empty. An online engine, the own speech server or the FLM model is never taken by itself, even if it is set up.
-- **NEVER** Speech goes to an online service that the user did not choose for dictation.
+- **NEVER** An online service or the FLM model becomes the dictation model although the user did not choose it.
 
 ### Requirement: The model is ready without delaying the recording
 
@@ -277,15 +277,15 @@ When another model is loaded while a take is on its way, Handy SHALL never read 
 
 ### Requirement: Idle models leave the memory, models in use stay
 
-Handy SHALL take a model out of memory when it was not used for the chosen time. This SHALL never take the model away from a take that is read live or in pieces, or from a folder job that runs, and a model that only a file job uses SHALL stay until the job is done.
+Handy SHALL take a model out of memory when it was not used for the chosen time; with "Never" it stays. This timer SHALL not take the model away from a take that is read live or in pieces, or from a folder job that runs, and a model that only a file job uses SHALL stay until the job is done.
 
-#### Scenario: The time runs out during a take: the model stays
+#### Scenario: The time runs out during a live take or a take in pieces: the model stays
 
 <!-- rule: T-481 -->
 
 - **WHEN** the unload time runs out during a take, live or in pieces, or while a file of a folder job is read
 - **THEN** The model stays loaded.
-- **NEVER** The model is unloaded under a take.
+- **NEVER** The unload timer takes the model away from such a take or file.
 
 #### Scenario: After the chosen time without use the model is unloaded
 

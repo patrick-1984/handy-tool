@@ -8,13 +8,13 @@ The main window of Handy Tool and what every page shares: closing and reopening 
 
 ### Requirement: Closing the window never leaves the user without control
 
-Closing the main window SHALL keep Handy running for dictation as long as the tray icon can bring it back, and SHALL quit Handy when there is no tray icon.
+Closing the main window SHALL keep Handy running while the tray icon is switched on, and SHALL quit Handy when the tray icon is switched off in the settings or Handy was started with --no-tray. These two settings decide, not whether the desktop really shows the icon.
 
 #### Scenario: With the tray icon, closing only hides the window
 
 <!-- rule: P-041 -->
 
-- **WHEN** The user closes the main window while the tray icon is shown
+- **WHEN** The user closes the main window while the tray icon is switched on in the settings and Handy was not started with --no-tray
 - **THEN** The window is hidden and Handy keeps running.
 - **NEVER** Closing the window ends dictation.
 
@@ -36,15 +36,15 @@ Closing the main window SHALL keep Handy running for dictation as long as the tr
 
 ### Requirement: A hidden window can be brought back, and there is only one Handy
 
-Starting Handy again SHALL show the hidden window of the running copy instead of starting a second one, and a request that comes during the start SHALL be kept until the window exists.
+Starting Handy again without a remote-control argument and without --start-hidden SHALL show the hidden window of the copy that already runs in the same login session instead of starting a second one, and a request that reaches this copy before its window exists SHALL be kept until then.
 
 #### Scenario: A second start shows the hidden window
 
 <!-- rule: P-015 -->
 
-- **WHEN** Handy is started a second time without a remote-control argument and without --start-hidden, and the window of the running copy is hidden or behind other windows
-- **THEN** The window of the running app is shown and focused; no second instance stays.
-- **NEVER** Two instances fight for the shortcuts and the database.
+- **WHEN** Handy is started a second time in the same login session without a remote-control argument and without --start-hidden, after the first copy has registered itself, and its window is hidden or behind other windows but not minimised
+- **THEN** The window of the running copy is shown and Handy asks the system to bring it to the front; the second start ends by itself.
+- **NEVER** A second copy goes on running beside the registered one in the same login session.
 
 #### Scenario: A request during the start is kept
 

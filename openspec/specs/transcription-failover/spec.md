@@ -8,7 +8,7 @@ What happens when the model chosen for dictation cannot transcribe a take: up to
 
 ### Requirement: A backup model takes over when the chosen model fails
 
-When the request to the chosen model, or its work on a take or a piece of it, ends with an error, Handy SHALL let the backup models read it in the user's order. A backup that fails on any part of what it was given SHALL count as failed, and the next one gets its turn.
+When the request to the chosen model, or its work on a take or a piece of it, ends with an error, Handy SHALL let the backup models that can be used read it in the user's order; a reading made only for the live text gets no backup. A backup that fails on any part of what it was given SHALL count as failed, and the next one gets its turn.
 
 #### Scenario: After one failure the rest of the take goes straight to the backup
 
@@ -32,7 +32,7 @@ When the request to the chosen model, or its work on a take or a piece of it, en
 
 - **WHEN** One piece fails while a backup model reads a take
 - **THEN** The attempt of that backup counts as failed; the pieces before it are not delivered as the text.
-- **NEVER** A text with a hole looks complete.
+- **NEVER** The pieces that were read before the failure are delivered as if they were the whole text.
 
 #### Scenario: A local backup starts although the take already holds the engine
 

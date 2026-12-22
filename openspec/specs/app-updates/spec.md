@@ -8,7 +8,7 @@ How an installed copy of Handy Tool learns about a new version, downloads it and
 
 ### Requirement: Updates are installed only with the user's consent
 
-Handy SHALL announce a new version and install it only when the user presses Install or has switched silent installs on. A user who switches update checks off SHALL get no update request that nobody asked for.
+Handy SHALL announce a new version. It SHALL start an update only after the user asked for it with a button such as Update now, or by itself if silent installs are switched on when that update begins. With update checks switched off, Handy SHALL look for a new version only after a click of the user, such as Check now.
 
 #### Scenario: Daily check finds a new version while silent installs are off: it is only announced
 
@@ -31,7 +31,7 @@ Handy SHALL announce a new version and install it only when the user presses Ins
 <!-- rule: P-128 -->
 
 - **WHEN** Automatic checks are off
-- **THEN** No request is made by itself; Check now still works.
+- **THEN** No request is made by itself. Check now still works, and so does a click on the version number in the sidebar, which checks when nothing is known yet.
 - **NEVER** A network call the user switched off.
 
 #### Scenario: Check now finds a new version: the check itself only announces it
@@ -67,23 +67,23 @@ Handy SHALL announce a new version and install it only when the user presses Ins
 
 ### Requirement: An update never cuts off dictation or a file job
 
-Handy SHALL install an update only while no take runs, no file is transcribed on the Files page, no recording is transcribed again and no speakers are told apart, and SHALL keep new takes from starting during the short moment before the installer. Dictation SHALL work again whenever the install does not go through.
+Handy SHALL start the installer only while no take is recorded or transcribed, no file is transcribed on the Files page, no recording is transcribed again and no speakers are told apart, and SHALL refuse new takes in the short moment before the installer. When the install fails while Handy is still running, dictation SHALL work again.
 
 #### Scenario: Update ready during a take, a file or speaker recognition: it waits until nothing runs
 
 <!-- rule: F-380 -->
 
-- **WHEN** An update is ready to install while a take runs, a file is transcribed on the Files page, a recording is transcribed again or speakers are told apart
-- **THEN** The install waits until none of these runs any more; a silent install whose window closes before that is put off.
-- **NEVER** A take or a file job is cut off by the installer and its text, which is only in memory, is lost.
+- **WHEN** An update is ready to install while a take is recorded or transcribed, a file is transcribed on the Files page, a recording is transcribed again or speakers are told apart
+- **THEN** The install waits until none of these runs any more. A silent install whose time window closes before that is put off, and a file job that starts in the very last moment stops the install with a message.
+- **NEVER** The installer cuts off a recording, a transcription or a file job whose text is only in memory.
 
 #### Scenario: Install begins: takes are blocked from then on so none can be cut off
 
 <!-- rule: T-393 -->
 
 - **WHEN** an update is ready to install
-- **THEN** It starts only when no take and no file job runs, and takes are blocked from then on.
-- **NEVER** A take or file job is cut off.
+- **THEN** It starts only when no take is recorded or transcribed and no file job runs. New takes and new file jobs are refused from then on, until the install fails or Handy closes.
+- **NEVER** A take that is still recorded or transcribed, or a file job, is cut off.
 
 #### Scenario: Handy got busy at the last moment: the install stops and dictation works
 
@@ -126,23 +126,23 @@ Handy SHALL install an update only while no take runs, no file is transcribed on
 
 ### Requirement: Installed copies can trust and reach every update
 
-An installed copy SHALL accept only an installer signed with the key it knows, and the published update file SHALL always lead it to exactly the version it names.
+As an in-app update, Handy SHALL install only a file signed with the key built into it. The published update file SHALL lie at one fixed address, and the download address in it SHALL carry the same version number as the update file itself.
 
-#### Scenario: Approved release: signed installer, and the app accepts nothing else
+#### Scenario: Approved release: the installer is signed, and in-app updates accept nothing else
 
 <!-- rule: P-163 -->
 
 - **WHEN** A release was approved in the release gate
-- **THEN** The publish step signs the Windows installer, and the app installs only what matches its built-in public key.
-- **NEVER** An unsigned or foreign installer is accepted.
+- **THEN** The publish step signs the Windows installer, and as an in-app update Handy installs only a file whose signature fits the public key built into it.
+- **NEVER** An unsigned or foreign installer is accepted as an in-app update.
 
-#### Scenario: Any installed version finds the update file at the one lasting address
+#### Scenario: The updater finds the update file at one lasting address
 
 <!-- rule: P-164 -->
 
-- **WHEN** Any installed version checks for updates
-- **THEN** It reads latest.json of the release marked Latest.
-- **NEVER** A moved address cuts all installed copies off.
+- **WHEN** An installed copy with the built-in updater, which came with version 1.0.0, checks for updates
+- **THEN** It reads latest.json of the release marked Latest. The address names no version, so it stays the same from release to release.
+- **NEVER** A new release changes the address that installed copies ask.
 
 #### Scenario: Download address uses the file name GitHub really gives
 
@@ -515,7 +515,7 @@ When an update is installed, Handy SHALL close its local server first, and setup
 
 ### Requirement: An update that did not take effect is reported
 
-Handy SHALL write down the expected version before it starts the installer and SHALL tell the user at the next start when the old version is still running. It SHALL report each result in one run only.
+Handy SHALL try to write down the expected version before it starts the installer. If that note was saved and the old version still runs at the next start, Handy SHALL say so and SHALL then remove the note. If the install fails while Handy is still running, Handy SHALL show the reason.
 
 #### Scenario: Still the old version after an update: the user is told
 

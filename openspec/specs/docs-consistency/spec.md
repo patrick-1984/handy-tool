@@ -15,8 +15,8 @@ The promise about privacy in the store description and the table of default shor
 <!-- rule: K6-114 -->
 
 - **WHEN** A user reads the description of Handy Tool in winget
-- **THEN** Its promise holds: with the settings of a fresh install no sound and no text of a take leave the computer.
-- **NEVER** Sound or text of a take leaves the computer before the user has set up an online service.
+- **THEN** Its promise holds: with the settings of a fresh install Handy itself sends no sound and no text of a take to any server.
+- **NEVER** Handy sends sound or text of a take to a server before the user has set up an online service.
 
 #### Scenario: The table of default shortcuts equals the defaults of the app
 

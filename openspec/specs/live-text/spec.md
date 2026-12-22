@@ -156,7 +156,7 @@ During a live take Handy SHALL show the words spoken so far and refresh them abo
 
 ### Requirement: At stop only the end of a live take is read
 
-When a live take stops, Handy SHALL build the final text from the text already fixed during the take plus one reading of what was said after it, so that no part stands twice. It reads the whole take again when words were undone without word times, when an engine without word times failed to read a part, or when there is no live text to use.
+When a live take stops, Handy SHALL build the final text from the text already fixed during the take plus one reading of the audio after it, so that no part stands twice. It reads the whole take again when words were undone without word times, when an engine without word times failed to read a part, or when no live text is ready to use. When that reading of the whole take fails too, the words shown last are delivered.
 
 #### Scenario: Parakeet: the shown words plus the last seconds are the transcript
 
@@ -187,16 +187,16 @@ When a live take stops, Handy SHALL build the final text from the text already f
 <!-- rule: T-119 -->
 
 - **WHEN** a short end is read together with the part before it
-- **THEN** Only the old text of that part is replaced; every earlier part stays, complete and in order.
-- **NEVER** The part appears twice, or words from earlier in the take are missing.
+- **THEN** Only the old text of that part is replaced, by what this reading gives; every earlier part stays, in order.
+- **NEVER** The old text of that part stands beside the new one, or an earlier part is changed.
 
 #### Scenario: A part that could not be read leads to a reading of the whole take
 
 <!-- rule: T-112 -->
 
-- **WHEN** reading one of the parts failed during a live take with an engine without word times, even once, or the fixed text reaches beyond the recorded audio
+- **WHEN** reading a part meant for the final text failed during a live take with an engine without word times, even once, or the fixed text reaches beyond the recorded audio
 - **THEN** The fixed text is not used and the whole take is read at stop.
-- **NEVER** The words of the failed part are missing.
+- **NEVER** The fixed text with a gap is delivered although the reading of the whole take worked.
 
 #### Scenario: Stop waits for the reading that is still running
 
@@ -238,7 +238,7 @@ When a live take stops, Handy SHALL build the final text from the text already f
 
 ### Requirement: Whisper text is fixed only at pauses
 
-For engines that give no time for each word, such as Whisper, Handy SHALL build the final text of a live take from long parts that end at a pause, each read as a whole. The words shown in between are only a preview.
+For engines that give no time for each word, such as Whisper, Handy SHALL build the final text of a live take from long parts that end at a pause, each read as a whole, plus the audio after the last of them. The words shown in between are a preview and are delivered only when the reading at the stop fails.
 
 #### Scenario: A part closes only at a pause after at least 10 seconds of speech
 
@@ -267,7 +267,7 @@ For engines that give no time for each word, such as Whisper, Handy SHALL build 
 
 - **WHEN** two parts were closed one after the other
 - **THEN** Their texts are joined in order and the next part starts where the last one ended.
-- **NEVER** Words between two parts are missing or stand twice in the final text.
+- **NEVER** Audio between two closed parts is left out, or the text of a part stands twice in the final text.
 
 #### Scenario: A part is read again as a whole when the preview had cut it
 

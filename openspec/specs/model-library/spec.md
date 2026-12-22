@@ -1980,15 +1980,15 @@ A model from Hugging Face SHALL keep its place, its name and its origin across r
 
 ### Requirement: Names from outside never lead out of the models folder
 
-Handy SHALL accept only plain repository and file names from the user, from Hugging Face and from stored file lists, so that a download writes only into the folder of its own model.
+For models from Hugging Face, Handy SHALL accept only a plain repository name (owner/name), SHALL take only the fixed file names the model needs, and SHALL ignore a stored file list that has a folder or ".." in a name, so that a download writes only into the folders of its own model.
 
 #### Scenario: A file name with a path is refused
 
 <!-- rule: F-225 -->
 
-- **WHEN** The file list of a Hugging Face model has a name with a folder or ".." in it
-- **THEN** The download is refused.
-- **NEVER** A file is written outside the model folder.
+- **WHEN** the stored file list of a Hugging Face model has a name with a folder or ".." in it when its download starts
+- **THEN** The download is refused before any file is fetched; from the list on Hugging Face itself only the fixed file names the model needs are taken, and other names are ignored.
+- **NEVER** A file is written into a folder that such a name points to.
 
 #### Scenario: Only owner/name with plain characters is accepted
 

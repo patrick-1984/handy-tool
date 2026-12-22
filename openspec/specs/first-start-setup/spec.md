@@ -8,15 +8,15 @@ The way from the first start to the first dictation: the permission screen of ma
 
 ### Requirement: The setup opens when no speech model can be used
 
-Handy SHALL open the first-start setup when it finds no usable speech model, and SHALL leave a user in peace when it finds one; the setup can be started again at any time.
+Handy SHALL open the first-start setup in its window when its check at the start finds no usable speech model, and SHALL skip the setup when it finds one; on macOS a missing permission is asked for first. The user can skip the setup and start it again later.
 
 #### Scenario: No usable model: the setup opens
 
 <!-- rule: P-320 -->
 
 - **WHEN** Handy starts and no usable speech model exists
-- **THEN** The first-start setup opens, on macOS after the permission screen.
-- **NEVER** An empty app whose shortcut does nothing.
+- **THEN** The first-start setup opens in the main window, on macOS after the permission screen.
+- **NEVER** The pages of the app open first, without the setup.
 
 #### Scenario: One usable model: no first start
 

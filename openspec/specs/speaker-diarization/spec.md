@@ -358,9 +358,9 @@ For "Transcribe again with speakers", Handy SHALL never send a recording away wh
 
 <!-- rule: F-155 -->
 
-- **WHEN** Speakers are worked out on this PC and the dictation model turns out to be an online one, even if it was changed after the first check
-- **THEN** The job is refused before any turn is transcribed, and nothing leaves this PC.
-- **NEVER** The recording leaves the PC.
+- **WHEN** "Transcribe again with speakers" starts on this PC and the dictation model was changed to an online one after the first check
+- **THEN** The job is refused before any turn is transcribed; once a job has started with a model on this PC, a later change of the dictation model does not touch it, and it sends nothing away.
+- **NEVER** This job sends the recording to an online service.
 
 #### Scenario: Automatic uses this PC first, then the speech server
 

@@ -104,14 +104,14 @@ Handy on Windows SHALL send its requests the way the user chose on the Proxy pag
 
 ### Requirement: Servers on this PC are reached without the proxy
 
-With the Windows proxy or a manual proxy, Handy SHALL reach servers on the same PC, such as a local speech server or a local LLM, directly, and SHALL use the proxy only for HTTPS requests to other computers.
+On Windows, with a manual proxy or with a proxy or setup script that Windows uses for HTTPS, Handy SHALL reach servers under localhost, 127.x.x.x and ::1 directly, and SHALL use that proxy only for HTTPS requests to other computers. Without a manual proxy, a proxy named in an environment variable comes first and follows its own rules.
 
 #### Scenario: A server on this PC is reached directly
 
 <!-- rule: F-167 -->
 
 - **WHEN** A request goes to this PC (localhost, 127.x.x.x or ::1) while Handy uses a Windows proxy for HTTPS or a manual proxy
-- **THEN** It goes directly, never through that proxy. Only a proxy named in an environment variable such as HTTP_PROXY follows its own rules (NO_PROXY).
+- **THEN** It goes directly, never through that proxy. Without a manual proxy, a proxy named in an environment variable such as HTTP_PROXY comes first and follows its own rules (NO_PROXY).
 - **NEVER** A local server becomes unreachable because of the company proxy.
 
 #### Scenario: Only this PC counts as local, not the local network
@@ -829,7 +829,7 @@ A sign-in with Negotiate or NTLM takes several messages. Handy SHALL send them a
 
 ### Requirement: On Windows the proxy password is stored encrypted and never shown
 
-Handy SHALL keep the proxy password on Windows only encrypted for the current Windows account, SHALL never write it to the log or show it again, and SHALL say so when it could not be stored.
+Handy SHALL keep the password entered in the password field of the Proxy page on Windows only encrypted for the current Windows account, SHALL never write it to the log or show it again, and SHALL say so when Windows cannot encrypt it.
 
 #### Scenario: The settings file holds only the encrypted password
 
@@ -956,7 +956,7 @@ Handy SHALL keep the proxy password on Windows only encrypted for the current Wi
 
 ### Requirement: No other program can use the signed-in way
 
-The bridge SHALL listen on this PC only and SHALL serve only requests that carry the secret token of the current run, so that no other program or PC gets through the company proxy with the account of the user.
+The bridge SHALL listen on this PC only and SHALL serve only requests that carry the secret token of the current run, so that a program without that token cannot use Handy's sign-in at the company proxy through the bridge.
 
 #### Scenario: The bridge listens on this PC only
 
@@ -972,7 +972,7 @@ The bridge SHALL listen on this PC only and SHALL serve only requests that carry
 
 - **WHEN** Another program on this PC uses the bridge without its token
 - **THEN** It is refused.
-- **NEVER** It gets through the company proxy with the user's account.
+- **NEVER** It gets through the bridge and uses Handy's sign-in at the company proxy.
 
 #### Scenario: Handy shows the bridge the token of this run
 
@@ -1090,13 +1090,13 @@ Handy SHALL give up connecting and waiting for the answer of a proxy after fixed
 
 ### Requirement: The tunnel passes on every byte, both ways, to the end
 
-Once a tunnel through the proxy or to the site is open, the bridge SHALL pass on all bytes once and in order in both directions, SHALL deliver the end of an answer before it closes, and SHALL NOT grow in memory.
+While both ends of a tunnel stay connected, the bridge SHALL pass on all bytes once and in order in both directions, with at most 64 KB waiting each way. When the server ends its answer, the bytes already received SHALL go to the client before the tunnel closes. After the client has finished sending, the answer SHALL have up to 120 seconds.
 
 #### Scenario: A partly accepted piece is continued, not lost or doubled
 
 <!-- rule: Z7-060 -->
 
-- **WHEN** the other side takes only part of the data
+- **WHEN** The other side takes only part of the data and both ends stay connected
 - **THEN** The rest is kept and sent next, in order.
 - **NEVER** Bytes are lost or doubled in a long upload.
 
@@ -1104,9 +1104,9 @@ Once a tunnel through the proxy or to the site is open, the bridge SHALL pass on
 
 <!-- rule: Z7-062 -->
 
-- **WHEN** the server closes the tunnel
-- **THEN** All bytes already received go to the client first, then both sides are closed.
-- **NEVER** The end of an answer is cut off.
+- **WHEN** The server ends its side of the tunnel after its answer, and the client still reads
+- **THEN** All bytes the bridge has received go to the client first, then both sides are closed. After the client has finished sending, this takes at most 120 seconds.
+- **NEVER** The end of an answer that the bridge has already received is cut off while the client still reads it in time.
 
 #### Scenario: The end of an upload is announced only after its last byte
 

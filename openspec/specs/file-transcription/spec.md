@@ -237,13 +237,13 @@ Whatever sample rate, bit depth or number of channels a file has, Handy SHALL tu
 
 ### Requirement: Ogg Opus recordings are read whole and in order
 
-An Ogg Opus file of less than 2 hours, including the recordings Handy makes itself, SHALL be read from its first to its last sound. Joined parts follow one another in the order of the file, and nothing but sound is decoded.
+An undamaged Ogg file that holds only Opus sound and is shorter than 2 hours, including the recordings Handy makes itself, SHALL be read from its first to its last sound. Parts that carry their own stream number, as Handy joins them, SHALL follow one another in the order of the file, and only their sound is decoded.
 
 #### Scenario: A recording longer than 10 minutes is read through all its joined parts
 
 <!-- rule: Z7-163 -->
 
-- **WHEN** a take longer than 10 minutes and shorter than 2 hours (several Opus streams joined in one file) is read
+- **WHEN** An undamaged take longer than 10 minutes and shorter than 2 hours (several Opus streams joined in one file) is read
 - **THEN** The streams are put one after another in the order of the file.
 - **NEVER** Only the first ten minutes, or parts in the wrong order.
 
@@ -1108,7 +1108,7 @@ Handy SHALL ask where to save the text until the user makes a lasting choice: in
 
 ### Requirement: Saving never overwrites a file and never touches the original
 
-Handy SHALL only read the original recording and SHALL write the text and the audio copy under names that are free, so no existing file is ever replaced or changed.
+Handy SHALL only read the original recording and SHALL write the text and the audio copy under names that are free when it picks them, so no file that is there at that moment is replaced or changed.
 
 #### Scenario: The original recording is only read
 
@@ -1124,7 +1124,7 @@ Handy SHALL only read the original recording and SHALL write the text and the au
 
 - **WHEN** a text or an audio copy would get a name that already exists in the target folder
 - **THEN** The new file gets " (2)", " (3)" and so on at the end of its name.
-- **NEVER** An existing file is overwritten.
+- **NEVER** A file that is already there when Handy picks the name is overwritten.
 
 #### Scenario: A dot inside the name does not lead to another file
 

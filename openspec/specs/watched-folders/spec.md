@@ -8,15 +8,15 @@ Folders the user names are watched for new audio files, and each new recording g
 
 ### Requirement: Only new recordings are transcribed, never an old archive
 
-Handy SHALL leave alone everything that lies in a folder when it looks into it for the first time since Handy started, or since the folder was added or switched on, and SHALL transcribe only audio files that arrive afterwards, each of them once.
+Handy SHALL leave alone the audio files it finds at its first look into a folder since Handy started, or since the folder was added, was itself switched off for longer than one scan interval or could not be read, as long as nobody changes them. It SHALL transcribe only files that arrive or are changed after that look and have no text beside them, and files that were still queued when Handy last ended.
 
 #### Scenario: Files already in the folder are left alone
 
 <!-- rule: T-511 -->
 
 - **WHEN** Handy looks into a watched folder for the first time after Handy started, after the folder was added, or after the folder itself had been switched off for longer than one scan interval
-- **THEN** The audio files already in it are left alone; only files that arrive afterwards are transcribed, and files that were still waiting when Handy ended.
-- **NEVER** Years of old recordings are transcribed at once.
+- **THEN** The audio files already in it are left alone as long as nobody changes them; transcribed are only files that arrive or are changed afterwards, and files that were still queued when Handy ended.
+- **NEVER** Recordings that lay in the folder at this first look and were not changed since are transcribed.
 
 #### Scenario: What came while a folder was switched off counts as old
 
@@ -56,7 +56,7 @@ Handy SHALL write the text of a recording beside it under the same name with .tx
 
 - **WHEN** The turn of a queued file comes and a .txt of the same name lies beside it by then
 - **THEN** The file is skipped and the .txt stays as it is.
-- **NEVER** A text that is already there, the user's own for example, is overwritten.
+- **NEVER** A text that lay there when the turn of the file came, the user's own for example, is overwritten.
 
 #### Scenario: A new file that comes with its text is not transcribed
 

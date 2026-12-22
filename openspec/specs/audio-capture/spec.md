@@ -8,31 +8,31 @@ How Handy gets the sound of a take: from the microphone, from the computer's sou
 
 ### Requirement: A take holds the speech between its start and its stop
 
-Once the microphone delivers sound, a take SHALL hold the speech from the press that starts it to the press that stops it, and nothing from before or after. Sound captured just before the stop is still used, and no sound moves from one take into the next.
+Once the microphone delivers sound, a take SHALL hold the speech its detector recognises between the start and the stop of the recording. Handy SHALL throw away sound it held back from before the start, SHALL still use sound captured just before the stop, and SHALL NOT carry sound from one take into the next.
 
-#### Scenario: An always-on microphone adds nothing from before the press
+#### Scenario: An always-on microphone does not add earlier sound to a take
 
 <!-- rule: T-176 -->
 
 - **WHEN** a take starts with an always-on microphone
-- **THEN** Only audio from the press on is in the take.
-- **NEVER** Sound from before the press is transcribed.
+- **THEN** Sound Handy held back from before the start is thrown away; at most the short block the sound device is just handing over at that moment can come in.
+- **NEVER** Seconds of sound from before the start are transcribed.
 
 #### Scenario: Sound captured just before the stop still goes into the take
 
 <!-- rule: T-180 -->
 
-- **WHEN** a take is stopped
-- **THEN** Audio already captured but not yet processed still goes into the take.
-- **NEVER** The last word is cut.
+- **WHEN** a take that is not paused is stopped
+- **THEN** Audio already captured but not yet processed still goes through the speech detector and into the take.
+- **NEVER** Audio that was already waiting at the stop is thrown away.
 
-#### Scenario: A live take closes its microphone before it waits for the text
+#### Scenario: A live take ends its recording before it waits for the text
 
 <!-- rule: T-079 -->
 
 - **WHEN** a live take stops while a preview is still being read
-- **THEN** The microphone is stopped first, then the wait begins.
-- **NEVER** Speech after the release ends up in the take.
+- **THEN** The recording is stopped first, then the wait begins; an always-on microphone, or one kept open after takes, stays open but is no longer recorded.
+- **NEVER** Speech said during that wait ends up in the take.
 
 #### Scenario: Older system audio is thrown away when a take starts
 
@@ -218,15 +218,15 @@ Handy SHALL keep the speech of a take and leave out longer silence. It keeps som
 
 ### Requirement: Last words the detector rejected are rescued at the stop
 
-When a take stops, Handy SHALL look once more at the sound that was rejected after the last kept word, and keep it when it holds continuous sound about as loud as the speech of this take. Silence, short clicks and room noise well below the voice are not added.
+When a take that is not paused stops, Handy SHALL look once more at up to the last 3 seconds of sound the detector rejected after the last kept word, and SHALL keep all of it when it holds at least 250 ms of continuous sound about as loud as the speech of this take. Silence, short clicks or room noise well below the voice alone add nothing.
 
 #### Scenario: Rejected last words are kept when they sound like speech
 
 <!-- rule: T-183 -->
 
-- **WHEN** the speech detector had rejected the last words when stop came
+- **WHEN** the speech detector had rejected the last words when the stop came, in a take that is not paused
 - **THEN** Up to 3 s of them are kept if they hold at least 250 ms of continuous sound at speech level.
-- **NEVER** The last word is missing.
+- **NEVER** At least 250 ms of continuous sound at speech level just before the stop is lost because the detector rejected it.
 
 #### Scenario: At most the newest 3 s can be rescued
 
@@ -651,14 +651,14 @@ The microphone SHALL stay open all the time only after the user switched Always-
 
 ### Requirement: The microphone can be changed during a take
 
-A microphone chosen during a take SHALL take over only when it delivers audio data. Until then, and when it cannot be used, the old microphone goes on recording, and the pill tells which microphone counts now and which from the next take.
+A microphone chosen during a take SHALL take over only when it delivers audio data. Until then, and when it cannot be used, Handy SHALL go on with the old microphone as long as that one gives sound, and the pill, when it is shown, SHALL name the new choice as used now or from the next take. A take that records system audio alone keeps its source.
 
 #### Scenario: The take holds the old microphone up to the change, then the new one
 
 <!-- rule: T-231 -->
 
-- **WHEN** the microphone is changed during a take
-- **THEN** The take holds everything of the old one up to the change, then the new one.
+- **WHEN** the microphone is changed during a take and the new one takes over
+- **THEN** The take holds the speech the old one delivered up to the change, then that of the new one; what the new one heard before the change is left out.
 - **NEVER** The take is cut in two or loses the part before.
 
 #### Scenario: The new microphone takes over only after its first sound
@@ -681,9 +681,9 @@ A microphone chosen during a take SHALL take over only when it delivers audio da
 
 <!-- rule: T-232 -->
 
-- **WHEN** the new microphone fails as it starts, or the change was given up after 5 s
-- **THEN** The old microphone goes on recording.
-- **NEVER** The take goes silent.
+- **WHEN** the new microphone fails as it starts, gives no sound within 3 s, or the change was given up after 5 s
+- **THEN** The old microphone goes on recording as long as it still gives sound.
+- **NEVER** The failed change ends or silences the old microphone.
 
 #### Scenario: A microphone that cannot be used now counts from the next take
 
@@ -826,7 +826,7 @@ A microphone chosen during a take SHALL take over only when it delivers audio da
 
 ### Requirement: Pausing and taking words back leave the rest of the take intact
 
-Sound from a pause SHALL never be in the take. Resuming continues the same take. Cutting back the last words changes only the running take they belong to and keeps what was said after them.
+Handy SHALL NOT record while a take is paused, and SHALL throw away sound it held back from the pause when the take is resumed or stopped. Resuming continues the same take. Taking back the last words changes only the running take they belong to and keeps what was said after them.
 
 #### Scenario: Stopping a paused take adds nothing from the pause
 
@@ -841,7 +841,7 @@ Sound from a pause SHALL never be in the take. Resuming continues the same take.
 <!-- rule: T-192 -->
 
 - **WHEN** a paused take is resumed
-- **THEN** Nothing captured during the pause gets into the take; the detector starts afresh.
+- **THEN** Sound held back from the pause is thrown away, the speech detector forgets the sound it had buffered, and the take goes on with the sound that arrives from then on.
 
 #### Scenario: Pausing a live take keeps a word that had just begun
 
@@ -956,15 +956,15 @@ Before each take Handy SHALL check whether the open sound streams still work and
 
 ### Requirement: A slow sound device does not freeze Handy
 
-Handy SHALL limit the time it waits for a sound device to start or to take over. Windows and pill stay usable while a microphone or sound source is changed during a take, a take can be stopped although its device sends no sound any more, and a slow microphone records as soon as its sound arrives.
+At the start of a take Handy SHALL wait at most 3 seconds for the sound device to report that it is open, and a slow microphone then records as soon as its sound arrives. The windows and the pill stay usable while a microphone or sound source is changed during a take. A take SHALL be stoppable although its opened device sends no sound any more.
 
 #### Scenario: Stop, Cancel and Pause work although no sound arrives any more
 
 <!-- rule: T-175 -->
 
 - **WHEN** the open microphone stream delivers no more sound
-- **THEN** Stop, Cancel and Pause are still handled within 100 ms.
-- **NEVER** Stopping hangs forever.
+- **THEN** The recorder still looks for Stop, Cancel and Pause at least every 100 ms and carries them out without waiting for sound.
+- **NEVER** Stopping waits for sound that never comes.
 
 #### Scenario: A slow Bluetooth headset does not lose the take
 

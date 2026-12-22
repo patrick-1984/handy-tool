@@ -116,6 +116,8 @@ export function changesOf(before, after) {
     weaker.push(`went from ${before.row.risk} down to ${after.row.risk}`);
   if (before.row.test && !after.row.test)
     weaker.push(`no longer names its test (${before.row.test})`);
+  if (is === was && before.row.in !== after.row.in)
+    other.push(`now belongs to ${after.row.in ?? after.row.id}`);
   if (before.capability !== after.capability)
     other.push(`moved from ${before.capability} to ${after.capability}`);
   return { weaker, other };
@@ -239,6 +241,8 @@ function main() {
     for (const row of own) {
       if (rows.has(row.id))
         errors.push(`${traceFile}: rule ${row.id} has two rows`);
+      if (!/^P[0-3]$/.test(row.risk))
+        errors.push(`${traceFile}: rule ${row.id} needs a risk from P0 to P3`);
       rows.set(row.id, { ...row, capability });
       if (!ids.has(row.in ?? row.id))
         errors.push(

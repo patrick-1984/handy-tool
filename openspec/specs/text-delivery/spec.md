@@ -8,7 +8,7 @@ How the text of a take reaches the user: pasting, typing or an own script, the s
 
 ### Requirement: A finished take is delivered once, a cancelled one is not
 
-When a take is finished, Handy SHALL deliver its text once and by itself, on Windows without freezing its own windows; for a take that was cancelled in time or finished silently it SHALL deliver nothing.
+When a take is finished and has a text, Handy SHALL hand it over for delivery once and by itself, on Windows without freezing its own windows. A nearly silent take that gave only a stock phrase such as "Thank you" is kept in History and not pasted. For a take that was cancelled in time or finished silently Handy SHALL deliver nothing.
 
 #### Scenario: A cancel before the delivery begins stops it
 
@@ -36,14 +36,14 @@ When a take is finished, Handy SHALL deliver its text once and by itself, on Win
 
 ### Requirement: Text and keys never go into the wrong window
 
-Handy SHALL deliver into the window the take is meant for, and on Windows it SHALL check directly before every paste, typed piece and submit key that this window is still in front, and stop when it is not.
+Handy SHALL deliver into the window that is in front when the delivery begins, or into the window of the slot. On Windows, when Windows named that window, Handy SHALL check directly before each paste key, typed part and submit key that it is still in front, and SHALL stop when it is not. A paste through an external script is checked only before the script starts, and only in a delivery to a slot.
 
 #### Scenario: Without a slot the text goes to the window in front
 
 <!-- rule: Z1-110 -->
 
 - **WHEN** A take has no slot as its target
-- **THEN** The text goes to the window in front.
+- **THEN** The text goes to the window that is in front when the delivery begins; on Windows a helper window of Handy, such as the recording pill, is refused instead.
 - **NEVER** A slot set earlier gets the text.
 
 #### Scenario: Windows: every keystroke needs the window that was in front at the start
@@ -51,24 +51,24 @@ Handy SHALL deliver into the window the take is meant for, and on Windows it SHA
 <!-- rule: F-011 -->
 
 - **WHEN** On Windows a take without a slot is delivered, and the window in front was noted when the delivery began
-- **THEN** The paste chord, every typed piece and the submit key are sent only while that same window is still in front.
-- **NEVER** Text or Enter goes into a window that took the focus in between.
+- **THEN** Directly before the paste keys, every typed piece and the submit key Handy looks whether that same window is still in front, and sends them only when it is.
+- **NEVER** Text or Enter is sent although this look found another window in front.
 
 #### Scenario: Focus changes just before the paste chord: nothing is pasted
 
 <!-- rule: F-020 -->
 
-- **WHEN** On Windows the front window changes between putting the text on the clipboard and pressing the paste keys
+- **WHEN** on Windows the window in front was noted, and another window is in front when Handy looks once more directly before the paste keys
 - **THEN** The paste keys are not sent and the delivery ends as "focus changed".
-- **NEVER** Ctrl+V reaches the wrong window.
+- **NEVER** The paste keys are sent although another window was found in front.
 
 #### Scenario: Focus changes while text is being typed: typing stops
 
 <!-- rule: F-045 -->
 
-- **WHEN** On Windows text is typed in pieces and another window comes to the front in the middle
-- **THEN** Typing stops before the next piece.
-- **NEVER** The rest of the text goes into the new window.
+- **WHEN** on Windows text is typed in pieces into a window that Handy noted at the start, and another window comes to the front in the middle
+- **THEN** Typing stops before the next piece; only a piece that is already being sent can still arrive.
+- **NEVER** A further piece is typed into the new window.
 
 #### Scenario: The window is checked after the pause, directly before the keys
 
@@ -99,8 +99,8 @@ Handy SHALL deliver into the window the take is meant for, and on Windows it SHA
 <!-- rule: F-044 -->
 
 - **WHEN** The wait after a jump to a slot is over and the text is about to be pasted or typed
-- **THEN** The target is checked once more; if it is no longer in front with its field in focus, nothing is sent.
-- **NEVER** A paste after the focus has changed.
+- **THEN** The target is checked once more; if its window is no longer in front, or Windows reports another field in focus, nothing is sent.
+- **NEVER** Handy pastes although Windows reports another window in front or another field in focus.
 
 #### Scenario: No window noted: the delivery is not blocked
 
@@ -144,15 +144,15 @@ Handy SHALL deliver into the window the take is meant for, and on Windows it SHA
 
 ### Requirement: A failed delivery never loses the text
 
-When the delivery of a take fails, Handy SHALL keep the text within reach - on the clipboard if the clipboard setting of that take allows it, otherwise in History and with Paste Last Transcription - and its main window SHALL tell what failed and where the text is.
+When the delivery of a take fails, Handy SHALL keep the text within reach: on the clipboard if the clipboard setting of that take allows it and the clipboard can be written, otherwise in History and with Paste Last Transcription. Unless the take was cancelled meanwhile, its main window SHALL show for 8 seconds what failed and where the text is.
 
-#### Scenario: "Copy to Clipboard": the text of a failed paste is on the clipboard
+#### Scenario: "Copy to Clipboard": the text of a failed paste goes on the clipboard
 
 <!-- rule: T-147 -->
 
-- **WHEN** The delivery of a take fails and its clipboard setting is "Copy to Clipboard"
-- **THEN** The text is put on the clipboard, ready to be pasted by hand.
-- **NEVER** The text is lost.
+- **WHEN** The delivery of a take that was not cancelled fails and its clipboard setting is "Copy to Clipboard"
+- **THEN** Handy puts the text on the clipboard, ready to be pasted by hand; if the clipboard cannot be written, the message points to History and Paste Last Transcription instead.
+- **NEVER** The message says that the text is on the clipboard although it could not be put there.
 
 #### Scenario: "Don't Modify Clipboard": the text is kept in History only
 
@@ -903,7 +903,7 @@ When Handy types text itself, that is without a Linux typing tool, it SHALL send
 
 ### Requirement: A submit key is pressed only when the user wants one, and after the text
 
-After a plain dictation Handy SHALL press Enter or another submit key only when Auto Submit is on, and any submit key SHALL follow the text after a pause that suits the target.
+After a plain dictation Handy SHALL press the submit key only when Auto Submit is on. Any submit key SHALL follow the text after a pause of at least 50 ms, plus the delay that is set for a remote target or for a jump to a slot. With the paste method Direct, a line break inside the text is typed as Enter, whether Auto Submit is on or off.
 
 #### Scenario: Fresh install: no Enter after a plain dictation
 
@@ -994,9 +994,9 @@ After a plain dictation Handy SHALL press Enter or another submit key only when 
 
 <!-- rule: F-049 -->
 
-- **WHEN** On Windows another window comes to the front after the paste and before the submit key
+- **WHEN** On Windows the text went into a window that Windows had named, and another window is in front when the submit key is due
 - **THEN** The submit key is not pressed, and the message says that the text was delivered but not sent.
-- **NEVER** Enter goes into the wrong window.
+- **NEVER** The submit key is pressed although Windows reports another window in front.
 
 #### Scenario: After a jump the focus stays 100 ms on the target after the submit key
 
@@ -1024,13 +1024,13 @@ A take ended with Transcribe & Submit SHALL be delivered with the paste method, 
 - **WHEN** Handy is installed fresh and Transcribe & Submit is used
 - **THEN** The text is pasted with Ctrl+V (Cmd+V on macOS), then Enter is pressed.
 
-#### Scenario: The next plain take does not press the submit key
+#### Scenario: The submit choice is not carried over to the next plain take
 
 <!-- rule: F-018 -->
 
 - **WHEN** A take finished with Transcribe & Submit is delivered
-- **THEN** The submit choice is used once and removed.
-- **NEVER** The next plain take presses the submit key.
+- **THEN** The submit choice is used once and removed; the next plain take follows the Auto Submit setting again.
+- **NEVER** The next plain take presses the submit key because of the earlier Transcribe & Submit.
 
 #### Scenario: The submit choice belongs to the take that was stopped
 

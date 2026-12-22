@@ -8,7 +8,7 @@ Saving the settings, the History and, if wanted, the compressed recordings of Ha
 
 ### Requirement: A backup holds what its name promises
 
-A backup SHALL hold the settings and the History; a full backup SHALL add the finished compressed recordings. When the settings or the History are there but cannot be read, the backup SHALL fail instead of being called complete. A single recording that cannot be read is left out and named in the log.
+A backup SHALL hold the settings and the History as far as they exist; a full backup SHALL add the finished .opus and .ogg recordings it can read. When the settings or the History are there but cannot be read, the backup SHALL fail instead of being called complete. A single recording that cannot be opened is left out and named in the log.
 
 #### Scenario: Full backup: settings, History and compressed recordings, but no models or WAV
 
@@ -85,15 +85,15 @@ Before an export the Backup page SHALL say that the archive is not encrypted and
 
 ### Requirement: A restore writes only files that Handy knows
 
-A restore SHALL write only the settings, the History and compressed recordings, and only to their own places in the data folder. Everything else in the archive SHALL be skipped, whoever made the archive.
+A restore SHALL write only entries named like the settings, the History or a compressed recording (.opus or .ogg directly in the folder "recordings"), and SHALL skip everything else in the archive, whoever made the archive.
 
 #### Scenario: Path outside the known layout in the archive: skipped
 
 <!-- rule: D-192 -->
 
-- **WHEN** An archive holds an absolute path, a path with ".." or any other path outside the known layout
+- **WHEN** An archive holds an absolute path, a path with ".." or any other path that is not the settings file, the History file or "recordings/" followed by one .opus or .ogg name
 - **THEN** The entry is skipped.
-- **NEVER** A file is written outside the data folder, or inside it under a name that is not the settings, the History or a recording.
+- **NEVER** Such an entry is written anywhere.
 
 #### Scenario: Link or folder with a known name in the archive: skipped
 
@@ -108,7 +108,7 @@ A restore SHALL write only the settings, the History and compressed recordings, 
 <!-- rule: F-326 -->
 
 - **WHEN** An archive has other files in "recordings"
-- **THEN** Only .opus and .ogg files that lie directly in it are written, and only under a plain name without a folder or "..".
+- **THEN** Only entries that lie directly in it, end in .opus or .ogg and have no slash, no backslash and no ".." in their name are written.
 
 #### Scenario: Entry over 4 GiB or more than 16 GiB in all: skipped and listed
 
@@ -145,15 +145,15 @@ When one part of a readable archive cannot be put back, Handy SHALL go on with t
 
 ### Requirement: Restored settings and History count after a restart
 
-When a restore has come to its end and brought back settings or History, Handy SHALL say that a restart is needed and SHALL offer it, because the running program still holds the old settings.
+When a restore has come to its end and brought back settings or History, the Backup page SHALL say, as long as it stays open, that a restart is needed and SHALL offer it, because the running program still holds the old settings.
 
 #### Scenario: Settings or History restored: the page asks for a restart and offers it
 
 <!-- rule: G-433 -->
 
-- **WHEN** a restore has come to its end and settings or history were restored
+- **WHEN** A restore has come to its end, settings or History were restored, and the Backup page is still open
 - **THEN** The page says that a restart is needed and that the running app may overwrite the restored files until then, and it offers the restart.
-- **NEVER** The running app writes its old settings over the restored ones without the user knowing.
+- **NEVER** After such a restore the open page says nothing about a restart.
 
 #### Scenario: Restart pressed after a restore: Handy starts with the restored settings
 
@@ -165,7 +165,7 @@ When a restore has come to its end and brought back settings or History, Handy S
 
 ### Requirement: The Backup page allows one job at a time
 
-The Backup page SHALL let the user choose what to restore and SHALL keep its buttons locked while a backup or restore runs.
+The Backup page SHALL let the user choose what to restore and SHALL keep its buttons locked while a backup or restore started on it runs, as long as the page stays open.
 
 #### Scenario: Page opened: both parts of a restore are ticked
 

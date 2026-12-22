@@ -114,17 +114,17 @@ On Windows the user SHALL be able to store the text field that has the focus in 
 
 ### Requirement: Password fields and Handy's own windows are never a target
 
-Handy SHALL refuse to store a password field in a slot and to deliver text into one, as far as Windows reports the field as such. It SHALL refuse a jump to a classic password box, and SHALL never use one of its own windows as a target.
+Handy SHALL refuse to store a password field in a slot and to deliver a take to a slot whose field is one, as far as Windows reports the field as such. It SHALL refuse a jump to a slot whose field has become a standard Windows password box, and SHALL refuse to store one of its own windows in a slot. A plain dictation goes to the field that has the focus, without this check.
 
-#### Scenario: A classic password box cannot be stored in a slot
+#### Scenario: A standard Windows password box cannot be stored in a slot
 
 <!-- rule: F-060 -->
 
-- **WHEN** Set slot is pressed in a classic password box
+- **WHEN** Set slot is pressed in a standard Windows password box (window class Edit)
 - **THEN** It is refused and the slot keeps what it had.
-- **NEVER** A password box becomes a target.
+- **NEVER** That password box is stored in the slot.
 
-#### Scenario: A password field of a web page cannot be stored in a slot
+#### Scenario: A web password field that Windows reports as one cannot be stored in a slot
 
 <!-- rule: F-061 -->
 
@@ -136,16 +136,16 @@ Handy SHALL refuse to store a password field in a slot and to deliver text into 
 <!-- rule: F-062 -->
 
 - **WHEN** The slot window came to the front, and Windows reports the field that has the focus as a password field
-- **THEN** The delivery is refused, nothing is pasted, and the window the user was in comes back to the front.
-- **NEVER** Dictated text goes into a password field.
+- **THEN** The delivery is refused, nothing is pasted, and Handy asks Windows to bring the window the user was in back to the front, if that window still exists.
+- **NEVER** Text is pasted into a field that Windows reported as a password field at this check.
 
 #### Scenario: A field that became a password box is refused right before each key
 
 <!-- rule: H3-015 -->
 
-- **WHEN** The target field turns into a classic Windows password box after the slot was checked
-- **THEN** The last check before the paste, before each typed part and before the submit key refuses it; password fields of web pages are checked when the slot is set and before and right after the window is brought to the front.
-- **NEVER** Text or Enter goes into a classic password box.
+- **WHEN** The target field turns into a standard Windows password box (window class Edit) after the slot was checked
+- **THEN** The last check before the paste, before each typed part and before the submit key refuses it. For password fields of web pages Handy asks Windows when the slot is set, and before and right after the window is brought to the front.
+- **NEVER** Handy sends text or Enter although the check right before it found such a password box.
 
 #### Scenario: A jump to a field that is now a password box is refused
 
@@ -286,15 +286,15 @@ A jump SHALL bring the remembered window to the front, put the focus into the re
 
 ### Requirement: A finished take is delivered to its own slot and never to a guess
 
-When a take is to be delivered to a slot, Handy SHALL bring exactly that field to the front before it pastes, and SHALL rather fail than paste into another window. The text of a failed delivery SHALL be rescued: it stays in History, and it goes on the clipboard when the user lets Handy leave text there.
+When a take is to be delivered to a slot, Handy SHALL bring the window and input field found for that slot to the front before it pastes, and SHALL rather fail than paste while Windows reports another window in front or another field in focus. The text of a failed delivery stays in History, if it could be saved there, and SHALL go on the clipboard when the user lets Handy leave text there and the clipboard can be written.
 
-#### Scenario: Each take carries its own target slot
+#### Scenario: Each take carries the number of its own target slot
 
 <!-- rule: T-074 -->
 
 - **WHEN** a take is stopped
-- **THEN** The slot it is meant for is fixed for this take.
-- **NEVER** A newer take's target is used for an older take's text.
+- **THEN** The number of the slot it is meant for is fixed for this take; the place stored in that slot is looked up when the text is delivered.
+- **NEVER** The slot number of a newer take is used for the text of an older take.
 
 #### Scenario: A slot delivery counts for one take only
 
@@ -311,13 +311,13 @@ When a take is to be delivered to a slot, Handy SHALL bring exactly that field t
 - **WHEN** a take ends and its finish action is "Jump / deliver to slot"
 - **THEN** The delivery of this take is addressed to the slot; its window comes to the front only when the text is ready.
 
-#### Scenario: Several windows that fit are never guessed between when text is delivered
+#### Scenario: A delivery never picks by itself between several windows that fit
 
 <!-- rule: D-315 -->
 
-- **WHEN** More than one open window fits a remembered place, their titles do not single one out, and text is to be delivered
-- **THEN** Nothing is guessed: the delivery fails as if the slot were not set, and the text is rescued; only a jump the user asked for may pick one.
-- **NEVER** Text is pasted into the topmost look-alike.
+- **WHEN** More than one open window fits a remembered place, their titles do not single one out, no jump has picked one yet, and text is to be delivered
+- **THEN** Nothing is guessed: the delivery fails as if the slot were not set, and the failed text is handled like that of any failed delivery. Only a jump the user asked for may pick a window, and later deliveries to this slot then go to that window.
+- **NEVER** The delivery itself picks the topmost look-alike.
 
 #### Scenario: A delivery to an empty slot fails and the text is rescued
 
@@ -375,14 +375,14 @@ When a take is to be delivered to a slot, Handy SHALL bring exactly that field t
 
 ### Requirement: The target is checked again right before every key
 
-Immediately before the paste keys, each typed part and the submit key of a delivery to a slot, Handy SHALL verify that the same window and the same field are still there and in front, and SHALL stop if anything differs or cannot be verified.
+Immediately before the paste keys, each typed part and the submit key of a delivery to a slot, Handy SHALL check that the stored window and input field still exist, that the window is in front and that Windows reports no other field in focus, and SHALL stop if one of these fails or cannot be checked. Fields inside one web page or remote session are not told apart. An external script is checked only before it starts.
 
-#### Scenario: Same field and focus must both be true at the same moment
+#### Scenario: Same window and field, and the focus: both must hold before keys are sent
 
 <!-- rule: Z1-101 -->
 
-- **WHEN** A key is about to be sent to a slot target
-- **THEN** Two things must be true at the same moment: it is still the same window and field, and the field still has the focus (or, in a window that reports no focused field, the window is still in front).
+- **WHEN** The paste keys, a typed part or the submit key are about to be sent to a slot target
+- **THEN** Two things are checked directly one after the other, and both must hold: it is still the same window and field, and the field still has the focus (or, in a window that reports no focused field, the window is still in front).
 - **NEVER** One of the two is enough.
 
 #### Scenario: A window handle that now belongs to another program counts as gone

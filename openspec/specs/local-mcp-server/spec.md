@@ -8,7 +8,7 @@ The optional server that Handy runs on this PC so that agents (over MCP, the Mod
 
 ### Requirement: The local server is off until the user switches it on
 
-Handy SHALL open no port for MCP clients and the command line unless the user switched the local server on, and SHALL then use the port that the documents and saved client setups name until another one is chosen.
+Handy SHALL open no port for MCP clients and the command line while the local server is switched off, which is the default. Switched on, it SHALL use port 8765, which the documents name, until another one is chosen. When that port cannot be opened, the server SHALL stay stopped.
 
 #### Scenario: A fresh install has no server
 

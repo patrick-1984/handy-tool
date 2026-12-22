@@ -292,3 +292,21 @@ test("a scenario needs WHEN and THEN", () => {
   expect(out).toContain("rule T-001 needs a WHEN and a THEN line");
   expect(code).toBe(1);
 });
+
+test("every rule has a risk, and a merged rule that changes hands is shown", () => {
+  const none = repo((w) =>
+    w(TRACE, JSON.stringify([row("T-001", { risk: undefined })])),
+  )();
+  expect(none.out).toContain("rule T-001 needs a risk from P0 to P3");
+  expect(none.code).toBe(1);
+  const two = (to: string) => (w: Write) => {
+    w(SPEC, spec(scenario("One", "T-001") + scenario("Two", "T-002")));
+    w(
+      TRACE,
+      JSON.stringify([row("T-001"), row("T-002"), row("T-003", { in: to })]),
+    );
+  };
+  const moved = repo(two("T-002"), two("T-001"))();
+  expect(moved.out).toContain("T-003 (history: Two): now belongs to T-002");
+  expect(moved.code).toBe(0);
+});

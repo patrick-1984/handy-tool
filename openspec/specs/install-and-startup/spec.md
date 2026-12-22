@@ -8,7 +8,7 @@ How Handy Tool gets onto a computer, starts and leaves again: setup and packages
 
 ### Requirement: Windows setup needs no administrator, and packages bring their own files
 
-On Windows, setup SHALL install Handy Tool for the current user without administrator rights, together with the runtime files it needs to start. Every package, also for macOS and Linux, SHALL carry the sounds, the tray pictures and the model that detects speech.
+On Windows, setup SHALL install Handy Tool for the current user without administrator rights, together with the Visual C++ runtime files it needs, and SHALL fetch Microsoft's WebView2 runtime when the PC has none. Every package, also for macOS and Linux, SHALL carry the sounds, the tray pictures and the model that detects speech.
 
 #### Scenario: Windows setup installs for the current user without an elevation prompt
 
@@ -18,7 +18,7 @@ On Windows, setup SHALL install Handy Tool for the current user without administ
 - **THEN** It installs for the current user without administrator rights.
 - **NEVER** An elevation prompt.
 
-#### Scenario: A PC without the Visual C++ runtime needs no extra download
+#### Scenario: A PC without the Visual C++ runtime needs no download for that runtime
 
 <!-- rule: P-161 -->
 
@@ -108,13 +108,13 @@ On Windows, setup SHALL install Handy Tool for the current user without administ
 
 ### Requirement: Handy starts also without a usable graphics driver
 
-A missing Vulkan driver, or one that is too old, SHALL NOT keep Handy Tool from starting and from transcribing on the CPU, and a release SHALL need no newer CPU than one with AVX2. On Windows no console window SHALL open beside the app.
+On Windows, a missing Vulkan driver, or a Vulkan older than 1.2, SHALL NOT keep Handy Tool from starting and from transcribing on the CPU. A release for x86-64 PCs SHALL need no newer CPU than one with AVX2. On Windows no console window SHALL open beside the app.
 
 #### Scenario: Without a usable Vulkan driver Handy starts and works on the CPU
 
 <!-- rule: P-175 -->
 
-- **WHEN** Handy starts on a PC without a Vulkan driver, or with one older than Vulkan 1.2
+- **WHEN** Handy starts on a Windows PC without a Vulkan driver, or with a Vulkan installation older than 1.2
 - **THEN** It starts normally and transcribes with Whisper on the CPU.
 - **NEVER** "vulkan-1.dll was not found" and no start, or a crash when the first model is loaded.
 
@@ -123,8 +123,8 @@ A missing Vulkan driver, or one that is too old, SHALL NOT keep Handy Tool from 
 <!-- rule: P-180 -->
 
 - **WHEN** A release is built for x86-64 on a machine with a newer CPU
-- **THEN** The speech engine is still built for CPUs with AVX2 (made since about 2013) and not for the special features of the build machine.
-- **NEVER** "Illegal instruction" on users' PCs.
+- **THEN** The speech engine is still built for CPUs with AVX2 (first sold in 2013; some low-cost CPUs made later do not have it) and not for the special features of the build machine.
+- **NEVER** "Illegal instruction" on a PC whose CPU has AVX2.
 
 #### Scenario: On Linux the DMABUF renderer is switched off before the window opens
 
@@ -144,7 +144,7 @@ A missing Vulkan driver, or one that is too old, SHALL NOT keep Handy Tool from 
 
 ### Requirement: An update keeps data, names and the place of the program
 
-Installing a new version over an old one SHALL keep settings, history and models, SHALL reuse the same folder, shortcuts and program name, and SHALL work even while the old version is still closing.
+Installing a new version over an earlier Handy Tool SHALL keep settings, history and models and SHALL reuse the same folder, shortcuts and program name. An update that Handy started itself SHALL wait up to about 60 seconds for the old program to close.
 
 #### Scenario: Data stays in the pr.handy folder of the user profile
 
@@ -325,7 +325,7 @@ A portable copy SHALL ask before it registers itself to start with the system, a
 
 ### Requirement: A portable copy keeps its data in its own folder
 
-A copy with the file portable.marker beside handy.exe SHALL keep settings, history, models, recordings and logs, and on Windows the data of its window, in the folder data beside the program, as long as that folder can be written. A copy without that file SHALL use the user profile.
+A copy with the file portable.marker beside handy.exe SHALL keep settings, history, models, recordings and logs, and on Windows the data of its window, in the folder data beside the program, if that folder can be written when Handy starts. Otherwise, and without that file, it SHALL use the user profile.
 
 #### Scenario: With portable.marker all data goes to the data folder beside the program
 
@@ -333,7 +333,7 @@ A copy with the file portable.marker beside handy.exe SHALL keep settings, histo
 
 - **WHEN** Handy starts with portable.marker beside it and the folder data can be written
 - **THEN** Settings, history, models, recordings and logs are kept in the folder data beside the program.
-- **NEVER** A portable copy writes settings or history into the user profile.
+- **NEVER** A portable copy writes settings or history into the user profile although its folder data can be written.
 
 #### Scenario: Without portable.marker the user profile is used
 
@@ -359,13 +359,13 @@ A copy with the file portable.marker beside handy.exe SHALL keep settings, histo
 - **THEN** The storage of the window (last page, widths, notes already seen) lies in data\webview beside the program.
 - **NEVER** The last page and the sidebar width stay behind on the host PC.
 
-#### Scenario: Every part of Handy uses the same data folder
+#### Scenario: Settings, history, models and recordings lie in one data folder
 
 <!-- rule: Z7-202 -->
 
-- **WHEN** any part of Handy asks for the data folder
-- **THEN** Portable mode always gives the data folder beside the program; an installed copy gives the folder of pr.handy in the user profile.
-- **NEVER** One part writes to another place than the rest.
+- **WHEN** Handy looks for its settings, history, models or recordings
+- **THEN** A portable copy uses the folder data beside the program if that folder could be written at the start. Every other copy uses the data folder pr.handy in the user profile. Logs and window data have folders of their own there, and on Linux so has the file that tells the command line how to reach the local server.
+- **NEVER** The settings of one copy lie in the portable folder and its history in the user profile.
 
 #### Scenario: The data folder stays the same until Handy is closed
 
