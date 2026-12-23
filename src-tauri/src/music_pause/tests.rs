@@ -301,7 +301,9 @@ fn every_playing_player_is_asked_once_to_pause_and_once_to_continue() {
 // MUS-006: the manager needs a running app, so its source has to do.
 #[test]
 fn only_a_start_the_recorder_accepted_is_told_and_every_take_ends() {
-    let source = include_str!("../managers/audio.rs");
+    // A checkout on Windows can have CRLF.
+    let source = include_str!("../managers/audio.rs").replace("\r\n", "\n");
+    let source = source.as_str();
     assert_eq!(source.matches("take_events::accepted(").count(), 1);
     let (before, after) = source.split_once("take_events::accepted(").unwrap();
     let accepted_branch = before
@@ -965,6 +967,8 @@ fn sources() -> Vec<(&'static str, String)> {
         ("rise.rs", include_str!("rise.rs")),
     ]
     .map(|(name, source)| {
+        // A checkout on Windows can have CRLF.
+        let source = source.replace("\r\n", "\n");
         let code = source.split("#[cfg(test)]\nmod tests {").next().unwrap();
         assert!(code.contains("impl "), "{name}: cut in the wrong place");
         let lines = code.lines().map(|l| l.split("//").next().unwrap());
