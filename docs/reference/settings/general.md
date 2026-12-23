@@ -274,7 +274,7 @@ Catalog: [Keep what was on the screen together with what you said](../../feature
 
 `General › Video capture › Window` _{Windows only}_
 
-Shows what is chosen or captured now, with the number of pictures. `Choose a window…` opens the list and the preview on which you mark the area; `Forget this choice` drops a choice made before a take, `Stop capturing` ends the capture of the running one. **Default:** no window; a choice is never stored in the settings.
+Shows what is chosen or captured now, with the number of pictures. `Choose a window…` opens the list, with a small picture of each window, and then the preview on which you mark the area; `Forget this choice` drops a choice made before a take, `Stop capturing` ends the capture of the running one. **Default:** no window; a choice is never stored in the settings.
 
 Catalog: [Keep what was on the screen together with what you said](../../features.md#capture-a-window-during-a-take).
 

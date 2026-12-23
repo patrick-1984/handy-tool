@@ -1205,7 +1205,7 @@
       },
       "chooser": {
         "title": "Pencere seçin",
-        "description": "Yalnızca seçtiğiniz pencere, tek bir kayıt için yakalanır. Önce bir önizleme görürsünüz.",
+        "description": "Yalnızca seçtiğiniz pencere, tek bir kayıt için yakalanır. Önce bir önizleme görürsünüz. Bu listedeki küçük resimler kaydedilmez.",
         "refresh": "Listeyi yenile",
         "loading": "Açık pencereler aranıyor…",
         "previewing": "Önizleme alınıyor…",
@@ -3062,6 +3062,10 @@
       "liveWhisperFinish": {
         "title": "Uzun canlı kayıtlar hemen biter",
         "description": "Canlı metin kutusu açıkken (veya Canlı modda) Whisper modeliyle yapılan uzun bir kayıt, durdurduktan sonra artık tüm kaydın yeniden yazıya dökülmesini beklemez: metin siz konuşurken duraklamalarda sabitlenir."
+      },
+      "windowMiniatures": {
+        "title": "Her açık pencerenin küçük bir resmi",
+        "description": "Video yakalama için pencere seçerken liste artık her pencerenin nasıl göründüğünü gösterir; doğru olanı bir bakışta bulursunuz. Küçük resimler yalnızca orada gösterilir ve hiçbir zaman kaydedilmez. Simge durumundaki pencerelerde ve penceresinin resminin alınmasına izin vermeyen programlarda bunun yerine bir simge bulunur. Yalnızca Windows'ta."
       },
       "pauseMusic": {
         "title": "Siz kaydederken müzik bekler",

@@ -1205,7 +1205,7 @@
       },
       "chooser": {
         "title": "Vybrat okno",
-        "description": "Zachytává se jen vybrané okno, pro jednu nahrávku. Nejdřív uvidíte náhled.",
+        "description": "Zachytává se jen vybrané okno, pro jednu nahrávku. Nejdřív uvidíte náhled. Malé obrázky v tomto seznamu se neukládají.",
         "refresh": "Obnovit seznam",
         "loading": "Hledají se otevřená okna…",
         "previewing": "Připravuje se náhled…",
@@ -3062,6 +3062,10 @@
       "liveWhisperFinish": {
         "title": "Dlouhé živé záznamy skončí hned",
         "description": "Dlouhý záznam se zapnutým polem živého textu (nebo v živém režimu) a modelem Whisper už po zastavení nečeká na nový přepis celé nahrávky: text se ustálí v pauzách, zatímco mluvíte."
+      },
+      "windowMiniatures": {
+        "title": "Malý obrázek každého otevřeného okna",
+        "description": "Když vybíráte okno pro záznam videa, seznam teď ukazuje, jak každé okno vypadá, takže to správné najdete na první pohled. Malé obrázky se zobrazují jen tam a nikdy se neukládají. Minimalizovaná okna a programy, které své okno nedovolí zobrazit na obrázcích, mají místo toho symbol. Jen ve Windows."
       },
       "pauseMusic": {
         "title": "Hudba počká, dokud nahráváte",

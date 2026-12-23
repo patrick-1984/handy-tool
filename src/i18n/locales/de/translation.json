@@ -1205,7 +1205,7 @@
       },
       "chooser": {
         "title": "Fenster wählen",
-        "description": "Nur das gewählte Fenster wird erfasst, für eine Aufnahme. Du siehst zuerst eine Vorschau.",
+        "description": "Nur das gewählte Fenster wird erfasst, für eine Aufnahme. Du siehst zuerst eine Vorschau. Die kleinen Bilder in dieser Liste werden nicht gespeichert.",
         "refresh": "Liste aktualisieren",
         "loading": "Offene Fenster werden gesucht…",
         "previewing": "Vorschau wird geholt…",
@@ -3062,6 +3062,10 @@
       "liveWhisperFinish": {
         "title": "Lange Live-Aufnahmen sind sofort fertig",
         "description": "Eine lange Aufnahme mit eingeschaltetem Live-Textfeld (oder im Live-Modus) und einem Whisper-Modell wartet nach dem Stoppen nicht mehr darauf, dass alles erneut transkribiert wird: Der Text wird während du sprichst an Pausen festgelegt."
+      },
+      "windowMiniatures": {
+        "title": "Ein kleines Bild von jedem offenen Fenster",
+        "description": "Wenn du ein Fenster für die Videoaufnahme wählst, zeigt die Liste jetzt, wie jedes Fenster aussieht. So findest du das richtige auf einen Blick. Die kleinen Bilder erscheinen nur dort und werden nie gespeichert. Minimierte Fenster und Programme, die ihr Fenster nicht abbilden lassen, haben stattdessen ein Symbol. Nur unter Windows."
       },
       "pauseMusic": {
         "title": "Musik wartet, während du aufnimmst",

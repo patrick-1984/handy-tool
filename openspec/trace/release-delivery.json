@@ -72,7 +72,7 @@
   {"id": "K6-102", "risk": "P3", "file": "src-tauri/Cargo.toml", "anchor": "codegen-units = 1", "test": "", "proof": "installer"},
   {"id": "K4-055", "risk": "P2", "file": ".github/workflows/build.yml", "anchor": "if [[ \"${{ inputs.is-debug-build }}\" == \"true\" ]]; then", "test": "", "proof": "installer"},
   {"id": "K4-061", "risk": "P2", "file": ".github/workflows/build.yml", "anchor": "run: rustup target add ${{ inputs.target }}", "test": "", "proof": "macos"},
-  {"id": "P-191", "risk": "P3", "file": ".github/workflows/release-on-publish.yml", "anchor": "platform: \"macos-15-intel\"", "test": "", "proof": "macos", "state": "conditional"},
+  {"id": "P-191", "risk": "P3", "file": ".github/workflows/release-on-publish.yml", "anchor": "\"label\": \"macOS Intel\", \"platform\": \"macos-15-intel\"", "test": "", "proof": "macos", "state": "conditional"},
   {"id": "K2-129", "risk": "P2", "file": ".github/workflows/macos-dmg-build.yml", "anchor": "platform: macos-15-intel", "test": "", "proof": "macos"},
   {"id": "K2-133", "risk": "P1", "file": ".github/workflows/macos-dmg-build.yml", "anchor": "if ! grep -q '^Signature=adhoc$' <<<\"$signature_info\"; then", "test": "", "proof": "macos"},
   {"id": "K2-134", "risk": "P1", "file": ".github/workflows/macos-dmg-build.yml", "anchor": "in_weak_load && /FoundationModels\\.framework/ { found = 1 }", "test": "", "proof": "macos"},
@@ -114,5 +114,7 @@
   {"id": "K6-112", "risk": "P2", "file": "winget/patrick-1984.HandyTool.installer.yaml", "anchor": "InstallerUrl: https://github.com/patrick-1984/handy-tool/releases/download/v", "test": "", "proof": "external-service"},
   {"id": "K6-109", "risk": "P3", "file": "flake.nix", "anchor": "version = cargoToml.package.version;", "test": "", "proof": "linux"},
   {"id": "M4-001", "risk": "P3", "file": ".github/workflows/lint.yml", "anchor": "run: bun run lint", "test": "", "proof": "external-service"},
-  {"id": "M4-002", "risk": "P2", "file": ".github/workflows/test.yml", "anchor": "run: cargo test", "test": "", "proof": "external-service"}
+  {"id": "M4-002", "risk": "P2", "file": ".github/workflows/test.yml", "anchor": "run: cargo test", "test": "", "proof": "external-service"},
+  {"id": "N-008", "risk": "P2", "file": ".github/workflows/release-on-publish.yml", "anchor": "grep -qx '<!-- build: windows -->'", "test": "", "proof": "external-service"},
+  {"id": "N-009", "risk": "P1", "file": ".github/workflows/release-on-publish.yml", "anchor": "if ($sha -ne $digests.$name) {", "test": "", "proof": "external-service"}
 ]

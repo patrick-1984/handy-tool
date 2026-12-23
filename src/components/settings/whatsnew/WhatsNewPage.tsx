@@ -37,6 +37,18 @@ interface Item {
  */
 const RELEASES: { version: string; items: Item[] }[] = [
   {
+    version: "2.9.1",
+    items: [
+      {
+        key: "windowMiniatures",
+        section: "general",
+        titleKeys: ["settings.videoCapture.window.title"],
+        fallbackKey: "settings.videoCapture.enabled.label",
+        windowsOnly: true,
+      },
+    ],
+  },
+  {
     version: "2.9.0",
     items: [
       {

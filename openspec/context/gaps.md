@@ -4,7 +4,7 @@ What these specs do not prove, or do not say yet.
 
 ## Not proven by a test
 
-The specs hold 4,954 scenarios. All but 83 were read from the source of 2.8.1 and checked against it, not run; the
+The specs hold 4,959 scenarios. All but 88 were read from the source of 2.8.1 and checked against it, not run; the
 83 came with 2.9.0. Of 1,538 critical or important rules, 1,230 have no automated test that proves them. A change
 next to one of them starts with that test.
 
@@ -59,7 +59,7 @@ on purpose, or a misreading. Until then a missing scenario does not mean that no
 - tray-and-cues: 65 scenarios; 9 critical or important rules, 9 without a test; 10 statements open
 - history-library: 286 scenarios; 44 critical or important rules, 43 without a test; 45 statements open
 - history-retention: 29 scenarios; 24 critical or important rules, 22 without a test; 14 statements open
-- video-capture: 34 scenarios; 27 critical or important rules, 2 without a test; 0 statements open
+- video-capture: 39 scenarios; 30 critical or important rules, 3 without a test; 0 statements open
 - visual-notes: 17 scenarios; 16 critical or important rules, 3 without a test; 0 statements open
 - file-transcription: 269 scenarios; 81 critical or important rules, 70 without a test; 19 statements open
 - watched-folders: 83 scenarios; 31 critical or important rules, 26 without a test; 11 statements open
@@ -80,6 +80,6 @@ on purpose, or a misreading. Until then a missing scenario does not mean that no
 - diagnostics: 58 scenarios; 8 critical or important rules, 6 without a test; 6 statements open
 - appearance-and-localization: 46 scenarios; 3 critical or important rules, 3 without a test; 7 statements open
 - docs-consistency: 63 scenarios; 1 critical or important rules, 1 without a test; 29 statements open
-- release-delivery: 112 scenarios; 43 critical or important rules, 43 without a test; 30 statements open
+- release-delivery: 114 scenarios; 44 critical or important rules, 44 without a test; 30 statements open
 
 When a gap is closed, change the trace row or add the scenario, and correct this file in the same pull request.

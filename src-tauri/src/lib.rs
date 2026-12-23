@@ -682,6 +682,7 @@ pub fn run(cli_args: CliArgs) {
         commands::visual::change_video_capture_describe_provider_setting,
         commands::visual::set_video_capture_ffmpeg_path,
         commands::visual::list_capture_windows,
+        commands::visual::get_capture_window_miniature,
         commands::visual::preview_capture_window,
         commands::visual::approve_capture_window,
         commands::visual::clear_capture_approval,

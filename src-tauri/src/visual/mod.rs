@@ -2,6 +2,7 @@
 //! Windows only, off by default).
 //!
 //! - `source` / `capture_win`: the window list and the pictures of one window
+//! - `miniature_win`: the small pictures in that list
 //! - `frame`, `detect`: cutting, scaling and comparing pictures
 //! - `session`: what happens when, on one thread of its own
 //! - `store`: the files, one folder per take
@@ -30,6 +31,8 @@ pub mod describe;
 mod detect;
 mod encoder;
 pub mod ffmpeg;
+#[cfg(windows)]
+mod miniature_win;
 // Some of the pictures and errors in these two are made by capture_win only.
 #[cfg_attr(not(windows), allow(dead_code))]
 pub mod frame;

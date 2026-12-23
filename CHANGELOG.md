@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.9.1] - 2026-12-23
+
+### Added
+
+- **The window list shows a small picture of each window (Windows).** **Choose a window…** under
+  General › Video capture, and the camera button during a take, now show what every open window
+  looks like beside its name, also of windows that are covered. The small pictures are only shown in
+  the list: they are not saved, not sent anywhere, and no capture is started for them, so no yellow
+  border appears. A minimized window, a program that hangs, and one that keeps its window out of
+  pictures have a symbol instead.
+
+This release has a new installer for Windows only. Nothing has changed for macOS and Linux: their
+download links give the packages of 2.9.0.
+
 ## [2.9.0] - 2026-12-23
 
 ### Added

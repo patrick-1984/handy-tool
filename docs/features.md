@@ -2876,13 +2876,15 @@ you switch it on.
 <a id="capture-a-window-during-a-take"></a>
 **The situation.** You talk about a slide, a diagram or a setting, and the text alone does not show
 what you were pointing at.
-**What Handy does.** You choose one window for a take: pick it from a list, look at its preview,
-mark the area you need and press **Use this window**. Chosen before a take, it serves the next one
+**What Handy does.** You choose one window for a take: pick it from a list, which shows a small
+picture of each window beside its name, look at its preview, mark the area you need and press
+**Use this window**. Chosen before a take, it serves the next one
 you start within 15 minutes; chosen during a take, the previewed picture becomes its first picture.
 Each choice is good for one take. Only the marked area is saved, with everything that appears inside
 it, also other tabs, chats and notifications. Windows shows its yellow border around the window
 while it is captured. The list offers windows only, never a monitor or the whole desktop, and leaves
-Handy's own out; a minimized one has to be restored first. When the window is closed, or when you
+Handy's own out; a minimized one has to be restored first. Its small pictures are only shown there
+and never saved; a program that hangs, or keeps its window out of pictures, has a symbol instead. When the window is closed, or when you
 choose **Stop capturing**, capture ends and the sound recording goes on; no other window takes its
 place. Keep at least part of the window visible: browsers and some other programs stop drawing while
 they are covered completely, and pictures and video then stand still. If Windows refuses a window,
@@ -2893,9 +2895,9 @@ transcribed and delivered as without it.
 overlay _{Windows only}_.
 **Applies to.** Windows only; on other systems the group is not shown. It needs
 `History › Settings › Crash-Safe Recording = On`, and the group says so while that is off.
-**Since.** 2.9.0.
+**Since.** 2.9.0. Small pictures in the window list since 2.9.1.
 
-<!-- prov: window capture | src: src-tauri/src/visual/session.rs; src-tauri/src/visual/capture_win.rs; src/components/settings/video/VideoCaptureGroup.tsx; src/components/settings/video/WindowChooserDialog.tsx; src/components/settings/video/CaptureNow.tsx | claim: behavior -->
+<!-- prov: window capture | src: src-tauri/src/visual/session.rs; src-tauri/src/visual/capture_win.rs; src-tauri/src/visual/miniature_win.rs; src/components/settings/video/VideoCaptureGroup.tsx; src/components/settings/video/WindowChooserDialog.tsx; src/components/settings/video/CaptureNow.tsx | claim: behavior -->
 
 ### Take a picture without leaving the window you are in
 

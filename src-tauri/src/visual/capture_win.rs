@@ -19,6 +19,7 @@
 //!   apartment they need (the `windows` crate does that) and it stays there.
 
 use super::frame::{CropRect, Frame, byte_len};
+use super::miniature_win;
 use super::source::{CaptureWindow, SourceError, WindowSource};
 use std::cell::Cell;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -82,7 +83,7 @@ impl From<windows::core::Error> for SourceError {
     }
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+pub(super) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -249,7 +250,7 @@ fn size(target: Target) -> Option<(u32, u32)> {
     ))
 }
 
-fn dwm<T: Copy + Default>(hwnd: HWND, attribute: DWMWINDOWATTRIBUTE) -> Option<T> {
+pub(super) fn dwm<T: Copy + Default>(hwnd: HWND, attribute: DWMWINDOWATTRIBUTE) -> Option<T> {
     let mut value = T::default();
     unsafe {
         DwmGetWindowAttribute(
@@ -308,6 +309,14 @@ pub fn list_windows() -> Vec<CaptureWindow> {
             height: window.height,
         })
         .collect()
+}
+
+pub fn miniature(id: u32) -> Option<Frame> {
+    let target = lock(&IDS).listed(id, Instant::now())?;
+    // Of a minimised window there is only its title bar.
+    let there = || target.alive() && !target.minimized();
+    let picture = there().then(|| miniature_win::draw(target.hwnd))?;
+    picture.filter(|_| there())
 }
 
 pub fn preview(id: u32) -> Result<(u32, Frame), SourceError> {
@@ -954,6 +963,51 @@ mod tests {
 
         let own = std::process::id();
         assert!(windows_without(own).iter().all(|w| w.target.pid != own));
+    }
+
+    // VCAP-038, VCAP-040
+    #[test]
+    #[ignore = "opens and captures windows: never on a PC somebody works on"]
+    fn a_miniature_shows_the_window_and_nothing_that_covers_it() {
+        let none = WINDOW_EX_STYLE(0);
+        let window = TestWindow::open("Handy capture test: miniature", 300, 150, none);
+        let id = lock(&IDS).list(window.target, Instant::now());
+        // The window paints on a thread of its own.
+        let drawn = |wanted: [u8; 4]| {
+            let began = Instant::now();
+            loop {
+                let picture = miniature(id);
+                let right = picture.as_ref().is_some_and(|frame| {
+                    let rgb = |x, y| px(frame, x, y)[..3].to_vec();
+                    (frame.width, frame.height) == (300, 150)
+                        && (rgb(5, 5), rgb(295, 145)) == (RED[..3].to_vec(), wanted[..3].to_vec())
+                });
+                if right || began.elapsed() > Duration::from_secs(5) {
+                    return right;
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        };
+        assert!(drawn(GREEN));
+
+        let cover = TestWindow::open("Handy capture test: cover", 320, 170, none);
+        window.to_the_back();
+        window.paint(BLUE);
+        assert!(drawn(BLUE), "covered");
+        drop(cover);
+
+        let keep_out = |how| unsafe {
+            // Only the program of a window may ask for this, from any thread.
+            SetWindowDisplayAffinity(window.target.hwnd(), how).unwrap();
+        };
+        keep_out(WDA_EXCLUDEFROMCAPTURE);
+        assert_eq!(miniature(id), None, "kept out of pictures by its program");
+        keep_out(WDA_NONE);
+        assert!(drawn(BLUE));
+
+        window.show(SW_SHOWMINNOACTIVE);
+        assert_eq!(miniature(id), None, "minimised");
+        assert_eq!(miniature(u32::MAX), None, "never listed");
     }
 
     // VCAP-006, VCAP-007, VCAP-010, VCAP-020

@@ -1205,7 +1205,7 @@
       },
       "chooser": {
         "title": "Escolher uma janela",
-        "description": "Só a janela escolhida é capturada, para uma gravação. Antes você vê uma prévia.",
+        "description": "Só a janela escolhida é capturada, para uma gravação. Antes você vê uma prévia. As imagens pequenas desta lista não são salvas.",
         "refresh": "Atualizar a lista",
         "loading": "Procurando janelas abertas…",
         "previewing": "Preparando a prévia…",
@@ -3062,6 +3062,10 @@
       "liveWhisperFinish": {
         "title": "Gravações ao vivo longas terminam na hora",
         "description": "Uma gravação longa com a caixa de texto ao vivo ligada (ou no modo Ao vivo) e um modelo Whisper não espera mais, depois que você para, que tudo seja transcrito de novo: o texto é fixado nas pausas enquanto você fala."
+      },
+      "windowMiniatures": {
+        "title": "Uma imagem pequena de cada janela aberta",
+        "description": "Ao escolher uma janela para a captura de vídeo, a lista agora mostra a aparência de cada uma, e você encontra a certa num relance. As imagens pequenas aparecem só ali e nunca são salvas. Janelas minimizadas e programas que não permitem imagens da sua janela têm um símbolo no lugar. Só no Windows."
       },
       "pauseMusic": {
         "title": "A música espera enquanto você grava",

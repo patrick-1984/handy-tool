@@ -1205,7 +1205,7 @@
       },
       "chooser": {
         "title": "Elegir una ventana",
-        "description": "Solo se captura la ventana que elijas, para una grabación. Antes verás una vista previa.",
+        "description": "Solo se captura la ventana que elijas, para una grabación. Antes verás una vista previa. Las imágenes pequeñas de esta lista no se guardan.",
         "refresh": "Actualizar la lista",
         "loading": "Buscando ventanas abiertas…",
         "previewing": "Obteniendo la vista previa…",
@@ -3062,6 +3062,10 @@
       "liveWhisperFinish": {
         "title": "Las tomas en directo largas terminan al instante",
         "description": "Una toma larga con el cuadro de texto en directo activado (o en modo En directo) y un modelo Whisper ya no espera, al detenerla, a que se vuelva a transcribir toda la grabación: el texto se fija en las pausas mientras hablas."
+      },
+      "windowMiniatures": {
+        "title": "Una imagen pequeña de cada ventana abierta",
+        "description": "Al elegir una ventana para la captura de video, la lista muestra ahora qué aspecto tiene cada una, así encuentras la correcta de un vistazo. Las imágenes pequeñas solo se ven ahí y nunca se guardan. Las ventanas minimizadas y los programas que no permiten imágenes de su ventana tienen un símbolo en su lugar. Solo en Windows."
       },
       "pauseMusic": {
         "title": "La música espera mientras grabas",

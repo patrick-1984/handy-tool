@@ -1205,7 +1205,7 @@
       },
       "chooser": {
         "title": "Chọn cửa sổ",
-        "description": "Chỉ cửa sổ bạn chọn được ghi hình, cho một bản ghi. Bạn sẽ xem trước đã.",
+        "description": "Chỉ cửa sổ bạn chọn được ghi hình, cho một bản ghi. Bạn sẽ xem trước đã. Các ảnh nhỏ trong danh sách này không được lưu.",
         "refresh": "Làm mới danh sách",
         "loading": "Đang tìm các cửa sổ đang mở…",
         "previewing": "Đang lấy ảnh xem trước…",
@@ -3062,6 +3062,10 @@
       "liveWhisperFinish": {
         "title": "Bản ghi trực tiếp dài hoàn tất ngay",
         "description": "Bản ghi dài khi bật hộp văn bản trực tiếp (hoặc ở chế độ Trực tiếp) với mô hình Whisper không còn phải chờ chép lại toàn bộ sau khi dừng: văn bản được chốt tại các khoảng lặng khi bạn nói."
+      },
+      "windowMiniatures": {
+        "title": "Ảnh nhỏ của từng cửa sổ đang mở",
+        "description": "Khi bạn chọn cửa sổ để ghi hình, danh sách giờ cho thấy mỗi cửa sổ trông như thế nào, nên bạn tìm ra đúng cửa sổ ngay. Ảnh nhỏ chỉ hiện ở đó và không bao giờ được lưu. Cửa sổ đã thu nhỏ và chương trình không cho chụp cửa sổ của mình sẽ có biểu tượng thay thế. Chỉ có trên Windows."
       },
       "pauseMusic": {
         "title": "Nhạc chờ trong lúc bạn ghi âm",
