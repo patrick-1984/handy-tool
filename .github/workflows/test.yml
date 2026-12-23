@@ -32,3 +32,39 @@ jobs:
       - name: Run Rust tests
         working-directory: src-tauri
         run: cargo test
+
+  # The code behind cfg(windows) is compiled and tested nowhere else before a release.
+  rust-tests-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # Short, for the path length limit of the C++ builds.
+      CARGO_TARGET_DIR: C:/ht
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The same version as in build.yml: 1.100 does not build ort-sys on Windows.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.1
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> C:/ht"
+
+      - name: Stage the VC++ runtime (a bundle resource)
+        shell: powershell
+        run: ./scripts/stage-vc-runtime.ps1 -Architecture x86_64
+
+      - name: Use mock TranscriptionManager (CI only)
+        shell: bash
+        working-directory: src-tauri
+        run: |
+          cp src/managers/transcription_mock.rs src/managers/transcription.rs
+          sed -i '/^transcribe-rs/d' Cargo.toml
+
+      - name: Run Rust tests
+        working-directory: src-tauri
+        run: cargo test
