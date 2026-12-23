@@ -813,6 +813,10 @@ impl AudioRecordingManager {
                     self.paused.store(false, AtomicOrdering::SeqCst);
                     *self.is_recording.lock().unwrap() = true;
                     self.take_seq.fetch_add(1, AtomicOrdering::SeqCst);
+                    crate::take_events::accepted(
+                        self.take_seq.load(AtomicOrdering::SeqCst),
+                        self.legs.lock().ok().and_then(|legs| *legs),
+                    );
                     *state = RecordingState::Recording {
                         binding_id: binding_id.to_string(),
                     };
@@ -936,6 +940,7 @@ impl AudioRecordingManager {
                 binding_id: ref active,
             } if active == binding_id => {
                 *state = RecordingState::Idle;
+                let take = self.take_seq.load(AtomicOrdering::SeqCst);
                 drop(state);
 
                 let samples = if let Some(rec) = self.recorder.lock().unwrap().as_ref() {
@@ -952,6 +957,7 @@ impl AudioRecordingManager {
                 };
 
                 *self.is_recording.lock().unwrap() = false;
+                crate::take_events::ended(take, crate::take_events::TakeEnd::Stopped);
 
                 // In on-demand mode turn the mic off again
                 if matches!(*self.mode.lock().unwrap(), MicrophoneMode::OnDemand) {
@@ -999,6 +1005,7 @@ impl AudioRecordingManager {
             return None;
         }
         self.paused.store(pause, AtomicOrdering::SeqCst);
+        crate::take_events::paused(self.take_seq.load(AtomicOrdering::SeqCst), pause);
         Some(pause)
     }
 
@@ -1106,6 +1113,7 @@ impl AudioRecordingManager {
 
         if let RecordingState::Recording { .. } = *state {
             *state = RecordingState::Idle;
+            let take = self.take_seq.load(AtomicOrdering::SeqCst);
             drop(state);
 
             if let Some(rec) = self.recorder.lock().unwrap().as_ref() {
@@ -1113,6 +1121,7 @@ impl AudioRecordingManager {
             }
 
             *self.is_recording.lock().unwrap() = false;
+            crate::take_events::ended(take, crate::take_events::TakeEnd::Cancelled);
 
             // In on-demand mode turn the mic off again
             if matches!(*self.mode.lock().unwrap(), MicrophoneMode::OnDemand) {

@@ -18,6 +18,7 @@ mod log_archive;
 mod managers;
 mod mcp;
 mod model_testing;
+mod music_pause;
 mod net;
 mod overlay;
 mod portable;
@@ -25,6 +26,9 @@ mod remote_keys;
 mod settings;
 mod shortcut;
 mod signal_handle;
+// Some of its events are for window capture and not used yet.
+#[allow(dead_code)]
+mod take_events;
 mod token_count;
 mod transcription_coordinator;
 mod tray;
@@ -53,7 +57,7 @@ use tauri::image::Image;
 pub use transcription_coordinator::TranscriptionCoordinator;
 
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Listener, Manager};
+use tauri::{AppHandle, Listener, Manager};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri_plugin_log::{Builder as LogBuilder, RotationStrategy, Target, TargetKind};
 
@@ -251,6 +255,9 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(model_manager.clone());
     app_handle.manage(transcription_manager.clone());
     app_handle.manage(history_manager.clone());
+
+    // Pause Music While Recording: follows the takes from here on (Windows only).
+    music_pause::start(app_handle);
 
     // Translator (folder-watch batch transcription). Started after the
     // transcription manager is managed — its worker resolves it from state.
@@ -538,6 +545,7 @@ pub fn run(cli_args: CliArgs) {
         shortcut::suspend_all_bindings,
         shortcut::resume_all_bindings,
         shortcut::change_mute_while_recording_setting,
+        music_pause::change_pause_music_while_recording_setting,
         shortcut::change_append_trailing_space_setting,
         shortcut::change_preserve_transcriptions_setting,
         shortcut::change_recording_text_file_setting,

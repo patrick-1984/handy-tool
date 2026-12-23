@@ -1404,6 +1404,10 @@ pub struct AppSettings {
     pub post_process_selected_prompt_id: Option<String>,
     #[serde(default)]
     pub mute_while_recording: bool,
+    // Pause what is playing on this PC while a take from the microphone alone is
+    // recorded, and let it continue afterwards. Windows only (`music_pause.rs`).
+    #[serde(default)]
+    pub pause_music_while_recording: bool,
     #[serde(default)]
     pub append_trailing_space: bool,
     #[serde(default = "default_crash_resilient_recording")]
@@ -3220,6 +3224,7 @@ pub fn get_default_settings() -> AppSettings {
         post_process_prompts: default_post_process_prompts(),
         post_process_selected_prompt_id: default_selected_prompt_id(),
         mute_while_recording: false,
+        pause_music_while_recording: false,
         append_trailing_space: false,
         crash_resilient_recording: default_crash_resilient_recording(),
         app_language: default_app_language(),
@@ -3969,6 +3974,35 @@ mod tests {
         assert_eq!(parsed.capture_source, CaptureSource::Microphone);
         assert_eq!(parsed.system_audio_device, None);
         assert_eq!(parsed.system_audio_gain, 1.0);
+    }
+
+    // MUS-001
+    #[test]
+    fn an_older_profile_has_the_music_pause_off_and_keeps_mute() {
+        let mut settings = get_default_settings();
+        settings.mute_while_recording = true;
+        settings.pause_music_while_recording = true;
+        let mut stored = serde_json::to_value(settings).unwrap();
+        stored
+            .as_object_mut()
+            .unwrap()
+            .remove("pause_music_while_recording")
+            .expect("stored under this name");
+        let parsed: AppSettings = serde_json::from_value(stored).expect("old store must parse");
+        assert!(!parsed.pause_music_while_recording);
+        assert!(parsed.mute_while_recording);
+    }
+
+    // MUS-002
+    #[test]
+    fn the_music_switch_is_stored_alone_and_survives_a_restart() {
+        let before = serde_json::to_value(get_default_settings()).unwrap();
+        let mut on = before.clone();
+        on["pause_music_while_recording"] = serde_json::Value::Bool(true);
+        let read: AppSettings = serde_json::from_value(on.clone()).unwrap();
+        assert!(read.pause_music_while_recording);
+        assert_eq!(serde_json::to_value(read).unwrap(), on);
+        assert_eq!(before["pause_music_while_recording"], false);
     }
 
     #[test]
