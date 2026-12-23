@@ -1205,7 +1205,7 @@
       },
       "chooser": {
         "title": "Scegli una finestra",
-        "description": "Viene catturata solo la finestra scelta, per una registrazione. Prima vedi un'anteprima.",
+        "description": "Viene catturata solo la finestra scelta, per una registrazione. Prima vedi un'anteprima. Le piccole immagini in questo elenco non vengono salvate.",
         "refresh": "Aggiorna l'elenco",
         "loading": "Ricerca delle finestre aperte…",
         "previewing": "Preparazione dell'anteprima…",
@@ -3062,6 +3062,10 @@
       "liveWhisperFinish": {
         "title": "Le lunghe registrazioni dal vivo finiscono subito",
         "description": "Una lunga registrazione con la casella di testo dal vivo attiva (o in modalità Dal vivo) e un modello Whisper non aspetta più, dopo l'arresto, che tutto venga trascritto di nuovo: il testo viene fissato nelle pause mentre parli."
+      },
+      "windowMiniatures": {
+        "title": "Una piccola immagine di ogni finestra aperta",
+        "description": "Quando scegli una finestra per la cattura video, l'elenco ora mostra l'aspetto di ogni finestra, così trovi quella giusta a colpo d'occhio. Le piccole immagini compaiono solo lì e non vengono mai salvate. Le finestre ridotte a icona e i programmi che non consentono immagini della propria finestra hanno invece un simbolo. Solo su Windows."
       },
       "pauseMusic": {
         "title": "La musica aspetta mentre registri",

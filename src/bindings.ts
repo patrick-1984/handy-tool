@@ -3219,6 +3219,23 @@ export const commands = {
       else return { status: "error", error: e as any };
     }
   },
+  /**
+   * The small picture for a line of the window list; none when Windows has none. It
+   * goes to the page and nowhere else.
+   */
+  async getCaptureWindowMiniature(
+    id: number,
+  ): Promise<Result<string | null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("get_capture_window_miniature", { id }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
   async previewCaptureWindow(
     id: number,
   ): Promise<Result<CapturePreview, string>> {

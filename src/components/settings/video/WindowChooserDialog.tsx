@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Loader2, RefreshCw, X } from "lucide-react";
+import { AppWindow, Loader2, RefreshCw, X } from "lucide-react";
 import { Alert } from "../../ui/Alert";
 import { Button } from "../../ui/Button";
 import { useEscape } from "../../../hooks/useEscape";
@@ -18,6 +18,7 @@ import { captureLine } from "./captureLine";
 import { CrashSafeNotice } from "./CrashSafeNotice";
 import { CropBox } from "./CropBox";
 import { cropPixels, FULL_CROP, isFull, minSize } from "./cropMath";
+import { useMiniatures } from "./useMiniatures";
 import { useWindowChooser } from "./windowChooserStore";
 
 /**
@@ -43,6 +44,11 @@ export const WindowChooserDialog: React.FC<{ onClose: () => void }> = ({
   const [saving, setSaving] = useState(false);
   /** Key of the text that says what went wrong. */
   const [problem, setProblem] = useState<string | null>(null);
+  // Gone with the list, and none are made while a preview is.
+  const miniatures = useMiniatures(
+    chosen ? null : windows,
+    waitingFor === null,
+  );
 
   const load = useCallback(async () => {
     setWindows(null);
@@ -274,6 +280,19 @@ export const WindowChooserDialog: React.FC<{ onClose: () => void }> = ({
                         disabled={w.minimized || waitingFor !== null}
                         className="w-full flex items-center gap-3 px-3 py-2 text-start rounded-lg cursor-pointer hover:bg-hover disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:text-dis-text"
                       >
+                        {/* Its title stands beside it, so it needs no text. */}
+                        <span className="w-32 h-20 shrink-0 flex items-center justify-center overflow-hidden rounded-md border border-border bg-surface2 text-text-secondary">
+                          {miniatures[w.id] ? (
+                            <img
+                              src={miniatures[w.id]}
+                              alt=""
+                              draggable={false}
+                              className="max-w-full max-h-full"
+                            />
+                          ) : (
+                            <AppWindow className="w-6 h-6" aria-hidden />
+                          )}
+                        </span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-medium truncate">
                             {w.title}

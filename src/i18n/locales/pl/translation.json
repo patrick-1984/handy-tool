@@ -1205,7 +1205,7 @@
       },
       "chooser": {
         "title": "Wybierz okno",
-        "description": "Przechwytywane jest tylko wybrane okno, przez jedno nagranie. Najpierw zobaczysz podgląd.",
+        "description": "Przechwytywane jest tylko wybrane okno, przez jedno nagranie. Najpierw zobaczysz podgląd. Małe obrazki na tej liście nie są zapisywane.",
         "refresh": "Odśwież listę",
         "loading": "Szukanie otwartych okien…",
         "previewing": "Pobieranie podglądu…",
@@ -3062,6 +3062,10 @@
       "liveWhisperFinish": {
         "title": "Długie nagrania na żywo kończą się od razu",
         "description": "Długie nagranie z włączonym polem tekstu na żywo (lub w trybie na żywo) i modelem Whisper nie czeka już po zatrzymaniu na ponowną transkrypcję całości: tekst jest ustalany w pauzach, gdy mówisz."
+      },
+      "windowMiniatures": {
+        "title": "Mały obrazek każdego otwartego okna",
+        "description": "Gdy wybierasz okno do przechwytywania wideo, lista pokazuje teraz, jak wygląda każde okno, więc właściwe znajdziesz od razu. Małe obrazki widać tylko tam i nigdy nie są zapisywane. Zminimalizowane okna i programy, które nie pozwalają na obrazy swojego okna, mają zamiast tego symbol. Tylko w Windows."
       },
       "pauseMusic": {
         "title": "Muzyka czeka, gdy nagrywasz",

@@ -85,4 +85,11 @@ if !errorlevel! neq 0 (
 
 echo.
 echo BUILD SUCCEEDED
-echo Binary: src-tauri\target\release\handy.exe
+
+:: Where cargo built: CARGO_TARGET_DIR, else target-dir in src-tauri\.cargo\config.toml, else its default
+set "OUT=src-tauri\target"
+for /f "tokens=2 delims== " %%T in ('findstr /b "target-dir" "src-tauri\.cargo\config.toml" 2^>nul') do set "OUT=%%~T"
+if not "!CARGO_TARGET_DIR!"=="" set "OUT=!CARGO_TARGET_DIR!"
+set "OUT=!OUT:/=\!"
+echo Binary: !OUT!\release\handy.exe
+echo Installer: !OUT!\release\bundle\nsis

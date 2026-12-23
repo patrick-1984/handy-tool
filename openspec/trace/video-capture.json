@@ -286,5 +286,29 @@
     "anchor": "pub fn leave_main_window(app: &AppHandle, stood: &str) {",
     "test": "",
     "proof": "desktop-observer"
+  },
+  {
+    "id": "VCAP-038",
+    "risk": "P2",
+    "file": "src-tauri/src/visual/capture_win.rs",
+    "anchor": "pub fn miniature(id: u32) -> Option<Frame> {",
+    "test": "src-tauri/src/visual/capture_win.rs::a_miniature_shows_the_window_and_nothing_that_covers_it",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-039",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/miniature_win.rs",
+    "anchor": "told.recv_timeout(wait).ok().flatten()",
+    "test": "src-tauri/src/visual/miniature_win.rs::a_window_that_does_not_answer_is_not_waited_for_and_not_asked_twice",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-040",
+    "risk": "P0",
+    "file": "src/components/settings/video/miniatures.ts",
+    "anchor": "if (result?.status === \"ok\" && result.data) show(id, result.data);",
+    "test": "src/components/settings/video/miniatures.test.ts::asks one at a time and stops when the list is left",
+    "proof": "unit-test"
   }
 ]

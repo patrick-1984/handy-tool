@@ -1,6 +1,6 @@
 [package]
 name = "handy"
-version = "2.9.0"
+version = "2.9.1"
 description = "Handy"
 authors = ["pr"]
 edition = "2024"
@@ -147,7 +147,8 @@ windows = { version = "0.61.3", features = [
   "Win32_System_Rpc",
   # Video capture (visual/): one window through Windows.Graphics.Capture, read
   # back with Direct3D 11; Dwm leaves hidden store apps out of the window list,
-  # FileSystem gives the free disk space.
+  # FileSystem gives the free disk space, Xps holds PrintWindow for the small
+  # pictures in the window list.
   "Foundation",
   "Graphics",
   "Graphics_Capture",
@@ -159,6 +160,7 @@ windows = { version = "0.61.3", features = [
   "Win32_Graphics_Dxgi",
   "Win32_Graphics_Dxgi_Common",
   "Win32_Storage_FileSystem",
+  "Win32_Storage_Xps",
   "Win32_System_WinRT",
   "Win32_System_WinRT_Direct3D11",
   "Win32_System_WinRT_Graphics_Capture",

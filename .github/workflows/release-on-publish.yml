@@ -23,6 +23,18 @@ name: "Release"
 # step promotes it to Latest only after the manifest is verified on the server. If you
 # publish a non-prerelease directly, accept that window knowingly.
 #
+# A RELEASE FOR WINDOWS ALONE
+# ---------------------------
+# When a change concerns Windows only, write this line, alone on its line, anywhere in
+# the release notes before publishing (it is not shown on the page):
+#
+#   <!-- build: windows -->
+#
+# Then only the Windows installer is built, signed and offered as an update. The
+# README's download links go to the LATEST release for every system, so the macOS and
+# Linux packages of the release before are attached again, unchanged, under their
+# names without a version. Anything else in the notes builds every system.
+#
 # THE SIGNING KEY
 # ---------------
 # `publish` declares `environment: release`. That is the security boundary:
@@ -58,6 +70,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.check.outputs.version }}
+      only: ${{ steps.targets.outputs.only }}
+      matrix: ${{ steps.targets.outputs.matrix }}
     steps:
       # Check out the RELEASED commit, not the default branch - the two can differ.
       # github.sha = the commit the tag pointed at when the release was PUBLISHED;
@@ -82,6 +96,37 @@ jobs:
           fi
           echo "version=$TAG" >> "$GITHUB_OUTPUT"
 
+      - name: Every system, or Windows alone
+        id: targets
+        shell: bash
+        env:
+          # Through the environment: the notes are free text and never part of a script.
+          NOTES: ${{ github.event.release.body }}
+        run: |
+          cat > "$RUNNER_TEMP/all.json" <<'JSON'
+          [
+            {"label": "Windows x64", "platform": "windows-latest", "target": "x86_64-pc-windows-msvc", "args": "--bundles nsis --config src-tauri/tauri.windows-ci.conf.json --no-sign"},
+            {"label": "macOS Apple Silicon", "platform": "macos-26", "target": "aarch64-apple-darwin", "args": "--target aarch64-apple-darwin --bundles dmg --config src-tauri/tauri.ci-unsigned.conf.json --no-sign"},
+            {"label": "macOS Intel", "platform": "macos-15-intel", "target": "x86_64-apple-darwin", "args": "--target x86_64-apple-darwin --bundles dmg --config src-tauri/tauri.ci-unsigned.conf.json --no-sign"},
+            {"label": "Linux x64 deb", "platform": "ubuntu-22.04", "target": "x86_64-unknown-linux-gnu", "args": "--bundles deb --config src-tauri/tauri.ci-unsigned.conf.json"},
+            {"label": "Linux x64 AppImage + RPM", "platform": "ubuntu-24.04", "target": "x86_64-unknown-linux-gnu", "args": "--bundles appimage,rpm --config src-tauri/tauri.ci-unsigned.conf.json"},
+            {"label": "Linux ARM64", "platform": "ubuntu-24.04-arm", "target": "aarch64-unknown-linux-gnu", "args": "--bundles appimage,deb,rpm --config src-tauri/tauri.ci-unsigned.conf.json"}
+          ]
+          JSON
+          # macOS Intel is on macos-15-intel because macos-latest is ARM64: there it
+          # would be cross-compiled and fail to link.
+          ONLY=""
+          if grep -qx '<!-- build: windows -->' <<<"${NOTES//$'\r'/}"; then ONLY=windows; fi
+          if [ "$ONLY" = windows ]; then
+            MATRIX=$(jq -c '[.[] | select(.target | endswith("windows-msvc"))]' "$RUNNER_TEMP/all.json")
+          else
+            MATRIX=$(jq -c . "$RUNNER_TEMP/all.json")
+          fi
+          [ "$(jq length <<<"$MATRIX")" -gt 0 ] || { echo "::error::Nothing to build"; exit 1; }
+          echo "Building: $(jq -r 'map(.label) | join(", ")' <<<"$MATRIX")"
+          echo "only=$ONLY" >> "$GITHUB_OUTPUT"
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+
   # ----------------------------------------------------------------- build ----
   build:
     name: ${{ matrix.label }}
@@ -89,32 +134,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - label: Windows x64
-            platform: "windows-latest"
-            target: "x86_64-pc-windows-msvc"
-            args: "--bundles nsis --config src-tauri/tauri.windows-ci.conf.json --no-sign"
-          - label: macOS Apple Silicon
-            platform: "macos-26"
-            target: "aarch64-apple-darwin"
-            args: "--target aarch64-apple-darwin --bundles dmg --config src-tauri/tauri.ci-unsigned.conf.json --no-sign"
-          - label: macOS Intel
-            # macos-latest is ARM64; using it here cross-compiles and fails to link.
-            platform: "macos-15-intel"
-            target: "x86_64-apple-darwin"
-            args: "--target x86_64-apple-darwin --bundles dmg --config src-tauri/tauri.ci-unsigned.conf.json --no-sign"
-          - label: Linux x64 deb
-            platform: "ubuntu-22.04"
-            target: "x86_64-unknown-linux-gnu"
-            args: "--bundles deb --config src-tauri/tauri.ci-unsigned.conf.json"
-          - label: Linux x64 AppImage + RPM
-            platform: "ubuntu-24.04"
-            target: "x86_64-unknown-linux-gnu"
-            args: "--bundles appimage,rpm --config src-tauri/tauri.ci-unsigned.conf.json"
-          - label: Linux ARM64
-            platform: "ubuntu-24.04-arm"
-            target: "aarch64-unknown-linux-gnu"
-            args: "--bundles appimage,deb,rpm --config src-tauri/tauri.ci-unsigned.conf.json"
+        include: ${{ fromJSON(needs.verify.outputs.matrix) }}
 
     uses: ./.github/workflows/build.yml
     with:
@@ -250,6 +270,40 @@ jobs:
           Copy-Item $manifest dist/latest.json
           Write-Host "manifest validated: v$($m.version)"
 
+      - name: Take over the macOS and Linux packages of the release before (Windows alone)
+        # Without them the README's links for those systems end in 404 as soon as this
+        # release is Latest. Nothing is attached yet, so failing here leaves the
+        # release before in place, and the job can be run again.
+        if: needs.verify.outputs.only == 'windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $repo = '${{ github.repository }}'
+          $tag = '${{ github.event.release.tag_name }}'
+          # Not simply releases/latest: that is this very release when it was published
+          # without "pre-release", or when this job runs again after the promotion.
+          $full = & gh api "repos/$repo/releases?per_page=50" --jq '.[] | select(.draft or .prerelease | not) | .tag_name'
+          if ($LASTEXITCODE -ne 0) { throw "Could not list the releases" }
+          $before = $full | Where-Object { $_ -ne $tag } | Select-Object -First 1
+          if (-not $before) { throw "Could not find the release before" }
+          & gh release download $before --repo $repo --dir dist-latest --clobber --pattern 'Handy-Tool-macos-*' --pattern 'Handy-Tool-linux-*'
+          if ($LASTEXITCODE -ne 0) { throw "Could not download the packages of $before" }
+          $names = @(
+            'Handy-Tool-macos-apple-silicon.dmg', 'Handy-Tool-macos-intel.dmg',
+            'Handy-Tool-linux-x64.AppImage', 'Handy-Tool-linux-x64.deb', 'Handy-Tool-linux-x64.rpm',
+            'Handy-Tool-linux-arm64.AppImage', 'Handy-Tool-linux-arm64.deb', 'Handy-Tool-linux-arm64.rpm'
+          )
+          $digests = & gh api "repos/$repo/releases/tags/$before" --jq '.assets | map({(.name): .digest}) | add' | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw "Could not read the checksums of $before" }
+          foreach ($name in $names) {
+            $file = Join-Path dist-latest $name
+            if (-not (Test-Path -LiteralPath $file)) { throw "$before has no $name" }
+            $sha = 'sha256:' + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLower()
+            if ($sha -ne $digests.$name) { throw "$name is $sha, but $before has $($digests.$name)" }
+            Write-Host "$name taken over from $before"
+          }
+
       - name: Add version-free copies for the README's download links
         # The README links to releases/latest/download/<name>, which resolves only
         # for a name that is the same in every release. These are byte-identical
@@ -273,6 +327,7 @@ jobs:
           }
           New-Item -ItemType Directory -Force dist-latest | Out-Null
           foreach ($name in $aliases.Keys) {
+            if (Test-Path -LiteralPath (Join-Path dist-latest $name)) { continue } # taken over
             # -like, not -Filter: -Filter also matches 8.3 short names.
             $src = @(Get-ChildItem dist -Recurse -File | Where-Object { $_.Name -like $aliases[$name] })
             if ($src.Count -ne 1) {
@@ -326,6 +381,15 @@ jobs:
           $landed = $names -split ','
           $missing = @(Get-ChildItem dist-latest -File -ErrorAction SilentlyContinue | Where-Object { $landed -notcontains $_.Name })
           if ($missing) { Write-Host "::warning::not attached, README links will 404: $($missing.Name -join ', ')" }
+          if ('${{ needs.verify.outputs.only }}' -eq 'windows') {
+            # What was taken over is under no other name here, so it has to be whole: an
+            # upload that broke off can leave an empty file with the right name.
+            $there = & gh api "repos/${{ github.repository }}/releases/tags/$tag" --jq '[.assets[] | select(.state == "uploaded") | {(.name): .digest}] | add' | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0) { throw "Could not read back the packages taken over" }
+            $lost = @(Get-ChildItem dist-latest -File | Where-Object { $_.Name -match '^Handy-Tool-(macos|linux)-' } |
+              Where-Object { $there.($_.Name) -ne 'sha256:' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower() })
+            if ($lost) { throw "Taken over for macOS and Linux, but not attached whole: $($lost.Name -join ', '). Not promoting." }
+          }
           & gh release edit $tag --repo ${{ github.repository }} --prerelease=false --latest
           if ($LASTEXITCODE -ne 0) { throw "Could not promote the release to Latest" }
           Write-Host "promoted to Latest"

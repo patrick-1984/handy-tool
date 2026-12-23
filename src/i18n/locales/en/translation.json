@@ -1471,7 +1471,7 @@
       },
       "chooser": {
         "title": "Choose a window",
-        "description": "Only the window you choose is captured, for one take. You see a preview first.",
+        "description": "Only the window you choose is captured, for one take. You see a preview first. The small pictures in this list are not saved.",
         "refresh": "Refresh the list",
         "loading": "Looking for open windows…",
         "previewing": "Getting the preview…",
@@ -3062,6 +3062,10 @@
       "liveWhisperFinish": {
         "title": "Long Live takes finish at once",
         "description": "A long take with the live text box on (or in Live mode) and a Whisper model no longer waits for the whole recording to be transcribed again after you stop: its text is settled at pauses as you speak."
+      },
+      "windowMiniatures": {
+        "title": "A small picture of every open window",
+        "description": "When you choose a window for video capture, the list now shows what each window looks like, so you find the right one at a glance. The small pictures are only shown there and never saved. Minimized windows, and programs that keep their window out of pictures, have a symbol instead. Windows only."
       },
       "pauseMusic": {
         "title": "Music waits while you record",

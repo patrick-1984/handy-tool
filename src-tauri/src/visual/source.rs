@@ -57,6 +57,19 @@ pub fn list_windows() -> Vec<CaptureWindow> {
     Vec::new()
 }
 
+/// A picture of a listed window for its line in the list. It starts no capture and
+/// changes nothing; `None` when there is none, which is no error. Takes up to 1.5
+/// seconds.
+pub fn miniature(id: u32) -> Option<Frame> {
+    #[cfg(windows)]
+    return system::miniature(id);
+    #[cfg(not(windows))]
+    {
+        let _ = id;
+        None
+    }
+}
+
 /// One picture of the whole window for the chooser, and the id to `open` it
 /// with. Takes up to two seconds; the capture has ended when it returns. The
 /// picture is the caller's, nothing of it stays here.

@@ -19,6 +19,9 @@ use tauri::AppHandle;
 
 /// Longest side of the preview picture in the chooser.
 const PREVIEW_SIDE: u32 = 1600;
+/// The same in the list, where it is shown at most 128 wide, on a screen scaled
+/// to 200% too.
+const MINIATURE_SIDE: u32 = 256;
 
 #[derive(Serialize, Type)]
 pub struct VideoCaptureStatus {
@@ -208,6 +211,22 @@ pub async fn list_capture_windows() -> Result<Vec<CaptureWindow>, String> {
     .await
 }
 
+/// The small picture for a line of the window list; none when Windows has none. It
+/// goes to the page and nowhere else.
+#[tauri::command]
+#[specta::specta]
+pub async fn get_capture_window_miniature(id: u32) -> Result<Option<String>, String> {
+    off_thread(move || {
+        if !visual::enabled() {
+            return Err("off".into());
+        }
+        source::miniature(id)
+            .map(|frame| data_url(&frame, MINIATURE_SIDE).map_err(code("cannot_capture")))
+            .transpose()
+    })
+    .await
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn preview_capture_window(id: u32) -> Result<CapturePreview, String> {
@@ -227,7 +246,7 @@ pub async fn preview_capture_window(id: u32) -> Result<CapturePreview, String> {
             preview_id,
             width: frame.width,
             height: frame.height,
-            data_url: data_url(&frame).map_err(code("cannot_capture"))?,
+            data_url: data_url(&frame, PREVIEW_SIDE).map_err(code("cannot_capture"))?,
         };
         visual::previewed(preview_id, frame, app, began);
         Ok(preview)
@@ -235,14 +254,14 @@ pub async fn preview_capture_window(id: u32) -> Result<CapturePreview, String> {
     .await
 }
 
-/// The picture as a PNG for the webview, at most `PREVIEW_SIDE` pixels long.
-fn data_url(frame: &Frame) -> io::Result<String> {
+/// The picture as a PNG for the webview, at most `most` pixels long.
+fn data_url(frame: &Frame, most: u32) -> io::Result<String> {
     let long = frame.width.max(frame.height).max(1);
     let side = |len: u32| {
-        let scaled = u64::from(len) * u64::from(PREVIEW_SIDE) / u64::from(long);
-        u32::try_from(scaled).unwrap_or(PREVIEW_SIDE).max(1)
+        let scaled = u64::from(len) * u64::from(most) / u64::from(long);
+        u32::try_from(scaled).unwrap_or(most).max(1)
     };
-    let small = (long > PREVIEW_SIDE).then(|| {
+    let small = (long > most).then(|| {
         let (width, height) = (side(frame.width), side(frame.height));
         let mut bgra = Vec::new();
         frame.fit_into(width, height, &mut bgra);

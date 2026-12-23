@@ -1205,7 +1205,7 @@
       },
       "chooser": {
         "title": "Choisir une fenêtre",
-        "description": "Seule la fenêtre choisie est capturée, pour une prise. Vous voyez d'abord un aperçu.",
+        "description": "Seule la fenêtre choisie est capturée, pour une prise. Vous voyez d'abord un aperçu. Les petites images de cette liste ne sont pas enregistrées.",
         "refresh": "Actualiser la liste",
         "loading": "Recherche des fenêtres ouvertes…",
         "previewing": "Préparation de l'aperçu…",
@@ -3062,6 +3062,10 @@
       "liveWhisperFinish": {
         "title": "Les longues prises en direct se terminent aussitôt",
         "description": "Une longue prise avec la zone de texte en direct activée (ou en mode Direct) et un modèle Whisper n'attend plus, après l'arrêt, que tout l'enregistrement soit retranscrit : le texte est fixé aux pauses pendant que vous parlez."
+      },
+      "windowMiniatures": {
+        "title": "Une petite image de chaque fenêtre ouverte",
+        "description": "Quand vous choisissez une fenêtre pour la capture vidéo, la liste montre maintenant à quoi ressemble chacune : vous trouvez la bonne d'un coup d'œil. Les petites images ne sont affichées que là et jamais enregistrées. Les fenêtres réduites, et les programmes qui n'autorisent pas d'image de leur fenêtre, ont un symbole à la place. Sous Windows uniquement."
       },
       "pauseMusic": {
         "title": "La musique attend pendant que vous enregistrez",
