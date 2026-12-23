@@ -38,7 +38,7 @@ Handy SHALL keep the pictures and the video of a take with that take in History,
 
 ### Requirement: Pictures and video stay until the user removes them
 
-Handy SHALL keep pictures and video on this PC until the user deletes them, deletes their History entry or discards the take, SHALL delete only files it wrote itself, and SHALL keep them out of backups, the command line and the MCP server.
+Handy SHALL keep pictures and video on this PC until the user deletes them, deletes their History entry or discards the take, SHALL delete only files it wrote itself, and SHALL keep them out of backups, the command line and the MCP server. The only way a picture leaves this PC is a description by a provider on another computer, which the user chose and asked for.
 
 #### Scenario: Discard removes them, also after an interruption
 
@@ -104,32 +104,32 @@ Handy SHALL keep pictures and video on this PC until the user deletes them, dele
 - **THEN** The file is copied there and the original stays in Handy's data.
 - **NEVER** A file is written to a place the user did not pick.
 
-### Requirement: A picture is described only on request and only on this PC
+### Requirement: A picture is described only on request, by the model the user chose
 
-Handy SHALL send a picture to a vision model only when the user asks for it for one picture, only to a provider from the LLM providers list whose address is this PC, and in the background. A take SHALL never wait for a description.
+Handy SHALL NOT contain or run a vision model itself. It SHALL send a picture to one only when the user asks for it for that picture, only to the provider from the LLM providers list the user chose for descriptions, with that provider's key if it has one, and in the background. A take SHALL never wait for a description.
 
-#### Scenario: Describe sends one picture to the chosen local provider
+#### Scenario: Describe sends one picture to the chosen provider
 
 <!-- rule: VN-010 -->
 
-- **WHEN** Describe is clicked on one of nine pictures and the provider chosen for descriptions answers on 127.0.0.1
+- **WHEN** Describe is clicked on one of nine pictures and a provider is chosen for descriptions
 - **THEN** Exactly that picture and Handy's fixed question go to that provider, and its answer is stored beside the picture and shown with the model's name.
 - **NEVER** Another picture, the sound or the text of the take is sent, or a description starts without the click.
 
-#### Scenario: Providers on other computers are not offered
+#### Scenario: The settings say where pictures go
 
 <!-- rule: VN-021 -->
 
-- **WHEN** the address of a provider is not localhost, 127.x.x.x or ::1
-- **THEN** It cannot be chosen for descriptions, and the list says why.
-- **NEVER** A picture leaves this PC.
+- **WHEN** a provider is chosen for descriptions
+- **THEN** The host that pictures are sent to is shown under the choice, or that they stay on this PC when the address is localhost, 127.x.x.x or ::1. No provider is chosen by default, and one that does not speak the OpenAI-style chat route cannot be chosen and says why.
+- **NEVER** A picture goes to a provider the user did not choose, or to an address the chosen one redirects to, and the key is never logged.
 
 #### Scenario: A slow model does not hold up a take
 
 <!-- rule: VN-022 -->
 
 - **WHEN** a description takes 100 seconds and a take is started, finished and delivered meanwhile
-- **THEN** The take starts and is delivered as without it, and the description appears when it is done; after 300 seconds without an answer it is reported as failed and the picture stays.
+- **THEN** The take starts and is delivered as without it, and the description appears when it is done; after 300 seconds without an answer it is reported as failed and the picture stays. Stopping it, or its time running out, ends the connection, so that the model stops working on it.
 - **NEVER** The start, the stop or the delivery of a take waits for a description.
 
 #### Scenario: The picture is deleted while it is described

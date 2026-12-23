@@ -784,6 +784,10 @@
             "name": "撤销最后一个词",
             "description": "删除实时录音的最后一个字词；按住可连续删除。仅在实时录音期间有效。默认：Ctrl+Backspace。"
           },
+          "pin_picture": {
+            "name": "截取窗口图片",
+            "description": "**把所捕获窗口当前的画面存为图片，与录音放在一起。** 录音条上的相机按钮作用相同。\n\n**默认：** 无。\n\n仅在录音期间且视频捕获开启时有效。如果尚未选择窗口，会打开窗口列表。仅限 Windows。"
+          },
           "toggle_live_text_box": {
             "name": "实时文字框开/关",
             "description": "像录音浮层上的 T 按钮一样开启或关闭实时文字框。默认：无。"
@@ -1168,6 +1172,113 @@
       "volume": {
         "title": "音量",
         "description": "开始和结束提示音的音量，范围 0 到 100%。默认：100%。如果在耳机中提示音让人吓一跳，可以调低；此设置仅影响 Handy 自身的提示音，且在“音频反馈”关闭时该控件保持灰显。"
+      }
+    },
+    "videoCapture": {
+      "title": "视频捕获",
+      "enabled": {
+        "label": "录音时捕获一个窗口",
+        "description": "**把一个窗口的图片（需要时还有视频）与录音一起保存。** 你从列表中选择窗口，查看预览，并标出需要的部分。\n\n**默认：** 关闭。\n\n每次选择只对一次录音有效。捕获期间，Windows 会在窗口周围显示黄色边框。图片和视频保存在这台电脑的“历史记录”中，直到你删除它们。只有当你让另一台电脑上的模型描述图片时，图片才会离开这台电脑。"
+      },
+      "crashSafe": {
+        "text": "视频捕获需要“崩溃安全录制”，而它目前已关闭。",
+        "turnOn": "开启"
+      },
+      "window": {
+        "title": "窗口",
+        "description": "在录音前选择窗口，15 分钟内开始的下一次录音就会捕获它；也可以在录音过程中选择。每次选择只对一次录音有效。",
+        "choose": "选择窗口…",
+        "chooseOther": "选择其他窗口…",
+        "stop": "停止捕获",
+        "drop": "取消此选择"
+      },
+      "now": {
+        "off": "尚未选择窗口，因此不会捕获任何内容。请为下一次录音或正在进行的录音选择一个窗口。",
+        "armed": "已就绪：{{app}}。如果在 15 分钟内开始，下一次录音就会捕获它。",
+        "capturing": "正在捕获：{{app}}",
+        "paused": "已选择：{{app}}。录音暂停期间不捕获任何内容。",
+        "lost": "窗口已不存在，因此不再捕获。录音仍在继续。",
+        "unknownApp": "所选窗口",
+        "pictures": "图片：{{count}}",
+        "videoRecording": "正在录制视频",
+        "videoStopped": "视频已结束"
+      },
+      "chooser": {
+        "title": "选择窗口",
+        "description": "只捕获你选择的窗口，仅限一次录音。你会先看到预览。",
+        "refresh": "刷新列表",
+        "loading": "正在查找打开的窗口…",
+        "previewing": "正在获取预览…",
+        "empty": "没有找到打开的窗口。请打开所需的程序，然后刷新列表。",
+        "minimized": "已最小化：请先还原",
+        "markTitle": "标出区域",
+        "markDescription": "在需要的部分上拖动，或移动它的边缘。如果不做更改，将捕获整个窗口。使用键盘：按 Tab 到某条边，再按方向键。",
+        "previewAlt": "窗口“{{title}}”的预览",
+        "area": "标出的区域：{{width}} × {{height}} 像素",
+        "whole": "整个窗口",
+        "note": "标出区域内显示的一切都会在整个录音期间被捕获，包括在那里出现的其他标签页、聊天和通知。",
+        "focusHint": "然后请点回你正在书写的程序：文本会进入最前面的窗口。",
+        "back": "返回列表",
+        "use": "使用此窗口",
+        "edges": {
+          "left": "左边缘",
+          "top": "上边缘",
+          "right": "右边缘",
+          "bottom": "下边缘"
+        }
+      },
+      "autoStills": {
+        "label": "自动截取图片",
+        "description": "**当窗口显示新内容并重新静止时保存一张图片。** 滚动页面时只在最后得到一张图片，而不是每一步一张。\n\n**默认：** 关闭。\n\n每分钟最多 6 张，每次录音最多 200 张。你仍然可以自己截取图片。"
+      },
+      "recordVideo": {
+        "label": "录制视频文件",
+        "description": "**同时把窗口录制为视频文件（MP4）。视频没有声音。** 你说的话在录音里。\n\n**默认：** 关闭。\n\n这需要免费程序 FFmpeg。Handy Tool 会在这台电脑上查找它，也可以下载它。没有它时只保存图片。"
+      },
+      "fps": {
+        "title": "每秒图片数",
+        "description": "**图片越多，动作越流畅，但文件更大，处理器的负担也更重。**\n\n**默认：** 5，对幻灯片和文档已经足够。更改从下一个视频起生效。",
+        "option": "每秒 {{fps}} 张"
+      },
+      "ffmpeg": {
+        "title": "FFmpeg",
+        "description": "**写入视频文件的免费程序。** Handy Tool 使用你选择的文件。如果没有选择文件或该文件无法使用，则在自己的文件夹以及这台电脑的常见位置中查找，并用几张图片逐一测试。",
+        "line": {
+          "searching": "正在查找 FFmpeg…",
+          "found": "已在这台电脑上找到 FFmpeg {{version}}。",
+          "downloaded": "FFmpeg {{version}} 已就绪，由 Handy Tool 下载。",
+          "chosen": "FFmpeg {{version}} 已就绪，这是你选择的文件。",
+          "missing": "缺少 FFmpeg。请在此下载；如果已经有了，请选择该文件。在此之前只保存图片。",
+          "unusable": "这个 FFmpeg 无法写入视频：版本太旧，或没有可用的 H.264 编码器。只保存图片。",
+          "blocked": "Windows 阻止了 FFmpeg，因此不录制视频。图片仍会保存。",
+          "downloading": "正在下载 FFmpeg…"
+        },
+        "problem": "原因：{{error}}",
+        "about": "下载的是适用于 Windows 的 FFmpeg 9.1，{{size}} MB，来自 GitHub（FFmpeg-Builds），采用 LGPL 许可证。Handy Tool 在运行前会核对校验和（SHA-256）。",
+        "source": "来源",
+        "license": "许可证",
+        "download": "下载（{{size}} MB）",
+        "choose": "选择文件…",
+        "chooseOther": "选择其他文件…",
+        "automatic": "使用自动查找",
+        "fileType": "FFmpeg 程序",
+        "downloadFailed": "无法下载 FFmpeg：{{error}}",
+        "notUsed": "不会使用此文件：它不是 FFmpeg，或该版本无法写入视频。"
+      },
+      "describe": {
+        "title": "用于描述图片的模型",
+        "description": "**你在“历史记录”中点击“描述”时，用来描述图片的模型。** Handy Tool 不包含视觉模型，需要一个能识别图片的模型的 API：请在“高级设置 › LLM 提供商”中填写其地址，如有需要再填写密钥。\n\n**默认：** 无。\n\n在你点击“描述”之前，不会发送任何内容。一次描述可能需要一分钟或更久；你可以继续工作和录音。",
+        "none": "无",
+        "problems": {
+          "address": "没有网址",
+          "kind": "不适用",
+          "off": "已关闭"
+        },
+        "noneUsable": "目前还没有可用于此功能的提供商。请在“LLM 提供商”中启用或添加一个。",
+        "lost": "所选提供商已无法使用。请选择其他提供商。",
+        "openProviders": "打开“LLM 提供商”",
+        "sentTo": "你要求描述的图片会发送到 {{host}}",
+        "staysHere": "你要求描述的图片会留在这台电脑上"
       }
     },
     "advanced": {
@@ -1886,7 +1997,59 @@
         "copiedShort": "已复制",
         "copyFailed": "无法复制：{{error}}"
       },
-      "showMeHow": "教我怎么用"
+      "showMeHow": "教我怎么用",
+      "visual": {
+        "title": "图片和视频",
+        "pictures": "图片：{{count}}",
+        "video": "视频",
+        "intoTake": "录音开始后 {{offset}}",
+        "takenAt": "录音开始后 {{offset}}，{{time}}",
+        "videoStarts": "从录音开始后 {{offset}} 起",
+        "noSound": "无声音",
+        "stoppedEarly": "提前结束",
+        "stopped": {
+          "ffmpeg_ended": "FFmpeg 在录音期间退出。",
+          "ffmpeg_behind": "FFmpeg 有一段时间没有接收图片。",
+          "ffmpeg_unfinished": "FFmpeg 未能及时完成文件。",
+          "picture_size": "图片尺寸与视频不符。",
+          "disk_low": "磁盘几乎已满。",
+          "interrupted": "视频录制被中断。"
+        },
+        "openLarge": "放大查看",
+        "pictureAlt": "录音开始后 {{offset}} 截取的图片",
+        "previous": "上一张图片",
+        "next": "下一张图片",
+        "position": "第 {{index}} 张，共 {{total}} 张",
+        "saveCopy": "保存副本…",
+        "copySaved": "副本已保存",
+        "copyFailed": "无法保存副本：{{error}}",
+        "deletePicture": "删除此图片",
+        "deletePictureConfirm": "要删除此图片吗？",
+        "deleteVideo": "删除视频",
+        "deleteVideoConfirm": "要删除此录音的视频吗？",
+        "deleteAll": "删除图片和视频",
+        "deleteAllConfirm": "要删除此录音的所有图片和视频吗？文本和声音会保留。",
+        "deleteEverything": "删除所有图片和视频",
+        "deleteEverythingConfirm": "要删除所有录音的图片和视频（{{size}}）吗？文本和录音会保留。",
+        "deleteEntryConfirm": "要删除此录音及其文本、图片和视频吗？",
+        "deleteFailed": "无法删除：{{error}}",
+        "totalSize": "图片和视频占用 {{size}}",
+        "loadFailed": "无法加载图片：{{error}}",
+        "playFailed": "此处无法播放该视频。请保存副本并用其他播放器打开。",
+        "unattached": {
+          "title": "没有录音",
+          "description": "在“历史记录”中没有对应录音的图片和视频，例如因为没有人说话。",
+          "deleteConfirm": "要删除这些图片和视频吗？"
+        },
+        "describe": "描述",
+        "describeAgain": "重新描述",
+        "describing": "正在描述…",
+        "describeCancel": "停止描述",
+        "describedBy": "描述来自 {{model}}",
+        "describeFailed": "无法描述图片：{{error}}",
+        "noProvider": "尚未选择用于描述图片的提供商。请在“通用 › 视频捕获”中选择。",
+        "chooseProvider": "选择提供商"
+      }
     },
     "debug": {
       "title": "调试",
@@ -2480,6 +2643,42 @@
       "microphone": "麦克风",
       "systemAudio": "系统音频",
       "both": "麦克风 + 系统"
+    },
+    "visual": {
+      "takePicture": "截取窗口图片",
+      "chooseWindow": "选择要捕获的窗口",
+      "capturing": "正在捕获：{{app}}",
+      "saved": "图片已保存",
+      "settings": "视频捕获设置…",
+      "message": {
+        "off": "视频捕获已关闭",
+        "no_take": "没有正在进行的录音",
+        "paused": "录音已暂停",
+        "crash_safe_off": "视频捕获需要“崩溃安全录制”，而它目前已关闭",
+        "unsupported": "这台电脑无法捕获窗口。需要 Windows 10 版本 1903 或更高版本。",
+        "minimized": "窗口已最小化",
+        "window_gone": "窗口已不存在",
+        "cannot_capture": "无法捕获此窗口",
+        "no_picture": "窗口尚未提供任何画面",
+        "limit": "已达上限：300 张图片",
+        "auto_limit_minute": "自动截图稍等片刻",
+        "auto_limit_take": "本次录音不再自动截图",
+        "video_stopped": "视频提前结束",
+        "disk_low": "磁盘几乎已满：视频已结束",
+        "preview_expired": "预览已过期。请重新选择窗口。",
+        "bad_area": "标出的区域太小",
+        "save_failed": "无法保存",
+        "not_found": "该项目已不存在",
+        "provider_unsuitable": "此提供商无法描述图片",
+        "no_provider": "尚未选择用于描述图片的提供商",
+        "picture_gone": "图片已不存在",
+        "unreachable": "模型的服务器没有响应。它在运行吗？",
+        "timeout": "模型用时超过 5 分钟",
+        "refused": "模型的服务器拒绝了图片。该模型能识别图片吗？",
+        "no_answer": "模型没有给出可用的回答",
+        "not_saved": "无法保存描述",
+        "unknown": "出了点问题"
+      }
     }
   },
   "brand": {

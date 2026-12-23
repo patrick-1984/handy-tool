@@ -448,3 +448,86 @@
   font-size: 12px;
   font-weight: 600;
 }
+
+/* Video capture: the camera button. Its look says what is captured, never by
+   colour alone: a "+" while no window is chosen, filled and lit while one is
+   captured, an outline while the take is paused, crossed out in amber when the
+   window is gone. */
+.camera {
+  position: relative;
+}
+.camera.choose {
+  color: var(--overlay-muted);
+}
+.camera.on {
+  color: var(--progress-core);
+}
+.camera.on svg {
+  filter: drop-shadow(0 0 3px var(--progress-color));
+}
+.camera.on .lucide-camera {
+  fill: currentColor;
+}
+.camera.on .lucide-camera circle {
+  fill: var(--overlay-bg);
+}
+.camera.lost {
+  color: var(--overlay-warn);
+}
+
+/* How many pictures the take has, in the corner; the sign makes room for it. */
+.camera.counting svg {
+  margin-top: 4px;
+  margin-inline-end: 4px;
+}
+.camera-count {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 1px;
+  min-width: 11px;
+  padding: 0 2px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--overlay-bg);
+  color: var(--overlay-text);
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 11px;
+  text-align: center;
+}
+
+/* With the camera and the Pause button there are four buttons: a little
+   narrower, so that the wide sound bars (77.5px) still fit between them. */
+.recording-overlay.tight .cancel-button,
+.recording-overlay.tight .float-button {
+  width: 24px;
+  height: 24px;
+}
+
+/* What the capture has to say, and the camera button's name: whole sentences, so
+   they get up to three small lines and the T button's room. The buttons on the
+   other side stay where they are. */
+.recording-overlay.telling .overlay-float-btn,
+.recording-overlay.telling .overlay-middle > :not(.visual-note) {
+  display: none;
+}
+.visual-note {
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 5px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 13px;
+}
+.visual-note.small {
+  -webkit-line-clamp: 3;
+  font-size: 9.5px;
+  line-height: 10.5px;
+}

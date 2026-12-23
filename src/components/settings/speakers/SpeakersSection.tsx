@@ -15,6 +15,7 @@ import {
   type LocalSpeakersStatus,
   type SpeakersSource,
 } from "@/bindings";
+import { isSure } from "@/lib/isSure";
 
 const SOURCES: SpeakersSource[] = ["auto", "local", "stt_server"];
 const mb = (bytes: number) => Math.round(bytes / 1_000_000);
@@ -51,7 +52,8 @@ export const SpeakersSection: React.FC = () => {
   };
 
   const remove = async () => {
-    if (!window.confirm(t("settings.speakers.model.deleteConfirm"))) return;
+    const question = t("settings.speakers.model.deleteConfirm");
+    if (!(await isSure(question, t("settings.speakers.model.delete")))) return;
     const result = await commands.deleteLocalSpeakersModel();
     if (result.status === "error") toast.error(result.error);
     setStatus(await commands.getLocalSpeakersStatus());

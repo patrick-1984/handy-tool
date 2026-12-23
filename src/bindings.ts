@@ -3100,6 +3100,322 @@ export const commands = {
   async togglePauseRecording(): Promise<void> {
     await TAURI_INVOKE("toggle_pause_recording");
   },
+  async getVideoCaptureStatus(): Promise<Result<VideoCaptureStatus, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("get_video_capture_status"),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async changeVideoCaptureEnabledSetting(
+    enabled: boolean,
+  ): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("change_video_capture_enabled_setting", {
+          enabled,
+        }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async changeVideoCaptureAutoStillsSetting(
+    enabled: boolean,
+  ): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("change_video_capture_auto_stills_setting", {
+          enabled,
+        }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async changeVideoCaptureRecordVideoSetting(
+    enabled: boolean,
+  ): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("change_video_capture_record_video_setting", {
+          enabled,
+        }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async changeVideoCaptureFpsSetting(
+    fps: number,
+  ): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("change_video_capture_fps_setting", { fps }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  /**
+   * The provider that describes pictures, by its id in the LLM providers; "" for
+   * none. Whether it is able to is told when it is asked for one (`describe`).
+   */
+  async changeVideoCaptureDescribeProviderSetting(
+    providerId: string,
+  ): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("change_video_capture_describe_provider_setting", {
+          providerId,
+        }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  /**
+   * The ffmpeg.exe the user picked; "" goes back to searching. Tested at once.
+   */
+  async setVideoCaptureFfmpegPath(
+    path: string,
+  ): Promise<Result<FfmpegStatus, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("set_video_capture_ffmpeg_path", { path }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async listCaptureWindows(): Promise<Result<CaptureWindow[], string>> {
+    try {
+      return { status: "ok", data: await TAURI_INVOKE("list_capture_windows") };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async previewCaptureWindow(
+    id: number,
+  ): Promise<Result<CapturePreview, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("preview_capture_window", { id }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async approveCaptureWindow(
+    previewId: number,
+    crop: CropRect,
+  ): Promise<Result<VisualStatus, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("approve_capture_window", { previewId, crop }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  /**
+   * Drops a choice made before a take, or stops capturing for this take.
+   */
+  async clearCaptureApproval(): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("clear_capture_approval"),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async pinPicture(): Promise<Result<PinResult, string>> {
+    try {
+      return { status: "ok", data: await TAURI_INVOKE("pin_picture") };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  /**
+   * The takes with pictures or video, newest first.
+   */
+  async getVisualIndex(): Promise<Result<VisualNoteSummary[], string>> {
+    try {
+      return { status: "ok", data: await TAURI_INVOKE("get_visual_index") };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async getVisualNote(id: string): Promise<Result<VisualNote, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("get_visual_note", { id }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async deleteVisualItem(
+    note: string,
+    item: number,
+  ): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("delete_visual_item", { note, item }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async deleteVisualVideo(note: string): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("delete_visual_video", { note }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  /**
+   * All pictures and the video of one take.
+   */
+  async deleteVisualNote(note: string): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("delete_visual_note", { note }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  /**
+   * Everything there is, of all takes that are over. Returns how many.
+   */
+  async deleteAllVisualNotes(): Promise<Result<number, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("delete_all_visual_notes"),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  /**
+   * `item`: the number of a picture or "video". `dest_path` comes from the
+   * system's Save dialog.
+   */
+  async saveVisualCopy(
+    note: string,
+    item: string,
+    destPath: string,
+  ): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("save_visual_copy", { note, item, destPath }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async describeVisualItem(
+    note: string,
+    item: number,
+  ): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("describe_visual_item", { note, item }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async cancelVisualDescription(
+    note: string,
+    item: number,
+  ): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("cancel_visual_description", { note, item }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  /**
+   * Looks for FFmpeg and tests it.
+   */
+  async checkFfmpeg(): Promise<Result<FfmpegStatus, string>> {
+    try {
+      return { status: "ok", data: await TAURI_INVOKE("check_ffmpeg") };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  /**
+   * Only ever called by a click on Download.
+   */
+  async downloadFfmpeg(): Promise<Result<FfmpegStatus, string>> {
+    try {
+      return { status: "ok", data: await TAURI_INVOKE("download_ffmpeg") };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
+  async cancelFfmpegDownload(): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("cancel_ffmpeg_download"),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
   /**
    * Minutes the microphone stays open after a take in on-demand mode (0 = off).
    */
@@ -3648,6 +3964,25 @@ export type AppSettings = {
   submit_suffix_text?: string;
   submit_suffix_newline?: boolean;
   crash_resilient_recording?: boolean;
+  /**
+   * Pictures and video of a window during a take (`visual/`). Windows only.
+   * None of these six may reset the profile when its value cannot be read.
+   */
+  video_capture_enabled?: boolean;
+  video_capture_auto_stills?: boolean;
+  video_capture_record_video?: boolean;
+  /**
+   * Pictures per second of the video: 5, 10 or 15.
+   */
+  video_capture_fps?: number;
+  /**
+   * The ffmpeg.exe the user chose, if any.
+   */
+  video_capture_ffmpeg_path?: string | null;
+  /**
+   * Id (into `llm_providers`) of the provider that describes pictures.
+   */
+  video_capture_describe_provider?: string | null;
   app_language?: string;
   keyboard_implementation?: KeyboardImplementation;
   show_tray_icon?: boolean;
@@ -4646,6 +4981,135 @@ export type TypingTool =
   | "dotool"
   | "ydotool"
   | "xdotool";
+export type VideoCaptureStatus = {
+  supported: boolean;
+  reason: string | null;
+  /**
+   * Crash-safe recording is on, which Video capture needs.
+   */
+  crash_safe: boolean;
+  ffmpeg: FfmpegStatus;
+  visual: VisualStatus;
+};
+/**
+ * One line of the window list.
+ */
+export type CaptureWindow = {
+  id: number;
+  title: string;
+  /**
+   * Name of the program without ".exe"; empty when Windows does not tell.
+   */
+  app: string;
+  /**
+   * Size in pixels of the screen; of a minimised window the size it had.
+   */
+  width: number;
+  height: number;
+  minimized: boolean;
+};
+export type CapturePreview = {
+  preview_id: number;
+  /**
+   * Size of the window; the picture itself can be smaller.
+   */
+  width: number;
+  height: number;
+  data_url: string;
+};
+/**
+ * The marked area as shares of the window, so it stays right when the window
+ * changes its size.
+ */
+export type CropRect = { x: number; y: number; w: number; h: number };
+export type VisualStatus = {
+  /**
+   * off | armed | capturing | paused | lost
+   */
+  state: string;
+  app: string | null;
+  pictures: number;
+  /**
+   * off | recording | stopped
+   */
+  video: string;
+  /**
+   * Code of a text for the pill and the settings.
+   */
+  message: string | null;
+};
+export type PinResult = {
+  /**
+   * saved | choose_window | refused
+   */
+  outcome: string;
+  reason: string | null;
+};
+export type FfmpegStatus = {
+  /**
+   * "ready", "missing", "unusable", "blocked" (by Windows) or "downloading".
+   */
+  state: string;
+  path: string | null;
+  version: string | null;
+  encoder: string | null;
+  /**
+   * "downloaded", "found" or "chosen".
+   */
+  source: string | null;
+  /**
+   * Bytes so far of a download in progress.
+   */
+  downloaded_bytes: number;
+  size_bytes: number;
+  error: string | null;
+};
+export type VisualItem = {
+  id: number;
+  /**
+   * "pin" or "auto".
+   */
+  kind: string;
+  file: string;
+  /**
+   * Where the file is now; empty in the manifest, so a profile can move.
+   */
+  path: string;
+  taken_ms: number;
+  taken_unix: number;
+  width: number;
+  height: number;
+  description: string | null;
+  described_by: string | null;
+};
+export type VisualVideo = {
+  file: string;
+  path: string;
+  start_ms: number;
+  duration_ms: number;
+  width: number;
+  height: number;
+  fps: number;
+  complete: boolean;
+  stopped_reason: string | null;
+};
+export type VisualNote = {
+  id: string;
+  recording: string | null;
+  started_unix: number;
+  app: string | null;
+  items: VisualItem[];
+  video: VisualVideo | null;
+  bytes: number;
+};
+export type VisualNoteSummary = {
+  id: string;
+  recording: string | null;
+  started_unix: number;
+  pictures: number;
+  has_video: boolean;
+  bytes: number;
+};
 
 /** tauri-specta globals **/
 

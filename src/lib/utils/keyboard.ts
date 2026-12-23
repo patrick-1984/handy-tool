@@ -5,7 +5,12 @@
 export type OSType = "macos" | "windows" | "linux" | "unknown";
 
 /** Shortcuts that exist only while a take (or a Keyboard Typer session) runs. */
-export const TAKE_ONLY_SHORTCUTS = ["cancel", "pause", "undo_word"];
+export const TAKE_ONLY_SHORTCUTS = [
+  "cancel",
+  "pause",
+  "undo_word",
+  "pin_picture",
+];
 
 /**
  * Take-only shortcuts are never registered on Linux: dynamic registration is

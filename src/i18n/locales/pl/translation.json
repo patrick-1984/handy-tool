@@ -784,6 +784,10 @@
             "name": "Cofnij ostatnie słowo",
             "description": "Usuwa ostatnie słowo nagrania na żywo; przytrzymaj, aby usuwać dalej. Działa tylko podczas nagrania na żywo. Domyślnie: Ctrl+Backspace."
           },
+          "pin_picture": {
+            "name": "Zrób zdjęcie okna",
+            "description": "**Zapisuje obraz przechwytywanego okna, takiego jak teraz, razem z nagraniem.** To samo robi przycisk aparatu na pasku nagrywania.\n\n**Domyślnie:** brak.\n\nDziała tylko podczas nagrania, gdy przechwytywanie wideo jest włączone. Jeśli nie wybrano jeszcze okna, otwiera listę okien. Tylko Windows."
+          },
           "toggle_live_text_box": {
             "name": "Okienko tekstu na żywo wł./wył.",
             "description": "Włącza lub wyłącza okienko tekstu na żywo, tak jak przycisk T na pasku nagrywania. Domyślnie: brak."
@@ -1168,6 +1172,113 @@
       "volume": {
         "title": "Głośność",
         "description": "Jak głośne są sygnały rozpoczęcia i zakończenia, od 0 do 100 procent. Domyślnie: 100%. Zmniejsz, jeśli sygnały są zaskakujące w słuchawkach; zmienia tylko własne dźwięki informacyjne Handy i pozostaje wyszarzone, dopóki Informacja dźwiękowa nie jest włączona."
+      }
+    },
+    "videoCapture": {
+      "title": "Przechwytywanie wideo",
+      "enabled": {
+        "label": "Przechwytuj okno podczas nagrywania",
+        "description": "**Zachowuje obrazy, a jeśli chcesz, także wideo okna razem z nagraniem.** Wybierasz okno z listy, widzisz podgląd i zaznaczasz potrzebną część.\n\n**Domyślnie:** Wyłączone.\n\nWybór obowiązuje dla jednego nagrania. Podczas przechwytywania Windows pokazuje żółtą ramkę wokół okna. Obrazy i wideo zostają na tym komputerze, w Historii, dopóki ich nie usuniesz. Obraz opuszcza ten komputer tylko wtedy, gdy zlecisz jego opis modelowi na innym komputerze."
+      },
+      "crashSafe": {
+        "text": "Przechwytywanie wideo wymaga opcji „Nagrywanie odporne na awarie”, a jest ona wyłączona.",
+        "turnOn": "Włącz ją"
+      },
+      "window": {
+        "title": "Okno",
+        "description": "Wybierz okno przed nagraniem, a przechwyci je następne nagranie rozpoczęte w ciągu 15 minut. Możesz też wybrać je w trakcie nagrania. Każdy wybór obowiązuje dla jednego nagrania.",
+        "choose": "Wybierz okno…",
+        "chooseOther": "Wybierz inne okno…",
+        "stop": "Zakończ przechwytywanie",
+        "drop": "Zapomnij ten wybór"
+      },
+      "now": {
+        "off": "Nie wybrano okna, więc nic nie jest przechwytywane. Wybierz je dla następnego nagrania albo dla tego, które trwa.",
+        "armed": "Gotowe: {{app}}. Przechwyci je następne nagranie, jeśli zaczniesz je w ciągu 15 minut.",
+        "capturing": "Teraz przechwytywane: {{app}}",
+        "paused": "Wybrano: {{app}}. Gdy nagranie jest wstrzymane, nic nie jest przechwytywane.",
+        "lost": "Okna już nie ma, więc nic więcej nie jest przechwytywane. Nagrywanie dźwięku trwa dalej.",
+        "unknownApp": "wybrane okno",
+        "pictures": "Obrazy: {{count}}",
+        "videoRecording": "Wideo się nagrywa",
+        "videoStopped": "Wideo zostało zakończone"
+      },
+      "chooser": {
+        "title": "Wybierz okno",
+        "description": "Przechwytywane jest tylko wybrane okno, przez jedno nagranie. Najpierw zobaczysz podgląd.",
+        "refresh": "Odśwież listę",
+        "loading": "Szukanie otwartych okien…",
+        "previewing": "Pobieranie podglądu…",
+        "empty": "Nie znaleziono otwartego okna. Otwórz potrzebny program i odśwież listę.",
+        "minimized": "Zminimalizowane: najpierw je przywróć",
+        "markTitle": "Zaznacz obszar",
+        "markDescription": "Przeciągnij nad potrzebną częścią albo przesuń jej krawędzie. Jeśli nic nie zmienisz, przechwytywane będzie całe okno. Klawiaturą: przejdź klawiszem Tab do krawędzi i użyj strzałek.",
+        "previewAlt": "Podgląd okna {{title}}",
+        "area": "Zaznaczony obszar: {{width}} × {{height}} pikseli",
+        "whole": "Całe okno",
+        "note": "Wszystko, co widać w zaznaczonym obszarze, jest przechwytywane przez całe nagranie, także inne karty, czaty i powiadomienia, które się tam pojawią.",
+        "focusHint": "Potem kliknij z powrotem program, w którym piszesz: tekst trafia do okna na wierzchu.",
+        "back": "Wróć do listy",
+        "use": "Użyj tego okna",
+        "edges": {
+          "left": "Lewa krawędź",
+          "top": "Górna krawędź",
+          "right": "Prawa krawędź",
+          "bottom": "Dolna krawędź"
+        }
+      },
+      "autoStills": {
+        "label": "Rób zdjęcia okna automatycznie",
+        "description": "**Zapisuje obraz, gdy okno pokazuje coś nowego i znów się nie zmienia.** Przewijana strona daje jeden obraz na końcu, a nie po jednym na każdy krok.\n\n**Domyślnie:** Wyłączone.\n\nNajwyżej 6 obrazów na minutę i 200 na nagranie. Nadal możesz robić zdjęcia samodzielnie."
+      },
+      "recordVideo": {
+        "label": "Nagrywaj plik wideo",
+        "description": "**Nagrywa też okno jako plik wideo (MP4). Wideo nie ma dźwięku.** To, co mówisz, jest w nagraniu dźwiękowym.\n\n**Domyślnie:** Wyłączone.\n\nPotrzebny jest FFmpeg, darmowy program. Handy Tool szuka go na tym komputerze i może go pobrać. Bez niego nagrania zapisują tylko obrazy."
+      },
+      "fps": {
+        "title": "Obrazy na sekundę",
+        "description": "**Więcej obrazów daje płynniejszy ruch, ale plik jest większy, a procesor ma więcej pracy.**\n\n**Domyślnie:** 5, wystarczy dla slajdów i dokumentów. Zmiana obowiązuje od następnego wideo.",
+        "option": "{{fps}} na sekundę"
+      },
+      "ffmpeg": {
+        "title": "FFmpeg",
+        "description": "**Darmowy program, który zapisuje plik wideo.** Handy Tool używa wybranego przez ciebie pliku. Gdy go nie ma albo nie działa, szuka we własnym folderze i w typowych miejscach na tym komputerze. Każdy sprawdza na kilku obrazach.",
+        "line": {
+          "searching": "Szukanie FFmpeg…",
+          "found": "Znaleziono FFmpeg {{version}} na tym komputerze.",
+          "downloaded": "FFmpeg {{version}} jest gotowy. Pobrał go Handy Tool.",
+          "chosen": "FFmpeg {{version}} jest gotowy. To plik wybrany przez ciebie.",
+          "missing": "Brakuje FFmpeg. Pobierz go tutaj albo wybierz plik, jeśli już go masz. Do tego czasu nagrania zapisują tylko obrazy.",
+          "unusable": "Ten FFmpeg nie potrafi zapisać wideo: jest za stary albo nie ma działającego kodera H.264. Nagrania zapisują tylko obrazy.",
+          "blocked": "Windows zablokował FFmpeg, więc wideo nie jest nagrywane. Obrazy są nadal zapisywane.",
+          "downloading": "Pobieranie FFmpeg…"
+        },
+        "problem": "Powód: {{error}}",
+        "about": "Pobierany jest FFmpeg 9.1 dla Windows, {{size}} MB, z GitHuba (FFmpeg-Builds), na licencji LGPL. Handy Tool sprawdza jego sumę kontrolną (SHA-256), zanim go uruchomi.",
+        "source": "Źródło",
+        "license": "Licencja",
+        "download": "Pobierz ({{size}} MB)",
+        "choose": "Wybierz plik…",
+        "chooseOther": "Wybierz inny plik…",
+        "automatic": "Użyj wyszukiwania automatycznego",
+        "fileType": "Program FFmpeg",
+        "downloadFailed": "Nie udało się pobrać FFmpeg: {{error}}",
+        "notUsed": "Ten plik nie jest używany: to nie FFmpeg albo ta wersja nie potrafi zapisać wideo."
+      },
+      "describe": {
+        "title": "Opisuj obrazy za pomocą",
+        "description": "**Model, który opisuje obraz, gdy klikniesz Opisz w Historii.** Handy Tool nie zawiera modelu rozpoznającego obrazy. Potrzebuje API modelu, który potrafi odczytywać obrazy: wpisz jego adres, a w razie potrzeby także klucz, w Ustawienia zaawansowane › Dostawcy LLM.\n\n**Domyślnie:** Brak.\n\nNic nie jest wysyłane, dopóki nie klikniesz Opisz. Opis może potrwać minutę lub dłużej; możesz dalej pracować i nagrywać.",
+        "none": "Brak",
+        "problems": {
+          "address": "Brak adresu internetowego",
+          "kind": "Nie nadaje się do tego",
+          "off": "Wyłączony"
+        },
+        "noneUsable": "Żaden dostawca nie nadaje się jeszcze do tego. Włącz lub dodaj dostawcę na stronie Dostawcy LLM.",
+        "lost": "Wybranego dostawcy nie można już używać. Wybierz innego.",
+        "openProviders": "Otwórz: Dostawcy LLM",
+        "sentTo": "Obrazy, których opis zlecasz, są wysyłane do {{host}}",
+        "staysHere": "Obrazy, których opis zlecasz, zostają na tym komputerze"
       }
     },
     "advanced": {
@@ -1886,7 +1997,59 @@
         "copiedShort": "Skopiowano",
         "copyFailed": "Nie udało się skopiować: {{error}}"
       },
-      "showMeHow": "Pokaż mi jak"
+      "showMeHow": "Pokaż mi jak",
+      "visual": {
+        "title": "Obrazy i wideo",
+        "pictures": "Obrazy: {{count}}",
+        "video": "Wideo",
+        "intoTake": "{{offset}} od początku nagrania",
+        "takenAt": "{{offset}} od początku nagrania, o {{time}}",
+        "videoStarts": "Zaczyna się {{offset}} od początku nagrania",
+        "noSound": "Bez dźwięku",
+        "stoppedEarly": "Zakończone przed czasem",
+        "stopped": {
+          "ffmpeg_ended": "FFmpeg zakończył się w trakcie nagrania.",
+          "ffmpeg_behind": "FFmpeg przez pewien czas nie przyjmował obrazów.",
+          "ffmpeg_unfinished": "FFmpeg nie dokończył pliku na czas.",
+          "picture_size": "Rozmiar obrazów nie pasował do wideo.",
+          "disk_low": "Dysk był prawie pełny.",
+          "interrupted": "Nagrywanie wideo zostało przerwane."
+        },
+        "openLarge": "Powiększ",
+        "pictureAlt": "Obraz zapisany {{offset}} od początku nagrania",
+        "previous": "Poprzedni obraz",
+        "next": "Następny obraz",
+        "position": "{{index}} z {{total}}",
+        "saveCopy": "Zapisz kopię…",
+        "copySaved": "Kopia zapisana",
+        "copyFailed": "Nie udało się zapisać kopii: {{error}}",
+        "deletePicture": "Usuń ten obraz",
+        "deletePictureConfirm": "Usunąć ten obraz?",
+        "deleteVideo": "Usuń wideo",
+        "deleteVideoConfirm": "Usunąć wideo tego nagrania?",
+        "deleteAll": "Usuń obrazy i wideo",
+        "deleteAllConfirm": "Usunąć wszystkie obrazy i wideo tego nagrania? Tekst i dźwięk zostaną.",
+        "deleteEverything": "Usuń wszystkie obrazy i filmy",
+        "deleteEverythingConfirm": "Usunąć obrazy i filmy wszystkich nagrań ({{size}})? Teksty i nagrania dźwiękowe zostaną.",
+        "deleteEntryConfirm": "Usunąć to nagranie, jego tekst, obrazy i wideo?",
+        "deleteFailed": "Nie udało się usunąć: {{error}}",
+        "totalSize": "Obrazy i filmy zajmują {{size}}",
+        "loadFailed": "Nie udało się wczytać obrazów: {{error}}",
+        "playFailed": "Tego wideo nie można tu odtworzyć. Zapisz kopię i otwórz ją w innym odtwarzaczu.",
+        "unattached": {
+          "title": "Bez nagrania dźwięku",
+          "description": "Obrazy i filmy, które nie mają nagrania w Historii, na przykład dlatego, że nic nie powiedziano.",
+          "deleteConfirm": "Usunąć te obrazy i wideo?"
+        },
+        "describe": "Opisz",
+        "describeAgain": "Opisz ponownie",
+        "describing": "Opisywanie…",
+        "describeCancel": "Przerwij opisywanie",
+        "describedBy": "Opis: {{model}}",
+        "describeFailed": "Nie udało się opisać obrazu: {{error}}",
+        "noProvider": "Nie wybrano dostawcy do opisów. Wybierz go w Ogólne › Przechwytywanie wideo.",
+        "chooseProvider": "Wybierz dostawcę"
+      }
     },
     "debug": {
       "title": "Debugowanie",
@@ -2480,6 +2643,42 @@
       "microphone": "Mikrofon",
       "systemAudio": "Dźwięk systemowy",
       "both": "Mikrofon + system"
+    },
+    "visual": {
+      "takePicture": "Zrób zdjęcie okna",
+      "chooseWindow": "Wybierz okno do przechwytywania",
+      "capturing": "Przechwytywane: {{app}}",
+      "saved": "Obraz zapisany",
+      "settings": "Ustawienia przechwytywania wideo…",
+      "message": {
+        "off": "Przechwytywanie wideo jest wyłączone",
+        "no_take": "Żadne nagranie nie trwa",
+        "paused": "Nagranie jest wstrzymane",
+        "crash_safe_off": "Przechwytywanie wideo wymaga opcji „Nagrywanie odporne na awarie”, a jest ona wyłączona",
+        "unsupported": "Ten komputer nie może przechwycić okna. Potrzebny jest Windows 10 w wersji 1903 lub nowszy.",
+        "minimized": "Okno jest zminimalizowane",
+        "window_gone": "Okna już nie ma",
+        "cannot_capture": "Tego okna nie można przechwycić",
+        "no_picture": "Okno nie wysłało jeszcze obrazu",
+        "limit": "Osiągnięto limit: 300 obrazów",
+        "auto_limit_minute": "Automatyczne obrazy chwilę czekają",
+        "auto_limit_take": "W tym nagraniu nie będzie więcej automatycznych obrazów",
+        "video_stopped": "Wideo zakończyło się przed czasem",
+        "disk_low": "Dysk jest prawie pełny: wideo zakończone",
+        "preview_expired": "Podgląd jest za stary. Wybierz okno jeszcze raz.",
+        "bad_area": "Zaznaczony obszar jest za mały",
+        "save_failed": "Nie udało się zapisać",
+        "not_found": "Tego już nie ma",
+        "provider_unsuitable": "Ten dostawca nie może opisywać obrazów",
+        "no_provider": "Nie wybrano dostawcy do opisów",
+        "picture_gone": "Tego obrazu już nie ma",
+        "unreachable": "Serwer modelu nie odpowiada. Czy jest uruchomiony?",
+        "timeout": "Model potrzebował więcej niż 5 minut",
+        "refused": "Serwer modelu odrzucił obraz. Czy model potrafi odczytywać obrazy?",
+        "no_answer": "Model nie dał odpowiedzi, której można użyć",
+        "not_saved": "Nie udało się zapisać opisu",
+        "unknown": "Coś poszło nie tak"
+      }
     }
   },
   "tokenCount": {

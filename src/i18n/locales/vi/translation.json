@@ -784,6 +784,10 @@
             "name": "Hoàn tác từ cuối",
             "description": "Xóa từ cuối của bản ghi trực tiếp; giữ để tiếp tục xóa. Chỉ hoạt động khi ghi trực tiếp. Mặc định: Ctrl+Backspace."
           },
+          "pin_picture": {
+            "name": "Chụp ảnh cửa sổ",
+            "description": "**Lưu một ảnh của cửa sổ đang được ghi, đúng như lúc này, cùng với bản ghi của bạn.** Nút máy ảnh trên thanh ghi âm cũng làm như vậy.\n\n**Mặc định:** Không có.\n\nChỉ hoạt động trong lúc ghi âm và khi tính năng quay cửa sổ đang bật. Nếu chưa chọn cửa sổ, danh sách cửa sổ sẽ mở ra. Chỉ Windows."
+          },
           "toggle_live_text_box": {
             "name": "Bật/tắt ô văn bản trực tiếp",
             "description": "Bật hoặc tắt ô văn bản trực tiếp, giống nút T trên thanh ghi âm. Mặc định: Không có."
@@ -1168,6 +1172,113 @@
       "volume": {
         "title": "Âm lượng",
         "description": "Âm lượng của tiếng báo bắt đầu và kết thúc, từ 0 đến 100 phần trăm. Mặc định: 100%. Giảm nếu tiếng báo gây giật mình khi dùng tai nghe; chỉ thay đổi âm báo riêng của Handy, và mờ đi cho đến khi Audio Feedback được bật."
+      }
+    },
+    "videoCapture": {
+      "title": "Quay cửa sổ",
+      "enabled": {
+        "label": "Ghi hình một cửa sổ khi ghi âm",
+        "description": "**Giữ lại ảnh, và cả video nếu bạn muốn, của một cửa sổ cùng với bản ghi.** Bạn chọn cửa sổ từ danh sách, xem trước và đánh dấu phần cần dùng.\n\n**Mặc định:** Tắt.\n\nMỗi lần chọn có hiệu lực cho một bản ghi. Windows hiện viền vàng quanh cửa sổ khi đang ghi hình. Ảnh và video ở lại trên PC này, trong Lịch sử, cho đến khi bạn xóa. Ảnh chỉ rời khỏi máy khi bạn nhờ một mô hình trên máy tính khác mô tả ảnh đó."
+      },
+      "crashSafe": {
+        "text": "Tính năng này cần “Ghi âm an toàn khi gặp lỗi”, hiện đang tắt.",
+        "turnOn": "Bật lên"
+      },
+      "window": {
+        "title": "Cửa sổ",
+        "description": "Chọn cửa sổ trước khi ghi âm, bản ghi tiếp theo bắt đầu trong vòng 15 phút sẽ ghi hình cửa sổ đó. Hoặc chọn trong lúc ghi âm. Mỗi lần chọn có hiệu lực cho một bản ghi.",
+        "choose": "Chọn cửa sổ…",
+        "chooseOther": "Chọn cửa sổ khác…",
+        "stop": "Dừng ghi hình",
+        "drop": "Bỏ lựa chọn này"
+      },
+      "now": {
+        "off": "Chưa chọn cửa sổ nên không có gì được ghi hình. Hãy chọn một cửa sổ cho bản ghi tiếp theo hoặc bản ghi đang chạy.",
+        "armed": "Sẵn sàng: {{app}}. Bản ghi tiếp theo sẽ ghi hình cửa sổ này nếu bạn bắt đầu trong vòng 15 phút.",
+        "capturing": "Đang ghi hình: {{app}}",
+        "paused": "Đã chọn: {{app}}. Không ghi hình gì khi bản ghi đang tạm dừng.",
+        "lost": "Cửa sổ không còn nữa nên không ghi hình thêm. Việc ghi âm vẫn tiếp tục.",
+        "unknownApp": "cửa sổ đã chọn",
+        "pictures": "Ảnh: {{count}}",
+        "videoRecording": "Đang quay video",
+        "videoStopped": "Video đã kết thúc"
+      },
+      "chooser": {
+        "title": "Chọn cửa sổ",
+        "description": "Chỉ cửa sổ bạn chọn được ghi hình, cho một bản ghi. Bạn sẽ xem trước đã.",
+        "refresh": "Làm mới danh sách",
+        "loading": "Đang tìm các cửa sổ đang mở…",
+        "previewing": "Đang lấy ảnh xem trước…",
+        "empty": "Không tìm thấy cửa sổ nào đang mở. Hãy mở chương trình bạn muốn rồi làm mới danh sách.",
+        "minimized": "Đang thu nhỏ: hãy khôi phục trước",
+        "markTitle": "Đánh dấu vùng",
+        "markDescription": "Kéo chuột qua phần bạn muốn hoặc di chuyển các cạnh của nó. Nếu không thay đổi gì, toàn bộ cửa sổ sẽ được ghi hình. Bằng bàn phím: nhấn Tab đến một cạnh rồi dùng các phím mũi tên.",
+        "previewAlt": "Ảnh xem trước của cửa sổ {{title}}",
+        "area": "Vùng đánh dấu: {{width}} × {{height}} điểm ảnh",
+        "whole": "Toàn bộ cửa sổ",
+        "note": "Mọi thứ hiện trong vùng đánh dấu đều được ghi hình suốt bản ghi, kể cả các thẻ, cuộc trò chuyện và thông báo khác xuất hiện ở đó.",
+        "focusHint": "Sau đó hãy nhấp lại vào chương trình bạn đang viết: văn bản sẽ vào cửa sổ ở phía trước.",
+        "back": "Quay lại danh sách",
+        "use": "Dùng cửa sổ này",
+        "edges": {
+          "left": "Cạnh trái",
+          "top": "Cạnh trên",
+          "right": "Cạnh phải",
+          "bottom": "Cạnh dưới"
+        }
+      },
+      "autoStills": {
+        "label": "Tự động chụp ảnh",
+        "description": "**Lưu một ảnh khi cửa sổ hiện nội dung mới rồi đứng yên trở lại.** Một trang bạn cuộn qua cho một ảnh ở cuối, không phải mỗi bước một ảnh.\n\n**Mặc định:** Tắt.\n\nTối đa 6 ảnh mỗi phút và 200 ảnh mỗi bản ghi. Bạn vẫn có thể tự chụp ảnh."
+      },
+      "recordVideo": {
+        "label": "Quay tệp video",
+        "description": "**Quay thêm cửa sổ thành tệp video (MP4). Video không có âm thanh.** Lời bạn nói nằm trong bản ghi âm.\n\n**Mặc định:** Tắt.\n\nCần có FFmpeg, một chương trình miễn phí. Handy Tool tìm nó trên PC này và có thể tải xuống. Không có nó, bản ghi chỉ lưu ảnh."
+      },
+      "fps": {
+        "title": "Số ảnh mỗi giây",
+        "description": "**Nhiều ảnh hơn thì chuyển động mượt hơn, nhưng tệp lớn hơn và bộ xử lý phải làm việc nhiều hơn.**\n\n**Mặc định:** 5, đủ cho trang chiếu và tài liệu. Thay đổi có hiệu lực từ video tiếp theo.",
+        "option": "{{fps}} mỗi giây"
+      },
+      "ffmpeg": {
+        "title": "FFmpeg",
+        "description": "**Chương trình miễn phí ghi ra tệp video.** Handy Tool dùng tệp bạn đã chọn. Nếu chưa chọn hoặc tệp không hoạt động, ứng dụng tìm trong thư mục của mình và ở những nơi thường gặp trên PC này. Mỗi tệp được thử với vài ảnh.",
+        "line": {
+          "searching": "Đang tìm FFmpeg…",
+          "found": "Đã tìm thấy FFmpeg {{version}} trên PC này.",
+          "downloaded": "FFmpeg {{version}} đã sẵn sàng. Handy Tool đã tải nó xuống.",
+          "chosen": "FFmpeg {{version}} đã sẵn sàng. Bạn đã chọn tệp này.",
+          "missing": "Thiếu FFmpeg. Hãy tải xuống tại đây, hoặc chọn tệp nếu bạn đã có. Cho đến lúc đó, bản ghi chỉ lưu ảnh.",
+          "unusable": "FFmpeg này không ghi được video: nó quá cũ hoặc không có bộ mã hóa H.264 hoạt động được. Bản ghi chỉ lưu ảnh.",
+          "blocked": "Windows đã chặn FFmpeg nên không quay video. Bản ghi vẫn lưu ảnh.",
+          "downloading": "Đang tải xuống FFmpeg…"
+        },
+        "problem": "Lý do: {{error}}",
+        "about": "Tệp tải xuống là FFmpeg 9.1 cho Windows, {{size}} MB, từ GitHub (FFmpeg-Builds), theo giấy phép LGPL. Handy Tool kiểm tra mã tổng kiểm (SHA-256) trước khi chạy.",
+        "source": "Nguồn",
+        "license": "Giấy phép",
+        "download": "Tải xuống ({{size}} MB)",
+        "choose": "Chọn tệp…",
+        "chooseOther": "Chọn tệp khác…",
+        "automatic": "Dùng tìm kiếm tự động",
+        "fileType": "Chương trình FFmpeg",
+        "downloadFailed": "Không thể tải xuống FFmpeg: {{error}}",
+        "notUsed": "Tệp này không được dùng: nó không phải FFmpeg, hoặc phiên bản này không ghi được video."
+      },
+      "describe": {
+        "title": "Mô tả ảnh bằng",
+        "description": "**Mô hình mô tả ảnh khi bạn nhấp Mô tả trong Lịch sử.** Handy Tool không có sẵn mô hình xem ảnh. Ứng dụng cần API của một mô hình đọc được ảnh: nhập địa chỉ, và khóa nếu cần, trong Cài đặt nâng cao › Nhà cung cấp LLM.\n\n**Mặc định:** Không có.\n\nKhông có gì được gửi cho đến khi bạn nhấp Mô tả. Một mô tả có thể mất một phút hoặc lâu hơn; bạn vẫn có thể làm việc và ghi âm tiếp.",
+        "none": "Không có",
+        "problems": {
+          "address": "Không có địa chỉ web",
+          "kind": "Không dùng được cho việc này",
+          "off": "Đã tắt"
+        },
+        "noneUsable": "Chưa có nhà cung cấp nào dùng được cho việc này. Hãy bật hoặc thêm một nhà cung cấp trong Nhà cung cấp LLM.",
+        "lost": "Nhà cung cấp đã chọn không còn dùng được. Hãy chọn nhà cung cấp khác.",
+        "openProviders": "Mở Nhà cung cấp LLM",
+        "sentTo": "Ảnh bạn nhờ mô tả được gửi đến {{host}}",
+        "staysHere": "Ảnh bạn nhờ mô tả ở lại trên PC này"
       }
     },
     "advanced": {
@@ -1886,7 +1997,59 @@
         "copiedShort": "Đã sao chép",
         "copyFailed": "Không thể sao chép: {{error}}"
       },
-      "showMeHow": "Chỉ cho tôi"
+      "showMeHow": "Chỉ cho tôi",
+      "visual": {
+        "title": "Ảnh và video",
+        "pictures": "Ảnh: {{count}}",
+        "video": "Video",
+        "intoTake": "{{offset}} từ đầu bản ghi",
+        "takenAt": "{{offset}} từ đầu bản ghi, lúc {{time}}",
+        "videoStarts": "Bắt đầu sau {{offset}} từ đầu bản ghi",
+        "noSound": "Không có âm thanh",
+        "stoppedEarly": "Kết thúc sớm",
+        "stopped": {
+          "ffmpeg_ended": "FFmpeg đã đóng trong lúc ghi.",
+          "ffmpeg_behind": "FFmpeg đã không nhận ảnh trong một lúc.",
+          "ffmpeg_unfinished": "FFmpeg không hoàn tất tệp kịp thời.",
+          "picture_size": "Kích thước ảnh không khớp với video.",
+          "disk_low": "Ổ đĩa gần đầy.",
+          "interrupted": "Việc quay video bị gián đoạn."
+        },
+        "openLarge": "Mở lớn",
+        "pictureAlt": "Ảnh chụp sau {{offset}} từ đầu bản ghi",
+        "previous": "Ảnh trước",
+        "next": "Ảnh tiếp theo",
+        "position": "{{index}} trên {{total}}",
+        "saveCopy": "Lưu bản sao…",
+        "copySaved": "Đã lưu bản sao",
+        "copyFailed": "Không thể lưu bản sao: {{error}}",
+        "deletePicture": "Xóa ảnh này",
+        "deletePictureConfirm": "Xóa ảnh này?",
+        "deleteVideo": "Xóa video",
+        "deleteVideoConfirm": "Xóa video của bản ghi này?",
+        "deleteAll": "Xóa ảnh và video",
+        "deleteAllConfirm": "Xóa mọi ảnh và video của bản ghi này? Văn bản và âm thanh vẫn còn.",
+        "deleteEverything": "Xóa tất cả ảnh và video",
+        "deleteEverythingConfirm": "Xóa ảnh và video của mọi bản ghi ({{size}})? Văn bản và bản ghi âm vẫn còn.",
+        "deleteEntryConfirm": "Xóa bản ghi này, văn bản, ảnh và video của nó?",
+        "deleteFailed": "Không thể xóa: {{error}}",
+        "totalSize": "Ảnh và video chiếm {{size}}",
+        "loadFailed": "Không thể tải ảnh: {{error}}",
+        "playFailed": "Không thể phát video này ở đây. Hãy lưu một bản sao và mở bằng trình phát khác.",
+        "unattached": {
+          "title": "Không có bản ghi âm",
+          "description": "Ảnh và video không có bản ghi trong Lịch sử, ví dụ vì không ai nói gì.",
+          "deleteConfirm": "Xóa các ảnh và video này?"
+        },
+        "describe": "Mô tả",
+        "describeAgain": "Mô tả lại",
+        "describing": "Đang mô tả…",
+        "describeCancel": "Dừng mô tả",
+        "describedBy": "Mô tả của {{model}}",
+        "describeFailed": "Không thể mô tả ảnh: {{error}}",
+        "noProvider": "Chưa chọn nhà cung cấp nào để mô tả. Hãy chọn trong Chung › Quay cửa sổ.",
+        "chooseProvider": "Chọn nhà cung cấp"
+      }
     },
     "debug": {
       "title": "Gỡ lỗi",
@@ -2480,6 +2643,42 @@
       "microphone": "Micrô",
       "systemAudio": "Âm thanh hệ thống",
       "both": "Micrô + hệ thống"
+    },
+    "visual": {
+      "takePicture": "Chụp ảnh cửa sổ",
+      "chooseWindow": "Chọn cửa sổ để ghi hình",
+      "capturing": "Đang ghi hình: {{app}}",
+      "saved": "Đã lưu ảnh",
+      "settings": "Cài đặt quay cửa sổ…",
+      "message": {
+        "off": "Tính năng quay cửa sổ đang tắt",
+        "no_take": "Không có bản ghi nào đang chạy",
+        "paused": "Bản ghi đang tạm dừng",
+        "crash_safe_off": "Tính năng này cần “Ghi âm an toàn khi gặp lỗi”, hiện đang tắt",
+        "unsupported": "PC này không thể ghi hình cửa sổ. Cần Windows 10 phiên bản 1903 trở lên.",
+        "minimized": "Cửa sổ đang thu nhỏ",
+        "window_gone": "Cửa sổ không còn nữa",
+        "cannot_capture": "Không thể ghi hình cửa sổ này",
+        "no_picture": "Cửa sổ chưa gửi ảnh nào",
+        "limit": "Đã đạt giới hạn: 300 ảnh",
+        "auto_limit_minute": "Ảnh tự động chờ một lát",
+        "auto_limit_take": "Bản ghi này sẽ không có thêm ảnh tự động",
+        "video_stopped": "Video đã kết thúc sớm",
+        "disk_low": "Ổ đĩa gần đầy: video đã kết thúc",
+        "preview_expired": "Ảnh xem trước đã quá cũ. Hãy chọn lại cửa sổ.",
+        "bad_area": "Vùng đánh dấu quá nhỏ",
+        "save_failed": "Không thể lưu",
+        "not_found": "Mục này không còn nữa",
+        "provider_unsuitable": "Nhà cung cấp này không mô tả được ảnh",
+        "no_provider": "Chưa chọn nhà cung cấp nào để mô tả",
+        "picture_gone": "Ảnh không còn nữa",
+        "unreachable": "Máy chủ của mô hình không trả lời. Nó có đang chạy không?",
+        "timeout": "Mô hình mất hơn 5 phút",
+        "refused": "Máy chủ của mô hình đã từ chối ảnh. Mô hình có xem được ảnh không?",
+        "no_answer": "Mô hình không đưa ra câu trả lời dùng được",
+        "not_saved": "Không thể lưu mô tả",
+        "unknown": "Đã xảy ra sự cố"
+      }
     }
   },
   "floating": {

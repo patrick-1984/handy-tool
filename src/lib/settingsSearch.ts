@@ -58,7 +58,7 @@ export const buildSearchIndex = (
   osType: OSType,
   bindings: Partial<Record<string, ShortcutBinding>>,
   postProcessEnabled: boolean,
-  /** Take-only shortcuts that are switched on (Pause, Undo word). */
+  /** Take-only shortcuts that are switched on (Pause, Undo word, Take a picture). */
   enabledTakeShortcuts: string[],
 ): SearchEntry[] => {
   const sectionByLabelKey = new Map(sections.map((s) => [s.labelKey, s]));
@@ -109,8 +109,9 @@ export const buildSearchIndex = (
     if (TAKE_ONLY_SHORTCUTS.includes(id) && !takeShortcutsAvailable(osType))
       continue;
     if (id === "transcribe_with_post_process" && !postProcessEnabled) continue;
+    if (id === "pin_picture" && osType !== "windows") continue;
     if (
-      (id === "pause" || id === "undo_word") &&
+      (id === "pause" || id === "undo_word" || id === "pin_picture") &&
       !enabledTakeShortcuts.includes(id)
     )
       continue;

@@ -30,6 +30,7 @@ import { isFlmBlockedByWindowsApplicationControl } from "@/lib/flm";
 import { highlightSetting } from "@/lib/settingsSearch";
 import { PageTitle } from "./components/ui/PageTitle";
 import { useBackForward } from "./hooks/useBackForward";
+import { WindowChooserHost } from "./components/settings/video/WindowChooserHost";
 
 type OnboardingStep = "accessibility" | "model" | "done";
 
@@ -456,6 +457,7 @@ function App() {
           <Footer />
         </div>
       </div>
+      <WindowChooserHost />
     </div>
   );
 }

@@ -25,6 +25,10 @@ mod remote_keys;
 mod settings;
 mod shortcut;
 mod signal_handle;
+// Accepted, Paused, Resumed and Ended come from managers/audio.rs, with the
+// music pause.
+#[allow(dead_code)]
+mod take_events;
 mod token_count;
 mod transcription_coordinator;
 mod tray;
@@ -32,6 +36,7 @@ mod tray_i18n;
 mod typing;
 mod updater;
 mod utils;
+mod visual;
 
 pub use cli::CliArgs;
 #[cfg(debug_assertions)]
@@ -660,6 +665,30 @@ pub fn run(cli_args: CliArgs) {
         commands::audio::change_live_text_lines_setting,
         commands::audio::change_reopen_last_page_setting,
         commands::audio::toggle_pause_recording,
+        commands::visual::get_video_capture_status,
+        commands::visual::change_video_capture_enabled_setting,
+        commands::visual::change_video_capture_auto_stills_setting,
+        commands::visual::change_video_capture_record_video_setting,
+        commands::visual::change_video_capture_fps_setting,
+        commands::visual::change_video_capture_describe_provider_setting,
+        commands::visual::set_video_capture_ffmpeg_path,
+        commands::visual::list_capture_windows,
+        commands::visual::preview_capture_window,
+        commands::visual::approve_capture_window,
+        commands::visual::clear_capture_approval,
+        commands::visual::pin_picture,
+        commands::visual::get_visual_index,
+        commands::visual::get_visual_note,
+        commands::visual::delete_visual_item,
+        commands::visual::delete_visual_video,
+        commands::visual::delete_visual_note,
+        commands::visual::delete_all_visual_notes,
+        commands::visual::save_visual_copy,
+        commands::visual::describe_visual_item,
+        commands::visual::cancel_visual_description,
+        commands::visual::check_ffmpeg,
+        commands::visual::download_ffmpeg,
+        commands::visual::cancel_ffmpeg_download,
         commands::audio::get_microphone_mode,
         commands::audio::get_available_microphones,
         commands::audio::set_selected_microphone,
@@ -884,6 +913,9 @@ pub fn run(cli_args: CliArgs) {
             }
 
             initialize_core_logic(&app_handle);
+            // After the recordings of an interrupted run are recovered, so that
+            // their pictures find them.
+            visual::init(&app_handle);
 
             // Rotated logs are compressed and old archives pruned (log_archive.rs).
             if let Ok(dir) = portable::resolve_log_dir(&app_handle) {
@@ -991,6 +1023,7 @@ pub fn run(cli_args: CliArgs) {
             // Stop the MCP/CLI server and clean up its discovery sidecar on exit.
             if let tauri::RunEvent::Exit = event {
                 mcp::stop();
+                visual::shutdown();
             }
         });
 }

@@ -1408,6 +1408,26 @@ pub struct AppSettings {
     pub append_trailing_space: bool,
     #[serde(default = "default_crash_resilient_recording")]
     pub crash_resilient_recording: bool,
+    /// Pictures and video of a window during a take (`visual/`). Windows only.
+    /// None of these six may reset the profile when its value cannot be read.
+    #[serde(default, deserialize_with = "read_or_default")]
+    pub video_capture_enabled: bool,
+    #[serde(default, deserialize_with = "read_or_default")]
+    pub video_capture_auto_stills: bool,
+    #[serde(default, deserialize_with = "read_or_default")]
+    pub video_capture_record_video: bool,
+    /// Pictures per second of the video: 5, 10 or 15.
+    #[serde(
+        default = "default_video_capture_fps",
+        deserialize_with = "read_video_capture_fps"
+    )]
+    pub video_capture_fps: u32,
+    /// The ffmpeg.exe the user chose, if any.
+    #[serde(default, deserialize_with = "read_or_default")]
+    pub video_capture_ffmpeg_path: Option<String>,
+    /// Id (into `llm_providers`) of the provider that describes pictures.
+    #[serde(default, deserialize_with = "read_or_default")]
+    pub video_capture_describe_provider: Option<String>,
     #[serde(default = "default_app_language")]
     pub app_language: String,
     #[serde(default)]
@@ -1884,6 +1904,38 @@ fn default_always_on_microphone() -> bool {
 
 fn default_translate_to_english() -> bool {
     false
+}
+
+/// A value of another type counts as not set. A field that fails to parse would
+/// otherwise replace the whole profile with the defaults (`get_settings`).
+fn read_or_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: Deserializer<'de>,
+    T: de::DeserializeOwned + Default,
+{
+    let value = serde_json::Value::deserialize(deserializer)?;
+    Ok(serde_json::from_value(value).unwrap_or_default())
+}
+
+fn default_video_capture_fps() -> u32 {
+    5
+}
+
+/// The picture rates the video can have; anything else is the default.
+pub fn video_capture_fps_or_default(fps: u64) -> u32 {
+    match fps {
+        10 => 10,
+        15 => 15,
+        _ => default_video_capture_fps(),
+    }
+}
+
+fn read_video_capture_fps<'de, D>(deserializer: D) -> Result<u32, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = serde_json::Value::deserialize(deserializer)?;
+    Ok(video_capture_fps_or_default(value.as_u64().unwrap_or(0)))
 }
 
 fn default_crash_resilient_recording() -> bool {
@@ -2976,6 +3028,17 @@ pub fn get_default_settings() -> AppSettings {
             current_binding: "ctrl+backspace".to_string(),
         },
     );
+    // Take-only and Windows-only: one picture of the captured window (`visual/`).
+    bindings.insert(
+        "pin_picture".to_string(),
+        ShortcutBinding {
+            id: "pin_picture".to_string(),
+            name: "Take a Picture".to_string(),
+            description: "Saves a picture of the captured window during a recording.".to_string(),
+            default_binding: String::new(),
+            current_binding: String::new(),
+        },
+    );
     bindings.insert(
         "toggle_live_text_box".to_string(),
         ShortcutBinding {
@@ -3222,6 +3285,12 @@ pub fn get_default_settings() -> AppSettings {
         mute_while_recording: false,
         append_trailing_space: false,
         crash_resilient_recording: default_crash_resilient_recording(),
+        video_capture_enabled: false,
+        video_capture_auto_stills: false,
+        video_capture_record_video: false,
+        video_capture_fps: default_video_capture_fps(),
+        video_capture_ffmpeg_path: None,
+        video_capture_describe_provider: None,
         app_language: default_app_language(),
         keyboard_implementation: KeyboardImplementation::default(),
         show_tray_icon: default_show_tray_icon(),
@@ -3969,6 +4038,97 @@ mod tests {
         assert_eq!(parsed.capture_source, CaptureSource::Microphone);
         assert_eq!(parsed.system_audio_device, None);
         assert_eq!(parsed.system_audio_gain, 1.0);
+    }
+
+    const VIDEO_CAPTURE_FIELDS: [&str; 6] = [
+        "video_capture_enabled",
+        "video_capture_auto_stills",
+        "video_capture_record_video",
+        "video_capture_fps",
+        "video_capture_ffmpeg_path",
+        "video_capture_describe_provider",
+    ];
+
+    /// A profile with choices of its own, as 2.8.1 stored it.
+    fn stored_by_2_8_1() -> serde_json::Value {
+        let mut settings = get_default_settings();
+        settings.bindings.remove("pin_picture");
+        settings
+            .bindings
+            .get_mut("transcribe")
+            .unwrap()
+            .current_binding = "ctrl+shift+f9".to_string();
+        settings.selected_model = "parakeet-tdt-0.6b-v3".to_string();
+        settings.mute_while_recording = true;
+        settings.mcp_server_token = "kept".to_string();
+        let mut stored = serde_json::to_value(settings).unwrap();
+        for field in VIDEO_CAPTURE_FIELDS {
+            let old = stored.as_object_mut().unwrap().remove(field);
+            old.unwrap_or_else(|| panic!("{field} is not stored"));
+        }
+        stored
+    }
+
+    // VCAP-001
+    #[test]
+    fn a_2_8_1_profile_keeps_every_value_and_has_video_capture_off() {
+        let stored = stored_by_2_8_1();
+        let mut read: AppSettings = serde_json::from_value(stored.clone()).unwrap();
+        assert!(!read.video_capture_enabled);
+        assert!(!read.video_capture_auto_stills && !read.video_capture_record_video);
+        assert_eq!(read.video_capture_fps, 5);
+        assert_eq!(read.video_capture_ffmpeg_path, None);
+        assert_eq!(read.video_capture_describe_provider, None);
+
+        // Added once, without a chord, and nothing else changes.
+        assert!(ensure_default_bindings(&mut read));
+        assert!(!ensure_default_bindings(&mut read));
+        assert_eq!(read.bindings["pin_picture"].current_binding, "");
+        assert_eq!(read.bindings["pin_picture"].default_binding, "");
+        let mut now = serde_json::to_value(read).unwrap();
+        for field in VIDEO_CAPTURE_FIELDS {
+            now.as_object_mut().unwrap().remove(field);
+        }
+        now["bindings"]
+            .as_object_mut()
+            .unwrap()
+            .remove("pin_picture");
+        assert_eq!(now, stored);
+    }
+
+    // VCAP-001
+    #[test]
+    fn a_video_capture_value_of_the_wrong_type_never_resets_the_profile() {
+        use serde_json::json;
+        for field in VIDEO_CAPTURE_FIELDS {
+            for wrong in [
+                json!("x"),
+                json!(-1),
+                json!(7.5),
+                json!(null),
+                json!([1]),
+                json!({"a": 1}),
+                json!(true),
+            ] {
+                let mut stored = stored_by_2_8_1();
+                stored[field] = wrong.clone();
+                let read: AppSettings = serde_json::from_value(stored)
+                    .unwrap_or_else(|e| panic!("{field} = {wrong}: {e}"));
+                assert_eq!(read.bindings["transcribe"].current_binding, "ctrl+shift+f9");
+                assert_eq!(read.mcp_server_token, "kept");
+                assert_eq!(read.video_capture_fps, 5, "{field} = {wrong}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_video_has_5_10_or_15_pictures_per_second_and_nothing_else() {
+        for (stored, read) in [(5, 5), (10, 10), (15, 15), (0, 5), (12, 5), (60, 5)] {
+            let mut profile = stored_by_2_8_1();
+            profile["video_capture_fps"] = stored.into();
+            let settings: AppSettings = serde_json::from_value(profile).unwrap();
+            assert_eq!(settings.video_capture_fps, read);
+        }
     }
 
     #[test]

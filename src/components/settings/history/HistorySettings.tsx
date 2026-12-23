@@ -25,13 +25,18 @@ import {
   Tag,
   Combine,
   CircleHelp,
+  Images,
 } from "lucide-react";
 import { toast } from "sonner";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { toSingleOggStream } from "@/lib/utils/oggChain";
 import { listen } from "@tauri-apps/api/event";
 import { readFile } from "@tauri-apps/plugin-fs";
-import { commands, type HistoryEntry } from "@/bindings";
+import {
+  commands,
+  type HistoryEntry,
+  type VisualNoteSummary,
+} from "@/bindings";
 import { SettingsGroup } from "../../ui/SettingsGroup";
 import { STICKY_TABS, TabBar } from "../../ui/TabBar";
 import { TranscriptionCostReport } from "../advanced/TranscriptionCostReport";
@@ -44,6 +49,11 @@ import { RecordingRetentionPeriodSelector } from "../RecordingRetentionPeriod";
 import { HistoryRowMenu, type RowMenuItem } from "./HistoryRowMenu";
 import { HistoryFiltersBar } from "./HistoryFiltersBar";
 import { CombineDialog } from "./CombineDialog";
+import { UnattachedNotes } from "./UnattachedNotes";
+import { VisualNote } from "./VisualNote";
+import { isSure } from "@/lib/isSure";
+import { deleteVisual } from "./visualActions";
+import { fileSize, placeNotes } from "./visualTime";
 import {
   NO_FILTER,
   entryHits,
@@ -210,8 +220,36 @@ const speakersErrorMessage = (
   }
 };
 
+/** Which takes have pictures or a video, newest first. The list of recordings
+ *  does not wait for it; the pictures themselves are read when they are opened. */
+const useVisualIndex = (): VisualNoteSummary[] => {
+  const [index, setIndex] = useState<VisualNoteSummary[]>([]);
+  useEffect(() => {
+    // An answer that a newer one overtook, or that comes too late, is dropped.
+    let latest = 0;
+    const load = async () => {
+      const asked = ++latest;
+      try {
+        const result = await commands.getVisualIndex();
+        if (asked !== latest) return;
+        if (result.status === "ok") setIndex(result.data);
+        else console.error("Failed to list the pictures:", result.error);
+      } catch (error) {
+        console.error("Failed to list the pictures:", error);
+      }
+    };
+    void load();
+    const unlisten = listen("visual-updated", () => void load());
+    return () => {
+      latest = -1;
+      void unlisten.then((f) => f());
+    };
+  }, []);
+  return index;
+};
+
 export const HistorySettings: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tab = useNavStore((state) => state.historyTab);
   const setTab = useNavStore((state) => state.setHistoryTab);
   const startSetup = useNavStore((state) => state.startSetup);
@@ -432,6 +470,17 @@ export const HistorySettings: React.FC = () => {
   const showSearchBar = !loading && historyEntries.length > 0;
   const narrowed = matcher !== null || isNarrowed(filter);
 
+  const visualIndex = useVisualIndex();
+  const visuals = useMemo(
+    () =>
+      placeNotes(
+        visualIndex,
+        historyEntries.map((entry) => entry.file_name),
+      ),
+    [visualIndex, historyEntries],
+  );
+  const visualBytes = visualIndex.reduce((sum, note) => sum + note.bytes, 0);
+
   let body: React.ReactNode;
   if (loading) {
     body = (
@@ -466,6 +515,7 @@ export const HistorySettings: React.FC = () => {
           <HistoryEntryComponent
             key={entry.id}
             entry={entry}
+            visual={visuals.byRecording.get(entry.file_name)}
             matcher={matcher}
             shortPreview={shortPreviews}
             selectedIndex={selected.indexOf(entry.id)}
@@ -628,6 +678,18 @@ export const HistorySettings: React.FC = () => {
               </span>
             </div>
           )}
+          {/* Only once the list was read: before that no note has its entry. A
+              search or filter is about recordings, so it leaves these out. */}
+          {tab === "recordings" &&
+            !loading &&
+            !loadError &&
+            !narrowed &&
+            visuals.unattached.length > 0 && (
+              <UnattachedNotes
+                notes={visuals.unattached}
+                when={(unix) => recordedAt(unix, i18n.language)}
+              />
+            )}
           {body}
         </div>
       )}
@@ -657,12 +719,40 @@ export const HistorySettings: React.FC = () => {
           />
         </SettingsGroup>
       )}
+      {/* They stay until they are deleted, whatever the limits above say. */}
+      {tab === "settings" && visualIndex.length > 0 && (
+        <SettingsGroup icon={Images} title={t("settings.history.visual.title")}>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <span className="text-sm tabular-nums">
+              {t("settings.history.visual.totalSize", {
+                size: fileSize(visualBytes, i18n.language),
+              })}
+            </span>
+            <Button
+              variant="danger-ghost"
+              onClick={() =>
+                void deleteVisual(
+                  t,
+                  t("settings.history.visual.deleteEverythingConfirm", {
+                    size: fileSize(visualBytes, i18n.language),
+                  }),
+                  () => commands.deleteAllVisualNotes(),
+                )
+              }
+            >
+              {t("settings.history.visual.deleteEverything")}
+            </Button>
+          </div>
+        </SettingsGroup>
+      )}
     </div>
   );
 };
 
 interface HistoryEntryProps {
   entry: HistoryEntry;
+  /** Its pictures and video, if the take has any. */
+  visual?: VisualNoteSummary;
   matcher: SearchMatcher | null;
   /** A few lines (around the first hit) instead of the whole text. */
   shortPreview: boolean;
@@ -784,6 +874,7 @@ const NameField: React.FC<{
 
 const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   entry,
+  visual,
   matcher,
   shortPreview,
   selectedIndex,
@@ -821,7 +912,10 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   const handleTranscribeAgain = async () => {
     if (
       !noText &&
-      !window.confirm(t("settings.history.transcribeAgainConfirm"))
+      !(await isSure(
+        t("settings.history.transcribeAgainConfirm"),
+        t("settings.history.menu.again.label"),
+      ))
     )
       return;
     setTranscribing("text");
@@ -837,7 +931,13 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   // "Transcribe again with speakers": the whole recording to the STT server's
   // speakers model. A missing or unreachable server says what to set up.
   const handleTranscribeSpeakers = async () => {
-    if (!noText && !window.confirm(t("settings.history.speakers.confirm")))
+    if (
+      !noText &&
+      !(await isSure(
+        t("settings.history.speakers.confirm"),
+        t("settings.history.menu.speakers.label"),
+      ))
+    )
       return;
     setTranscribing("speakers");
     setTranscribeError(null);
@@ -881,7 +981,11 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   };
 
   const handleDeleteEntry = async () => {
-    if (!window.confirm(t("settings.history.deleteConfirm"))) return;
+    const question = visual
+      ? t("settings.history.visual.deleteEntryConfirm")
+      : t("settings.history.deleteConfirm");
+    if (!(await isSure(question, t("settings.history.menu.delete.label"))))
+      return;
     try {
       await deleteAudio(entry.id);
     } catch (error) {
@@ -1087,6 +1191,12 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
             error: transcribeError,
           })}
         </p>
+      )}
+      {visual && (
+        <VisualNote
+          summary={visual}
+          deleteQuestion="settings.history.visual.deleteAllConfirm"
+        />
       )}
       <AudioPlayer
         onLoadRequest={handleLoadAudio}

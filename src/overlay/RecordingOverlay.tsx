@@ -8,8 +8,24 @@ import {
 } from "@tauri-apps/api/menu";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Lock, Mic, MicOff, Volume2, X } from "lucide-react";
+import {
+  AlertCircle,
+  Camera,
+  CameraOff,
+  Check,
+  Lock,
+  Mic,
+  MicOff,
+  Volume2,
+  X,
+} from "lucide-react";
 import "./RecordingOverlay.css";
+import {
+  cameraLook,
+  cameraShown,
+  messageToShow,
+  needsSmallText,
+} from "./cameraButton";
 import { PauseGlyph, PlayGlyph, TGlyph } from "./glyphs";
 import { progressColorVars } from "./progressColor";
 import {
@@ -18,11 +34,13 @@ import {
   type CaptureSource,
   type LiveTextMode,
   type ProgressStyle,
+  type VisualStatus,
 } from "@/bindings";
 import i18n, { syncLanguageFromSettings } from "@/i18n";
 import { getLanguageDirection } from "@/lib/utils/rtl";
 import { useOsType } from "@/hooks/useOsType";
 import { takeShortcutsAvailable } from "@/lib/utils/keyboard";
+import { visualTextKey } from "@/lib/visualCodes";
 
 type OverlayState =
   | "recording"
@@ -83,6 +101,13 @@ const MICROPHONE_PROBLEMS: Partial<Record<OverlayState, string>> = {
 const BAR_BANDS = 16;
 /** Below this level a band is drawn in the darker cyan. */
 const QUIET_BAND = 0.12;
+
+/** How long the pill says that a picture was saved, and what went wrong. */
+const SAVED_MS = 1200;
+const VISUAL_MESSAGE_MS = 3500;
+/** `hoverLabel` while the pointer is on the camera button, whose name changes
+ *  with what is captured. */
+const CAMERA_HOVER = "camera";
 
 const RecordingOverlay: React.FC = () => {
   const { t } = useTranslation();
@@ -171,6 +196,55 @@ const RecordingOverlay: React.FC = () => {
   // The last show or hide of the backend this page drew (0 = none yet).
   const appliedRevRef = useRef(0);
 
+  // Video capture (Windows): whether the pill has the camera button, and what is
+  // captured.
+  const [videoCapture, setVideoCapture] = useState(false);
+  const [visual, setVisual] = useState<VisualStatus | null>(null);
+  const visualRef = useRef<VisualStatus | null>(null);
+  // Counts what was asked and told: an answer that something newer overtook is
+  // dropped.
+  const visualRevRef = useRef(0);
+  // What the capture has to say, for a moment.
+  const [visualNote, setVisualNote] = useState<{
+    key: string;
+    ms: number;
+  } | null>(null);
+  // Above 0: a picture was just saved, and the button shows a tick.
+  const [justSaved, setJustSaved] = useState(0);
+  useEffect(() => {
+    if (justSaved === 0) return;
+    const timer = setTimeout(() => setJustSaved(0), SAVED_MS);
+    return () => clearTimeout(timer);
+  }, [justSaved]);
+
+  const followVideoCapture = async (on: boolean) => {
+    const asked = ++visualRevRef.current;
+    let shown = false;
+    // While it is off, nothing more is asked.
+    if (on && osType === "windows") {
+      const result = await commands.getVideoCaptureStatus();
+      if (asked !== visualRevRef.current) return;
+      shown = result.status !== "ok" || result.data.supported;
+      if (result.status === "ok") {
+        visualRef.current = result.data.visual;
+        setVisual(result.data.visual);
+      }
+    }
+    setVideoCapture(shown);
+    // A button that goes away tells nobody that the pointer left it.
+    if (!shown) setHoverLabel((l) => (l === CAMERA_HOVER ? null : l));
+  };
+  const refreshVideoCapture = async () => {
+    if (osType !== "windows") return;
+    try {
+      const settings = await commands.getAppSettings();
+      if (settings.status === "ok")
+        await followVideoCapture(settings.data.video_capture_enabled ?? false);
+    } catch (e) {
+      console.warn("Failed to ask about Video capture:", e);
+    }
+  };
+
   useEffect(() => {
     let disposed = false;
     const unlisteners: Array<() => void> = [];
@@ -214,6 +288,7 @@ const RecordingOverlay: React.FC = () => {
       document.documentElement.style.zoom = String(
         (settings.data.pill_scale ?? 100) / 100,
       );
+      await followVideoCapture(settings.data.video_capture_enabled ?? false);
     };
 
     // A show of the backend: from its event, or from asking. Each is drawn once
@@ -236,6 +311,9 @@ const RecordingOverlay: React.FC = () => {
       setFinishing(false);
       // A new take starts from flat bars, not from where the last one ended.
       setLevels(Array(BAR_BANDS).fill(0));
+      // Recording is over, and with it what the capture had to say.
+      if (overlayState !== "recording" && overlayState !== "paused")
+        setVisualNote(null);
       setIsVisible(true);
       refreshFromSettings().catch((e) =>
         console.warn("Failed to refresh the pill's settings:", e),
@@ -246,6 +324,7 @@ const RecordingOverlay: React.FC = () => {
       if (rev <= appliedRevRef.current) return;
       appliedRevRef.current = rev;
       takeShownRef.current = false;
+      setVisualNote(null);
       const shown = shownProgressRef.current;
       if (shown !== null && shown < 100) {
         setFinishing(true); // hides once the figure reaches 100%
@@ -324,6 +403,27 @@ const RecordingOverlay: React.FC = () => {
         if (live) setMicLive(true);
       });
 
+      // What Video capture does (Windows).
+      await on<VisualStatus>("visual-status", ({ payload: now }) => {
+        const before = visualRef.current;
+        visualRevRef.current++;
+        visualRef.current = now;
+        setVisual(now);
+        const key = messageToShow(before, now);
+        if (key) setVisualNote({ key, ms: VISUAL_MESSAGE_MS });
+        if (before && now.pictures > before.pictures)
+          setJustSaved(now.pictures);
+        if (now.state !== "off") {
+          setVideoCapture(true);
+          return;
+        }
+        // No window, or the whole of it was switched off: that is stored a
+        // moment after this is told.
+        setTimeout(() => {
+          if (!disposed) void refreshVideoCapture();
+        }, 300);
+      });
+
       // Everything is listened to: whatever was shown before that is drawn now.
       await syncWithBackend();
     };
@@ -372,11 +472,16 @@ const RecordingOverlay: React.FC = () => {
     const restore = (e: MouseEvent) => {
       if (e.button === 0) commands.overlayRestoreFocus();
     };
+    // Video capture switched on during a take: nobody tells the pill, so it asks
+    // when the pointer comes.
+    const refresh = () => void refreshVideoCapture();
     document.documentElement.addEventListener("mouseenter", note);
+    document.documentElement.addEventListener("mouseenter", refresh);
     document.addEventListener("mousedown", note, true);
     document.addEventListener("mouseup", restore);
     return () => {
       document.documentElement.removeEventListener("mouseenter", note);
+      document.documentElement.removeEventListener("mouseenter", refresh);
       document.removeEventListener("mousedown", note, true);
       document.removeEventListener("mouseup", restore);
     };
@@ -544,6 +649,38 @@ const RecordingOverlay: React.FC = () => {
       ...(windows ? [changeShortcut("cycle_capture_source")] : []),
     ]);
   };
+  const look = cameraLook(visual);
+  const cameraMenu = () =>
+    popup([
+      ...(look === "on" || look === "paused"
+        ? [
+            MenuItem.new({
+              text: t("settings.videoCapture.window.stop"),
+              action: () => {
+                commands.clearCaptureApproval();
+              },
+            }),
+            separator(),
+          ]
+        : []),
+      MenuItem.new({
+        text: t("overlay.visual.settings"),
+        action: openAt("general", "settings.videoCapture.enabled.label"),
+      }),
+      changeShortcut("pin_picture"),
+    ]);
+  // Without a window the backend opens the window list instead.
+  const takePicture = async () => {
+    const result = await commands.pinPicture();
+    const saved = result.status === "ok" && result.data.outcome === "saved";
+    const key = saved
+      ? "overlay.visual.saved"
+      : visualTextKey(
+          result.status === "ok" ? result.data.reason : result.error,
+        );
+    if (key) setVisualNote({ key, ms: saved ? SAVED_MS : VISUAL_MESSAGE_MS });
+  };
+
   const shownNotice =
     notice ?? (state === "notice" ? lastNoticeRef.current : null);
   // On its own the notice takes the whole pill; during a take only the middle,
@@ -573,6 +710,41 @@ const RecordingOverlay: React.FC = () => {
       </span>
     </div>
   );
+  // The camera button, and what it has to say: after a sound source notice, and
+  // never over the name of another button under the pointer.
+  const camera = cameraShown(videoCapture, state, micLive);
+  const pictures = visual?.pictures ?? 0;
+  const cameraName = {
+    choose: [t("overlay.visual.chooseWindow")],
+    on: [
+      t("overlay.visual.takePicture"),
+      t("overlay.visual.capturing", {
+        app: visual?.app || t("settings.videoCapture.now.unknownApp"),
+      }),
+    ],
+    paused: [
+      t("overlay.visual.takePicture"),
+      t("overlay.visual.message.paused"),
+    ],
+    lost: [
+      t("overlay.visual.message.window_gone"),
+      t("overlay.visual.chooseWindow"),
+    ],
+  }[look];
+  const onCamera = hoverLabel === CAMERA_HOVER;
+  const free = camera && !shownNotice && (!hoverLabel || onCamera);
+  const noteShown = free && visualNote !== null;
+  const visualText = noteShown
+    ? t(visualNote.key)
+    : free && onCamera
+      ? cameraName.join("\n")
+      : null;
+  useEffect(() => {
+    if (!visualNote || !noteShown) return;
+    const timer = setTimeout(() => setVisualNote(null), visualNote.ms);
+    return () => clearTimeout(timer);
+  }, [visualNote, noteShown]);
+
   const onMenu = (open: () => void) => (e: React.MouseEvent) => {
     e.preventDefault();
     open();
@@ -592,7 +764,9 @@ const RecordingOverlay: React.FC = () => {
       }
     >
       <div
-        className={`recording-overlay ${noticeOnly && shownNotice ? "noticing" : ""}`}
+        className={`recording-overlay ${noticeOnly && shownNotice ? "noticing" : ""} ${
+          camera && pauseEnabled ? "tight" : ""
+        } ${visualText ? "telling" : ""}`}
       >
         {/* A sound source change on its own covers the pill. */}
         {noticeOnly && noticeView}
@@ -625,7 +799,15 @@ const RecordingOverlay: React.FC = () => {
         >
           {/* During a take: in the middle for a moment, like a button's name. */}
           {!noticeOnly && noticeView}
-          {hoverLabel && (
+          {visualText && (
+            <div
+              className={`visual-note ${needsSmallText(visualText) ? "small" : ""}`}
+              role={noteShown ? "status" : undefined}
+            >
+              {visualText}
+            </div>
+          )}
+          {hoverLabel && !onCamera && (
             <div className="overlay-message hover-label">{hoverLabel}</div>
           )}
           {!hoverLabel && state === "recording" && !micLive && (
@@ -701,6 +883,32 @@ const RecordingOverlay: React.FC = () => {
         </div>
 
         <div className="overlay-right">
+          {camera && (
+            <button
+              type="button"
+              className={`cancel-button camera ${look} ${pictures > 0 || look === "choose" ? "counting" : ""}`}
+              aria-label={[
+                ...cameraName,
+                t("settings.history.visual.pictures", { count: pictures }),
+              ].join(". ")}
+              {...hoverProps(CAMERA_HOVER)}
+              onContextMenu={onMenu(cameraMenu)}
+              onClick={() => void takePicture()}
+            >
+              {justSaved > 0 ? (
+                <Check size={13} strokeWidth={3} aria-hidden />
+              ) : look === "lost" ? (
+                <CameraOff size={13} aria-hidden />
+              ) : (
+                <Camera size={13} aria-hidden />
+              )}
+              {(pictures > 0 || look === "choose") && (
+                <span className="camera-count" aria-hidden>
+                  {pictures > 0 ? pictures : "+"}
+                </span>
+              )}
+            </button>
+          )}
           {/* Not while the microphone starts (nothing to pause yet): its room
               goes to "Starting mic...". While transcribing it is gone too. */}
           {pauseEnabled &&

@@ -65,9 +65,9 @@ pub fn handle_shortcut_event(
         return;
     }
 
-    // Pause / Undo word: act on press, only during a take (they are only
-    // registered then anyway). The release ends Undo's hold-to-repeat.
-    if binding_id == "pause" || binding_id == "undo_word" {
+    // Pause / Undo word / Take a picture: act on press, only during a take (they
+    // are only registered then anyway). The release ends Undo's hold-to-repeat.
+    if matches!(binding_id, "pause" | "undo_word" | "pin_picture") {
         if !is_pressed {
             action.stop(app, binding_id, hotkey_string);
         } else if app.state::<Arc<AudioRecordingManager>>().is_recording() {

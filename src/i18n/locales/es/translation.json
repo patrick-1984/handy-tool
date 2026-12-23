@@ -784,6 +784,10 @@
             "name": "Deshacer la última palabra",
             "description": "Quita la última palabra de una grabación en vivo; mantén pulsado para seguir quitando. Solo activo durante una grabación en vivo. Predeterminado: Ctrl+Retroceso."
           },
+          "pin_picture": {
+            "name": "Tomar una imagen",
+            "description": "**Guarda una imagen de la ventana capturada, tal como está ahora, junto con tu grabación.** El botón de cámara de la barra de grabación hace lo mismo.\n\n**Predeterminado:** ninguno.\n\nSolo funciona durante una grabación con la captura de video activada. Si aún no hay ventana elegida, abre la lista de ventanas. Solo Windows."
+          },
           "toggle_live_text_box": {
             "name": "Activar/desactivar texto en vivo",
             "description": "Activa o desactiva el cuadro de texto en vivo, como el botón T de la barra de grabación. Predeterminado: ninguno."
@@ -1168,6 +1172,113 @@
       "volume": {
         "title": "Volumen",
         "description": "Qué tan fuertes son las señales de inicio y de detención, de 0 a 100 por ciento. Predeterminado: 100%. Bájalo si las señales sobresaltan con auriculares; solo cambia los sonidos de señal propios de Handy, y permanece desactivado hasta que Retroalimentación de Audio esté activada."
+      }
+    },
+    "videoCapture": {
+      "title": "Captura de video",
+      "enabled": {
+        "label": "Capturar una ventana mientras grabas",
+        "description": "**Guarda imágenes, y un video si quieres, de una ventana junto con tu grabación.** Eliges la ventana de una lista, ves una vista previa y marcas la parte que necesitas.\n\n**Predeterminado:** Desactivado.\n\nCada elección vale para una grabación. Windows muestra un borde amarillo alrededor de la ventana mientras se captura. Las imágenes y el video se quedan en este PC, en Historial, hasta que los elimines. Una imagen solo sale de este PC cuando pides que la describa un modelo en otro equipo."
+      },
+      "crashSafe": {
+        "text": "La captura de video necesita «Grabación recuperable tras fallos», que está desactivada.",
+        "turnOn": "Activarla"
+      },
+      "window": {
+        "title": "Ventana",
+        "description": "Elige la ventana antes de grabar, y la capturará la próxima grabación que inicies en menos de 15 minutos. O elígela durante una grabación. Cada elección vale para una grabación.",
+        "choose": "Elegir una ventana…",
+        "chooseOther": "Elegir otra ventana…",
+        "stop": "Dejar de capturar",
+        "drop": "Olvidar esta elección"
+      },
+      "now": {
+        "off": "No hay ninguna ventana elegida, así que no se captura nada. Elige una para la próxima grabación o para la que está en curso.",
+        "armed": "Lista: {{app}}. Tu próxima grabación la captura si la inicias en menos de 15 minutos.",
+        "capturing": "Capturando ahora: {{app}}",
+        "paused": "Elegida: {{app}}. No se captura nada mientras la grabación está en pausa.",
+        "lost": "La ventana ya no está, así que no se captura nada más. La grabación de sonido continúa.",
+        "unknownApp": "la ventana elegida",
+        "pictures": "Imágenes: {{count}}",
+        "videoRecording": "Grabando video",
+        "videoStopped": "El video ha terminado"
+      },
+      "chooser": {
+        "title": "Elegir una ventana",
+        "description": "Solo se captura la ventana que elijas, para una grabación. Antes verás una vista previa.",
+        "refresh": "Actualizar la lista",
+        "loading": "Buscando ventanas abiertas…",
+        "previewing": "Obteniendo la vista previa…",
+        "empty": "No se encontró ninguna ventana abierta. Abre el programa que quieras y actualiza la lista.",
+        "minimized": "Minimizada: restáurala primero",
+        "markTitle": "Marcar el área",
+        "markDescription": "Arrastra sobre la parte que quieras o mueve sus bordes. Si no cambias nada, se captura toda la ventana. Con el teclado: ve a un borde con Tab y usa las flechas.",
+        "previewAlt": "Vista previa de la ventana {{title}}",
+        "area": "Área marcada: {{width}} × {{height}} píxeles",
+        "whole": "Toda la ventana",
+        "note": "Todo lo que se vea dentro del área marcada se captura durante toda la grabación, también otras pestañas, chats y notificaciones que aparezcan ahí.",
+        "focusHint": "Después vuelve a hacer clic en el programa donde escribes: el texto va a la ventana que está delante.",
+        "back": "Volver a la lista",
+        "use": "Usar esta ventana",
+        "edges": {
+          "left": "Borde izquierdo",
+          "top": "Borde superior",
+          "right": "Borde derecho",
+          "bottom": "Borde inferior"
+        }
+      },
+      "autoStills": {
+        "label": "Tomar imágenes automáticamente",
+        "description": "**Guarda una imagen cuando la ventana muestra algo nuevo y vuelve a quedarse quieta.** Una página por la que te desplazas da una imagen al final, no una por cada paso.\n\n**Predeterminado:** Desactivado.\n\nComo máximo 6 imágenes por minuto y 200 por grabación. Puedes seguir tomando imágenes tú mismo."
+      },
+      "recordVideo": {
+        "label": "Grabar un archivo de video",
+        "description": "**Graba además la ventana como archivo de video (MP4). El video no tiene sonido.** Lo que dices está en la grabación de sonido.\n\n**Predeterminado:** Desactivado.\n\nNecesita FFmpeg, un programa gratuito. Handy Tool lo busca en este PC y puede descargarlo. Sin él, las grabaciones solo guardan imágenes."
+      },
+      "fps": {
+        "title": "Imágenes por segundo",
+        "description": "**Con más imágenes el movimiento es más fluido, pero el archivo es más grande y el procesador trabaja más.**\n\n**Predeterminado:** 5, suficiente para diapositivas y documentos. Un cambio vale desde el próximo video.",
+        "option": "{{fps}} por segundo"
+      },
+      "ffmpeg": {
+        "title": "FFmpeg",
+        "description": "**El programa gratuito que escribe el archivo de video.** Handy Tool usa el archivo que elegiste. Si no hay ninguno, o si no funciona, busca en su propia carpeta y en los lugares habituales de este PC. Prueba cada uno con unas pocas imágenes.",
+        "line": {
+          "searching": "Buscando FFmpeg…",
+          "found": "Se encontró FFmpeg {{version}} en este PC.",
+          "downloaded": "FFmpeg {{version}} está listo. Lo descargó Handy Tool.",
+          "chosen": "FFmpeg {{version}} está listo. Elegiste este archivo.",
+          "missing": "Falta FFmpeg. Descárgalo aquí o elige el archivo si ya lo tienes. Hasta entonces, las grabaciones solo guardan imágenes.",
+          "unusable": "Este FFmpeg no puede escribir el video: es demasiado antiguo o no tiene un codificador H.264 que funcione. Las grabaciones solo guardan imágenes.",
+          "blocked": "Windows bloqueó FFmpeg, así que no se graba video. Las grabaciones siguen guardando imágenes.",
+          "downloading": "Descargando FFmpeg…"
+        },
+        "problem": "Motivo: {{error}}",
+        "about": "La descarga es FFmpeg 9.1 para Windows, {{size}} MB, de GitHub (FFmpeg-Builds), con licencia LGPL. Handy Tool comprueba su suma de verificación (SHA-256) antes de ejecutarlo.",
+        "source": "Origen",
+        "license": "Licencia",
+        "download": "Descargar ({{size}} MB)",
+        "choose": "Elegir un archivo…",
+        "chooseOther": "Elegir otro archivo…",
+        "automatic": "Usar la búsqueda automática",
+        "fileType": "Programa FFmpeg",
+        "downloadFailed": "No se pudo descargar FFmpeg: {{error}}",
+        "notUsed": "Este archivo no se usa: no es FFmpeg o esta versión no puede escribir el video."
+      },
+      "describe": {
+        "title": "Describir imágenes con",
+        "description": "**El modelo que describe una imagen cuando haces clic en Describir en Historial.** Handy Tool no incluye ningún modelo de visión. Necesita la API de un modelo que pueda leer imágenes: introduce su dirección, y su clave si la necesita, en Ajustes avanzados › Proveedores LLM.\n\n**Predeterminado:** Ninguno.\n\nNo se envía nada hasta que haces clic en Describir. Una descripción puede tardar un minuto o más; puedes seguir trabajando y grabando.",
+        "none": "Ninguno",
+        "problems": {
+          "address": "Sin dirección web",
+          "kind": "No sirve para esto",
+          "off": "Desactivado"
+        },
+        "noneUsable": "Aún no hay ningún proveedor que sirva para esto. Activa o añade uno en Proveedores LLM.",
+        "lost": "El proveedor elegido ya no se puede usar. Elige otro.",
+        "openProviders": "Abrir Proveedores LLM",
+        "sentTo": "Las imágenes que pidas describir se envían a {{host}}",
+        "staysHere": "Las imágenes que pidas describir se quedan en este PC"
       }
     },
     "advanced": {
@@ -1886,7 +1997,59 @@
         "copiedShort": "Copiado",
         "copyFailed": "No se pudo copiar: {{error}}"
       },
-      "showMeHow": "Muéstrame cómo"
+      "showMeHow": "Muéstrame cómo",
+      "visual": {
+        "title": "Imágenes y video",
+        "pictures": "Imágenes: {{count}}",
+        "video": "Video",
+        "intoTake": "{{offset}} desde el inicio de la grabación",
+        "takenAt": "{{offset}} desde el inicio de la grabación, a las {{time}}",
+        "videoStarts": "Empieza {{offset}} después del inicio de la grabación",
+        "noSound": "Sin sonido",
+        "stoppedEarly": "Terminó antes de tiempo",
+        "stopped": {
+          "ffmpeg_ended": "FFmpeg se cerró durante la grabación.",
+          "ffmpeg_behind": "FFmpeg no aceptó imágenes durante un rato.",
+          "ffmpeg_unfinished": "FFmpeg no terminó el archivo a tiempo.",
+          "picture_size": "El tamaño de las imágenes no encajaba con el video.",
+          "disk_low": "El disco estaba casi lleno.",
+          "interrupted": "La grabación del video se interrumpió."
+        },
+        "openLarge": "Ver en grande",
+        "pictureAlt": "Imagen tomada {{offset}} después del inicio de la grabación",
+        "previous": "Imagen anterior",
+        "next": "Imagen siguiente",
+        "position": "{{index}} de {{total}}",
+        "saveCopy": "Guardar una copia…",
+        "copySaved": "Copia guardada",
+        "copyFailed": "No se pudo guardar la copia: {{error}}",
+        "deletePicture": "Eliminar esta imagen",
+        "deletePictureConfirm": "¿Eliminar esta imagen?",
+        "deleteVideo": "Eliminar el video",
+        "deleteVideoConfirm": "¿Eliminar el video de esta grabación?",
+        "deleteAll": "Eliminar imágenes y video",
+        "deleteAllConfirm": "¿Eliminar todas las imágenes y el video de esta grabación? Su texto y su sonido se conservan.",
+        "deleteEverything": "Eliminar todas las imágenes y videos",
+        "deleteEverythingConfirm": "¿Eliminar las imágenes y los videos de todas las grabaciones ({{size}})? Los textos y las grabaciones de sonido se conservan.",
+        "deleteEntryConfirm": "¿Eliminar esta grabación, su texto, sus imágenes y su video?",
+        "deleteFailed": "No se pudo eliminar: {{error}}",
+        "totalSize": "Las imágenes y los videos ocupan {{size}}",
+        "loadFailed": "No se pudieron cargar las imágenes: {{error}}",
+        "playFailed": "Este video no se puede reproducir aquí. Guarda una copia y ábrela en otro reproductor.",
+        "unattached": {
+          "title": "Sin grabación de sonido",
+          "description": "Imágenes y videos de tomas sin grabación en Historial, por ejemplo porque no se dijo nada.",
+          "deleteConfirm": "¿Eliminar las imágenes y el video de esta toma?"
+        },
+        "describe": "Describir",
+        "describeAgain": "Describir de nuevo",
+        "describing": "Describiendo…",
+        "describeCancel": "Dejar de describir",
+        "describedBy": "Descripción de {{model}}",
+        "describeFailed": "No se pudo describir la imagen: {{error}}",
+        "noProvider": "No hay elegido ningún proveedor para las descripciones. Elige uno en General › Captura de video.",
+        "chooseProvider": "Elegir un proveedor"
+      }
     },
     "debug": {
       "title": "Depuración",
@@ -2480,6 +2643,42 @@
       "microphone": "Micrófono",
       "systemAudio": "Audio del sistema",
       "both": "Micro + sistema"
+    },
+    "visual": {
+      "takePicture": "Tomar una imagen",
+      "chooseWindow": "Elegir una ventana para capturar",
+      "capturing": "Capturando: {{app}}",
+      "saved": "Imagen guardada",
+      "settings": "Ajustes de la captura de video…",
+      "message": {
+        "off": "La captura de video está desactivada",
+        "no_take": "No hay ninguna grabación en curso",
+        "paused": "La grabación está en pausa",
+        "crash_safe_off": "La captura de video necesita «Grabación recuperable tras fallos», que está desactivada",
+        "unsupported": "Este PC no puede capturar una ventana. Se necesita Windows 10 versión 1903 o posterior.",
+        "minimized": "La ventana está minimizada",
+        "window_gone": "La ventana ya no está",
+        "cannot_capture": "Esta ventana no se puede capturar",
+        "no_picture": "La ventana aún no ha enviado ninguna imagen",
+        "limit": "Límite alcanzado: 300 imágenes",
+        "auto_limit_minute": "Las imágenes automáticas esperan un momento",
+        "auto_limit_take": "No habrá más imágenes automáticas en esta grabación",
+        "video_stopped": "El video terminó antes de tiempo",
+        "disk_low": "El disco está casi lleno: el video ha terminado",
+        "preview_expired": "La vista previa es demasiado antigua. Elige la ventana otra vez.",
+        "bad_area": "El área marcada es demasiado pequeña",
+        "save_failed": "No se pudo guardar",
+        "not_found": "Ya no está",
+        "provider_unsuitable": "Este proveedor no puede describir imágenes",
+        "no_provider": "No hay elegido ningún proveedor para las descripciones",
+        "picture_gone": "La imagen ya no está",
+        "unreachable": "El servidor del modelo no responde. ¿Está en marcha?",
+        "timeout": "El modelo tardó más de 5 minutos",
+        "refused": "El servidor del modelo rechazó la imagen. ¿El modelo puede ver imágenes?",
+        "no_answer": "El modelo no dio ninguna respuesta útil",
+        "not_saved": "No se pudo guardar la descripción",
+        "unknown": "Algo salió mal"
+      }
     }
   },
   "floating": {

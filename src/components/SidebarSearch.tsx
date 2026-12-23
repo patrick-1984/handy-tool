@@ -47,6 +47,7 @@ export const SidebarSearch: React.FC<SidebarSearchProps> = ({
         [
           ...(settings?.pause_button_enabled ? ["pause"] : []),
           ...(settings?.undo_word_enabled ? ["undo_word"] : []),
+          ...(settings?.video_capture_enabled ? ["pin_picture"] : []),
         ],
       ),
     // i18n.language: rebuild the translated titles when the language changes

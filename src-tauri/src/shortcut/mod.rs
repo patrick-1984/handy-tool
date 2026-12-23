@@ -177,7 +177,7 @@ pub(crate) fn handle_kept_release(app: &AppHandle, binding_id: &str, hotkey_stri
 /// registered when it starts, removed when it ends, never at init. Their keys
 /// (Escape, Ctrl+Backspace) belong to other apps the rest of the time.
 pub(crate) fn is_take_binding(id: &str) -> bool {
-    matches!(id, "cancel" | "pause" | "undo_word")
+    matches!(id, "cancel" | "pause" | "undo_word" | "pin_picture")
 }
 
 /// The take-only bindings registered for the take in progress.
@@ -200,9 +200,23 @@ fn unregister_dynamic(app: &AppHandle, id: &'static str) {
 
 /// Register the take-only shortcuts when a take starts: Cancel always, Pause
 /// when the pause button is on, Undo last word when it is on and the take is
-/// live (the only takes with word positions to cut back to).
+/// live (the only takes with word positions to cut back to), Take a picture
+/// while Video capture is on.
 pub fn register_take_shortcuts(app: &AppHandle, live: bool) {
-    let settings = get_settings(app);
+    let ids = take_shortcuts(&get_settings(app), live, crate::visual::enabled());
+    if let Ok(mut active) = ACTIVE_TAKE_BINDINGS.lock() {
+        *active = ids.clone();
+    }
+    for id in ids {
+        register_dynamic(app, id);
+    }
+}
+
+fn take_shortcuts(
+    settings: &settings::AppSettings,
+    live: bool,
+    video_capture: bool,
+) -> Vec<&'static str> {
     let mut ids = vec!["cancel"];
     if settings.pause_button_enabled {
         ids.push("pause");
@@ -210,11 +224,31 @@ pub fn register_take_shortcuts(app: &AppHandle, live: bool) {
     if settings.undo_word_enabled && live {
         ids.push("undo_word");
     }
-    if let Ok(mut active) = ACTIVE_TAKE_BINDINGS.lock() {
-        *active = ids.clone();
+    if video_capture && cfg!(windows) {
+        ids.push("pin_picture");
     }
-    for id in ids {
-        register_dynamic(app, id);
+    ids
+}
+
+/// Video capture was switched on or off: a take in progress gains or loses the
+/// Take a picture shortcut. Without a take there is nothing to do.
+pub fn follow_video_capture_switch(app: &AppHandle, on: bool) {
+    let Ok(mut active) = ACTIVE_TAKE_BINDINGS.lock() else {
+        return;
+    };
+    if active.is_empty() || active.contains(&"pin_picture") == on {
+        return;
+    }
+    if on {
+        active.push("pin_picture");
+    } else {
+        active.retain(|id| *id != "pin_picture");
+    }
+    drop(active);
+    if on {
+        register_dynamic(app, "pin_picture");
+    } else {
+        unregister_dynamic(app, "pin_picture");
     }
 }
 
@@ -358,10 +392,11 @@ pub(crate) fn is_jumper_binding(id: &str) -> bool {
         || id.starts_with("jump_set_slot_")
 }
 
-/// Bindings never registered off Windows: the Jumper's, and Cycle Sound Source
-/// (the sources other than the microphone need WASAPI loopback).
+/// Bindings never registered off Windows: the Jumper's, Cycle Sound Source
+/// (the sources other than the microphone need WASAPI loopback) and Take a
+/// picture (Video capture needs Windows.Graphics.Capture).
 pub(crate) fn is_windows_only_binding(id: &str) -> bool {
-    is_jumper_binding(id) || id == "cycle_capture_source"
+    is_jumper_binding(id) || matches!(id, "cycle_capture_source" | "pin_picture")
 }
 
 /// A binding being unregistered can never deliver its pending key release. If a
@@ -2920,6 +2955,27 @@ mod tests {
             default_binding: chord.to_string(),
             current_binding: chord.to_string(),
         }
+    }
+
+    // VCAP-023, VCAP-018
+    #[test]
+    fn take_a_picture_is_registered_only_for_a_take_with_video_capture_on() {
+        let mut settings = settings::get_default_settings();
+        settings.undo_word_enabled = true;
+        // Not at start-up (take-only), and never off Windows.
+        assert!(is_take_binding("pin_picture"));
+        assert!(is_windows_only_binding("pin_picture"));
+        let without = take_shortcuts(&settings, true, false);
+        assert_eq!(without, ["cancel", "undo_word"]);
+        let with = take_shortcuts(&settings, false, true);
+        assert_eq!(with.contains(&"pin_picture"), cfg!(windows));
+    }
+
+    // VCAP-011
+    #[test]
+    fn shortcut_keeper_never_keeps_take_a_picture() {
+        let support = crate::remote_keys::support("pin_picture", "ctrl+shift+f8");
+        assert_eq!(support.code, "needs_hold");
     }
 
     #[test]

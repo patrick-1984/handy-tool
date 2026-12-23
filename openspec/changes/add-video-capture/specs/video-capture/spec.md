@@ -209,7 +209,7 @@ With Record a video file on, Handy SHALL write one MP4 file per take of the firs
 <!-- rule: VCAP-025 -->
 
 - **WHEN** Record a video file is switched on
-- **THEN** Handy looks for ffmpeg.exe in its own data folder, in the file the user chose, and in the folders of PATH, WinGet, Scoop and Chocolatey, tests the first one that answers within 5 seconds by encoding a few test pictures, and shows where it was found and which version it is.
+- **THEN** Handy looks for ffmpeg.exe in the file the user chose, in its own data folder, and in the folders of PATH, WinGet, Scoop and Chocolatey, tests the first one that answers within 5 seconds by encoding a few test pictures, and shows where it was found and which version it is.
 - **NEVER** A program in the current folder or under a relative PATH entry is run.
 
 #### Scenario: Download only on a click, and only the checked file
@@ -264,7 +264,7 @@ With Record a video file on, Handy SHALL write one MP4 file per take of the firs
 
 <!-- rule: VCAP-032 -->
 
-- **WHEN** FFmpeg is ended from outside, or takes no pictures for 5 seconds, while a video is recorded
+- **WHEN** FFmpeg is ended from outside, or takes no pictures for 5 seconds (30 seconds for the first one), while a video is recorded
 - **THEN** Handy ends FFmpeg, keeps the video up to that point marked as stopped early, says so on the pill, and goes on with sound and pictures.
 - **NEVER** The take's sound, text or pictures are lost, or the end of the take waits for FFmpeg.
 

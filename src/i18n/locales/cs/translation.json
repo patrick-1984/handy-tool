@@ -784,6 +784,10 @@
             "name": "Vrátit poslední slovo",
             "description": "Odebere poslední slovo živého nahrávání; podržením odebírá dál. Aktivní jen během živého nahrávání. Výchozí: Ctrl+Backspace."
           },
+          "pin_picture": {
+            "name": "Uložit obrázek okna",
+            "description": "**Uloží obrázek zachytávaného okna, jak právě vypadá, spolu s nahrávkou.** Totéž udělá tlačítko fotoaparátu na liště nahrávání.\n\n**Výchozí:** žádná.\n\nFunguje jen během nahrávání, když je zapnuté zachytávání videa. Pokud ještě není vybrané okno, otevře seznam oken. Pouze Windows."
+          },
           "toggle_live_text_box": {
             "name": "Okénko živého textu zap./vyp.",
             "description": "Zapne nebo vypne okénko živého textu, stejně jako tlačítko T na nahrávacím panelu. Výchozí: Žádná."
@@ -1168,6 +1172,113 @@
       "volume": {
         "title": "Hlasitost",
         "description": "Jak hlasité jsou zvuky při zahájení a ukončení, od 0 do 100 procent. Výchozí: 100 %. Ztlumte, pokud vás zvuky v náhlavní soupravě zaskočí; ovlivňuje jen vlastní zvuky Handy a zůstává neaktivní, dokud není zapnutá Zvuková odezva."
+      }
+    },
+    "videoCapture": {
+      "title": "Zachytávání videa",
+      "enabled": {
+        "label": "Zachytávat okno při nahrávání",
+        "description": "**Uchová obrázky, a pokud chcete, i video okna spolu s nahrávkou.** Okno vyberete ze seznamu, uvidíte náhled a označíte část, kterou potřebujete.\n\n**Výchozí:** Vypnuto.\n\nVýběr platí pro jednu nahrávku. Během zachytávání ukazují Windows kolem okna žlutý rámeček. Obrázky a video zůstanou na tomto PC, v Historii, dokud je nesmažete. Obrázek opustí tento PC jen tehdy, když si ho necháte popsat modelem na jiném počítači."
+      },
+      "crashSafe": {
+        "text": "Zachytávání videa potřebuje „Nahrávání odolné proti pádu“, které je vypnuté.",
+        "turnOn": "Zapnout"
+      },
+      "window": {
+        "title": "Okno",
+        "description": "Vyberte okno před nahráváním a zachytí ho příští nahrávka, kterou spustíte do 15 minut. Nebo ho vyberte během nahrávání. Každý výběr platí pro jednu nahrávku.",
+        "choose": "Vybrat okno…",
+        "chooseOther": "Vybrat jiné okno…",
+        "stop": "Ukončit zachytávání",
+        "drop": "Zapomenout výběr"
+      },
+      "now": {
+        "off": "Není vybrané žádné okno, takže se nic nezachytává. Vyberte ho pro příští nahrávku nebo pro tu, která právě běží.",
+        "armed": "Připraveno: {{app}}. Zachytí ho příští nahrávka, pokud ji spustíte do 15 minut.",
+        "capturing": "Právě se zachytává: {{app}}",
+        "paused": "Vybráno: {{app}}. Když je nahrávání pozastavené, nic se nezachytává.",
+        "lost": "Okno už není, takže se nic dalšího nezachytává. Nahrávání zvuku pokračuje.",
+        "unknownApp": "vybrané okno",
+        "pictures": "Obrázky: {{count}}",
+        "videoRecording": "Video se nahrává",
+        "videoStopped": "Video skončilo"
+      },
+      "chooser": {
+        "title": "Vybrat okno",
+        "description": "Zachytává se jen vybrané okno, pro jednu nahrávku. Nejdřív uvidíte náhled.",
+        "refresh": "Obnovit seznam",
+        "loading": "Hledají se otevřená okna…",
+        "previewing": "Připravuje se náhled…",
+        "empty": "Nenašlo se žádné otevřené okno. Otevřete požadovaný program a obnovte seznam.",
+        "minimized": "Minimalizované: nejdřív ho obnovte",
+        "markTitle": "Označit oblast",
+        "markDescription": "Táhněte přes část, kterou chcete, nebo posuňte její okraje. Když nic nezměníte, zachytí se celé okno. Klávesnicí: klávesou Tab přejděte na okraj a použijte šipky.",
+        "previewAlt": "Náhled okna {{title}}",
+        "area": "Označená oblast: {{width}} × {{height}} pixelů",
+        "whole": "Celé okno",
+        "note": "Vše, co je v označené oblasti vidět, se zachytává po celou dobu nahrávání, i jiné karty, chaty a oznámení, které se tam objeví.",
+        "focusHint": "Potom klikněte zpět do programu, ve kterém píšete: text jde do okna v popředí.",
+        "back": "Zpět na seznam",
+        "use": "Použít toto okno",
+        "edges": {
+          "left": "Levý okraj",
+          "top": "Horní okraj",
+          "right": "Pravý okraj",
+          "bottom": "Dolní okraj"
+        }
+      },
+      "autoStills": {
+        "label": "Ukládat obrázky automaticky",
+        "description": "**Uloží obrázek, když okno ukáže něco nového a zase se ustálí.** Stránka, kterou posouváte, dá jeden obrázek na konci, ne jeden za každý krok.\n\n**Výchozí:** Vypnuto.\n\nNejvýš 6 obrázků za minutu a 200 na nahrávku. Obrázky můžete dál ukládat i sami."
+      },
+      "recordVideo": {
+        "label": "Nahrávat videosoubor",
+        "description": "**Nahraje okno také jako videosoubor (MP4). Video nemá zvuk.** Co říkáte, je ve zvukové nahrávce.\n\n**Výchozí:** Vypnuto.\n\nJe k tomu potřeba FFmpeg, bezplatný program. Handy Tool ho hledá na tomto PC a umí ho stáhnout. Bez něj se ukládají jen obrázky."
+      },
+      "fps": {
+        "title": "Obrázky za sekundu",
+        "description": "**Více obrázků znamená plynulejší pohyb, ale větší soubor a více práce pro procesor.**\n\n**Výchozí:** 5, pro prezentace a dokumenty to stačí. Změna platí od dalšího videa.",
+        "option": "{{fps}} za sekundu"
+      },
+      "ffmpeg": {
+        "title": "FFmpeg",
+        "description": "**Bezplatný program, který zapisuje videosoubor.** Handy Tool použije soubor, který jste vybrali. Když žádný není nebo nefunguje, hledá ve vlastní složce a na obvyklých místech v tomto PC. Každý vyzkouší na několika obrázcích.",
+        "line": {
+          "searching": "Hledá se FFmpeg…",
+          "found": "FFmpeg {{version}} byl nalezen na tomto PC.",
+          "downloaded": "FFmpeg {{version}} je připraven. Stáhl ho Handy Tool.",
+          "chosen": "FFmpeg {{version}} je připraven. Tento soubor jste vybrali vy.",
+          "missing": "FFmpeg chybí. Stáhněte ho zde, nebo vyberte soubor, pokud ho už máte. Do té doby se ukládají jen obrázky.",
+          "unusable": "Tento FFmpeg neumí video zapsat: je příliš starý, nebo nemá funkční kodér H.264. Ukládají se jen obrázky.",
+          "blocked": "Windows zablokovaly FFmpeg, takže se video nenahrává. Obrázky se ukládají dál.",
+          "downloading": "Stahuje se FFmpeg…"
+        },
+        "problem": "Důvod: {{error}}",
+        "about": "Stáhne se FFmpeg 9.1 pro Windows, {{size}} MB, z GitHubu (FFmpeg-Builds), pod licencí LGPL. Než ho Handy Tool spustí, ověří jeho kontrolní součet (SHA-256).",
+        "source": "Zdroj",
+        "license": "Licence",
+        "download": "Stáhnout ({{size}} MB)",
+        "choose": "Vybrat soubor…",
+        "chooseOther": "Vybrat jiný soubor…",
+        "automatic": "Použít automatické hledání",
+        "fileType": "Program FFmpeg",
+        "downloadFailed": "FFmpeg se nepodařilo stáhnout: {{error}}",
+        "notUsed": "Tento soubor se nepoužívá: není to FFmpeg, nebo tato verze neumí video zapsat."
+      },
+      "describe": {
+        "title": "Popisovat obrázky pomocí",
+        "description": "**Model, který popíše obrázek, když v Historii kliknete na Popsat.** Handy Tool neobsahuje model, který umí číst obrázky. Potřebuje API takového modelu: zadejte jeho adresu, a pokud je potřeba, i klíč, v Pokročilá nastavení › Poskytovatelé LLM.\n\n**Výchozí:** Žádný.\n\nDokud nekliknete na Popsat, nic se neodesílá. Popis může trvat minutu i déle; můžete dál pracovat a nahrávat.",
+        "none": "Žádný",
+        "problems": {
+          "address": "Chybí webová adresa",
+          "kind": "K tomuto se nehodí",
+          "off": "Vypnutý"
+        },
+        "noneUsable": "Zatím k tomu nelze použít žádného poskytovatele. Zapněte nebo přidejte ho na stránce Poskytovatelé LLM.",
+        "lost": "Vybraného poskytovatele už nelze použít. Vyberte jiného.",
+        "openProviders": "Otevřít: Poskytovatelé LLM",
+        "sentTo": "Obrázky, které si necháte popsat, se odesílají na {{host}}",
+        "staysHere": "Obrázky, které si necháte popsat, zůstávají na tomto PC"
       }
     },
     "advanced": {
@@ -1886,7 +1997,59 @@
         "copiedShort": "Zkopírováno",
         "copyFailed": "Kopírování selhalo: {{error}}"
       },
-      "showMeHow": "Ukázat jak"
+      "showMeHow": "Ukázat jak",
+      "visual": {
+        "title": "Obrázky a video",
+        "pictures": "Obrázky: {{count}}",
+        "video": "Video",
+        "intoTake": "{{offset}} od začátku nahrávání",
+        "takenAt": "{{offset}} od začátku nahrávání, v {{time}}",
+        "videoStarts": "Začíná {{offset}} od začátku nahrávání",
+        "noSound": "Bez zvuku",
+        "stoppedEarly": "Skončilo předčasně",
+        "stopped": {
+          "ffmpeg_ended": "FFmpeg se během nahrávání ukončil.",
+          "ffmpeg_behind": "FFmpeg po nějakou dobu nepřijímal obrázky.",
+          "ffmpeg_unfinished": "FFmpeg nedokončil soubor včas.",
+          "picture_size": "Velikost obrázků neodpovídala videu.",
+          "disk_low": "Disk byl téměř plný.",
+          "interrupted": "Nahrávání videa bylo přerušeno."
+        },
+        "openLarge": "Zobrazit velké",
+        "pictureAlt": "Obrázek uložený {{offset}} od začátku nahrávání",
+        "previous": "Předchozí obrázek",
+        "next": "Další obrázek",
+        "position": "{{index}} z {{total}}",
+        "saveCopy": "Uložit kopii…",
+        "copySaved": "Kopie uložena",
+        "copyFailed": "Kopii se nepodařilo uložit: {{error}}",
+        "deletePicture": "Smazat tento obrázek",
+        "deletePictureConfirm": "Smazat tento obrázek?",
+        "deleteVideo": "Smazat video",
+        "deleteVideoConfirm": "Smazat video této nahrávky?",
+        "deleteAll": "Smazat obrázky a video",
+        "deleteAllConfirm": "Smazat všechny obrázky a video této nahrávky? Text a zvuk zůstanou.",
+        "deleteEverything": "Smazat všechny obrázky a videa",
+        "deleteEverythingConfirm": "Smazat obrázky a videa všech nahrávek ({{size}})? Texty a zvukové nahrávky zůstanou.",
+        "deleteEntryConfirm": "Smazat tuto nahrávku, její text, obrázky a video?",
+        "deleteFailed": "Nepodařilo se smazat: {{error}}",
+        "totalSize": "Obrázky a videa zabírají {{size}}",
+        "loadFailed": "Obrázky se nepodařilo načíst: {{error}}",
+        "playFailed": "Toto video zde nelze přehrát. Uložte kopii a otevřete ji v jiném přehrávači.",
+        "unattached": {
+          "title": "Bez zvukové nahrávky",
+          "description": "Obrázky a videa, která nemají nahrávku v Historii, například protože nikdo nic neřekl.",
+          "deleteConfirm": "Smazat tyto obrázky a video?"
+        },
+        "describe": "Popsat",
+        "describeAgain": "Popsat znovu",
+        "describing": "Popisuje se…",
+        "describeCancel": "Zastavit popisování",
+        "describedBy": "Popis: {{model}}",
+        "describeFailed": "Obrázek se nepodařilo popsat: {{error}}",
+        "noProvider": "Pro popisy není vybrán žádný poskytovatel. Vyberte ho v Obecné › Zachytávání videa.",
+        "chooseProvider": "Vybrat poskytovatele"
+      }
     },
     "debug": {
       "title": "Ladění",
@@ -2480,6 +2643,42 @@
       "microphone": "Mikrofon",
       "systemAudio": "Systémový zvuk",
       "both": "Mikrofon + systém"
+    },
+    "visual": {
+      "takePicture": "Uložit obrázek okna",
+      "chooseWindow": "Vybrat okno k zachytávání",
+      "capturing": "Zachytává se: {{app}}",
+      "saved": "Obrázek uložen",
+      "settings": "Nastavení zachytávání videa…",
+      "message": {
+        "off": "Zachytávání videa je vypnuté",
+        "no_take": "Žádné nahrávání neběží",
+        "paused": "Nahrávání je pozastavené",
+        "crash_safe_off": "Zachytávání videa potřebuje „Nahrávání odolné proti pádu“, které je vypnuté",
+        "unsupported": "Toto PC neumí zachytit okno. Je potřeba Windows 10 verze 1903 nebo novější.",
+        "minimized": "Okno je minimalizované",
+        "window_gone": "Okno už není",
+        "cannot_capture": "Toto okno nelze zachytit",
+        "no_picture": "Okno zatím neposlalo žádný obrázek",
+        "limit": "Dosažen limit: 300 obrázků",
+        "auto_limit_minute": "Automatické obrázky chvíli čekají",
+        "auto_limit_take": "V této nahrávce už nebudou další automatické obrázky",
+        "video_stopped": "Video skončilo předčasně",
+        "disk_low": "Disk je téměř plný: video skončilo",
+        "preview_expired": "Náhled je příliš starý. Vyberte okno znovu.",
+        "bad_area": "Označená oblast je příliš malá",
+        "save_failed": "Nepodařilo se uložit",
+        "not_found": "Už to tu není",
+        "provider_unsuitable": "Tento poskytovatel neumí popisovat obrázky",
+        "no_provider": "Pro popisy není vybrán žádný poskytovatel",
+        "picture_gone": "Obrázek už tu není",
+        "unreachable": "Server modelu neodpovídá. Je spuštěný?",
+        "timeout": "Modelu to trvalo déle než 5 minut",
+        "refused": "Server modelu obrázek odmítl. Umí model vidět obrázky?",
+        "no_answer": "Model nedal použitelnou odpověď",
+        "not_saved": "Popis se nepodařilo uložit",
+        "unknown": "Něco se nepovedlo"
+      }
     }
   },
   "brand": {

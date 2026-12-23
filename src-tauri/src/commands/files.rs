@@ -138,9 +138,11 @@ static LOG_LOCK: Lazy<Mutex<()>> = Lazy::new(|| Mutex::new(()));
 
 /// True while a file is being decoded or transcribed. The updater waits for it:
 /// until the file is done, its text exists only in this worker's memory.
-/// History's "Transcribe again" counts too (its text is not saved yet either).
+/// History's "Transcribe again" counts too (its text is not saved yet either),
+/// and so does a video being closed or a picture being described.
 pub fn file_job_running() -> bool {
     RETRANSCRIBING.load(Ordering::SeqCst)
+        || crate::visual::busy()
         || batch_held()
         || BACKGROUND_SPEAKERS.load(Ordering::SeqCst) > 0
         || matches!(

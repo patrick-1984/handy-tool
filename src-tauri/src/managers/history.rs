@@ -636,7 +636,7 @@ impl HistoryManager {
     }
 
     /// Whether a history row already references the given file name.
-    fn history_has_file(&self, file_name: &str) -> Result<bool> {
+    pub(crate) fn history_has_file(&self, file_name: &str) -> Result<bool> {
         let conn = self.get_connection()?;
         let count: i64 = conn.query_row(
             "SELECT COUNT(*) FROM transcription_history WHERE file_name = ?1",
@@ -948,6 +948,7 @@ impl HistoryManager {
                     "DELETE FROM transcription_history WHERE id = ?1",
                     params![id],
                 )?;
+                crate::visual::recording_removed(file_name);
             }
 
             // Only ever delete files Handy created. Never touch user files.
@@ -1433,7 +1434,8 @@ impl HistoryManager {
         let conn = self.get_connection()?;
 
         // Get the entry to find the file name
-        if let Some(entry) = self.entry_by_id(id)? {
+        let entry = self.entry_by_id(id)?;
+        if let Some(entry) = &entry {
             // Delete the audio file first — but only if Handy created it, so we
             // never remove a user's own file that may share the folder.
             if is_handy_recording_file(&entry.file_name) {
@@ -1459,6 +1461,9 @@ impl HistoryManager {
             "DELETE FROM transcription_history WHERE id = ?1",
             params![id],
         )?;
+        if let Some(entry) = entry {
+            crate::visual::recording_removed(&entry.file_name);
+        }
         Ok(())
     }
 
