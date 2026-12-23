@@ -5,12 +5,24 @@
 
 use log::warn;
 use std::sync::Arc;
-use tauri::{AppHandle, Manager};
+use std::sync::atomic::{AtomicBool, Ordering};
+use tauri::{AppHandle, Emitter, Manager};
 
 use crate::TranscriptionCoordinator;
 use crate::actions::ACTION_MAP;
 use crate::managers::audio::AudioRecordingManager;
 use crate::transcription_coordinator::is_transcribe_binding;
+
+/// A dialog that closes on Escape is open in the main window. The page says so
+/// (src/hooks/useEscape.ts); a page that loads anew has none.
+pub(super) static DIALOG_OPEN: AtomicBool = AtomicBool::new(false);
+
+/// Whether a press of the Cancel shortcut is meant for the dialog in front of the
+/// user, not for the take. Any other chord closes no dialog, so it still cancels.
+fn closes_dialog(hotkey: &str, dialog_open: bool, main_in_front: bool) -> bool {
+    let escape = hotkey.eq_ignore_ascii_case("escape") || hotkey.eq_ignore_ascii_case("esc");
+    escape && dialog_open && main_in_front
+}
 
 /// Handle a shortcut event from either implementation.
 ///
@@ -58,6 +70,15 @@ pub fn handle_shortcut_event(
             crate::typing::cancel(app);
             return;
         }
+        // The page does not get an Escape that is a global shortcut, so it is told.
+        if closes_dialog(
+            hotkey_string,
+            DIALOG_OPEN.load(Ordering::SeqCst),
+            crate::overlay::main_window_in_front(),
+        ) {
+            let _ = app.emit_to("main", "dialog-escape", ());
+            return;
+        }
         let audio_manager = app.state::<Arc<AudioRecordingManager>>();
         if audio_manager.is_recording() {
             action.start(app, binding_id, hotkey_string);
@@ -65,9 +86,9 @@ pub fn handle_shortcut_event(
         return;
     }
 
-    // Pause / Undo word: act on press, only during a take (they are only
-    // registered then anyway). The release ends Undo's hold-to-repeat.
-    if binding_id == "pause" || binding_id == "undo_word" {
+    // Pause / Undo word / Take a picture: act on press, only during a take (they
+    // are only registered then anyway). The release ends Undo's hold-to-repeat.
+    if matches!(binding_id, "pause" | "undo_word" | "pin_picture") {
         if !is_pressed {
             action.stop(app, binding_id, hotkey_string);
         } else if app.state::<Arc<AudioRecordingManager>>().is_recording() {
@@ -104,4 +125,23 @@ pub(crate) fn handle_kept_press(
         return;
     }
     handle_shortcut_event(app, binding_id, hotkey_string, true);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::closes_dialog;
+
+    // VCAP-005
+    #[test]
+    fn escape_belongs_to_the_open_dialog_only_while_the_main_window_is_in_front() {
+        // As the two keyboard implementations write it.
+        for escape in ["Escape", "escape", "esc"] {
+            assert!(closes_dialog(escape, true, true));
+            assert!(!closes_dialog(escape, true, false), "another window");
+            assert!(!closes_dialog(escape, false, true), "no dialog");
+        }
+        for other in ["shift+Escape", "ctrl+escape", "F8", ""] {
+            assert!(!closes_dialog(other, true, true), "{other}");
+        }
+    }
 }

@@ -345,6 +345,39 @@ const settingUpdaters: {
     commands.setPostProcessSelectedPrompt(value as string),
   mute_while_recording: (value) =>
     commands.changeMuteWhileRecordingSetting(value as boolean),
+  pause_music_while_recording: (value) =>
+    commands.changePauseMusicWhileRecordingSetting(value as boolean),
+  // A failed write puts the switch back: with these, what the user sees must be
+  // what is stored. (video_capture_ffmpeg_path is set by
+  // commands.setVideoCaptureFfmpegPath, which also tests the file.)
+  video_capture_enabled: async (value) => {
+    const result = await commands.changeVideoCaptureEnabledSetting(
+      value as boolean,
+    );
+    if (result.status === "error") throw new Error(result.error);
+  },
+  video_capture_auto_stills: async (value) => {
+    const result = await commands.changeVideoCaptureAutoStillsSetting(
+      value as boolean,
+    );
+    if (result.status === "error") throw new Error(result.error);
+  },
+  video_capture_record_video: async (value) => {
+    const result = await commands.changeVideoCaptureRecordVideoSetting(
+      value as boolean,
+    );
+    if (result.status === "error") throw new Error(result.error);
+  },
+  video_capture_fps: async (value) => {
+    const result = await commands.changeVideoCaptureFpsSetting(value as number);
+    if (result.status === "error") throw new Error(result.error);
+  },
+  video_capture_describe_provider: async (value) => {
+    const result = await commands.changeVideoCaptureDescribeProviderSetting(
+      value ?? "",
+    );
+    if (result.status === "error") throw new Error(result.error);
+  },
   append_trailing_space: (value) =>
     commands.changeAppendTrailingSpaceSetting(value as boolean),
   preserve_transcriptions: (value) =>

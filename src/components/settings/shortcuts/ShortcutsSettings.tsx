@@ -26,6 +26,7 @@ export const ShortcutsSettings: React.FC = () => {
   const postProcessEnabled = getSetting("post_process_enabled") ?? false;
   const pauseEnabled = getSetting("pause_button_enabled") ?? false;
   const undoWordEnabled = getSetting("undo_word_enabled") ?? false;
+  const videoCaptureEnabled = getSetting("video_capture_enabled") ?? false;
 
   const page = (
     <div className="w-full space-y-6">
@@ -67,6 +68,9 @@ export const ShortcutsSettings: React.FC = () => {
         )}
         {takeShortcutsAvailable(osType) && undoWordEnabled && (
           <ShortcutInput shortcutId="undo_word" grouped={true} />
+        )}
+        {osType === "windows" && videoCaptureEnabled && (
+          <ShortcutInput shortcutId="pin_picture" grouped={true} />
         )}
         <ShortcutInput shortcutId="toggle_live_text_box" grouped={true} />
         {/* Windows only, like the sound sources it switches between. */}

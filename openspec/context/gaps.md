@@ -4,9 +4,9 @@ What these specs do not prove, or do not say yet.
 
 ## Not proven by a test
 
-The specs hold 4,871 scenarios. They were read from the source of 2.8.1 and checked against it, not run. Of
-1,478 critical or important rules, 1,223 have no automated test that proves them. A change next to one of them
-starts with that test.
+The specs hold 4,954 scenarios. All but 83 were read from the source of 2.8.1 and checked against it, not run; the
+83 came with 2.9.0. Of 1,538 critical or important rules, 1,230 have no automated test that proves them. A change
+next to one of them starts with that test.
 
 ## How exact the wording is
 
@@ -28,11 +28,15 @@ on purpose, or a misreading. Until then a missing scenario does not mean that no
 - macOS, and Linux with X11 and with Wayland. Both are built, but hardly anybody has used them yet.
 - A portable copy, a profile from an old version, and a real update from one version to the next.
 - Online services with a real key.
+- Video capture and pausing music on PCs in daily use: real pages, calls and players, several graphics cards, a full
+  disk. Most of their tests use a stand-in for Windows; those that open a window or run FFmpeg run on the build
+  server only.
 
 ## By capability
 
 - take-lifecycle: 68 scenarios; 64 critical or important rules, 59 without a test; 8 statements open
 - audio-capture: 280 scenarios; 127 critical or important rules, 100 without a test; 20 statements open
+- music-playback-control: 27 scenarios; 15 critical or important rules, 0 without a test; 0 statements open
 - recording-durability: 72 scenarios; 48 critical or important rules, 33 without a test; 22 statements open
 - take-transcription: 67 scenarios; 51 critical or important rules, 44 without a test; 6 statements open
 - live-text: 127 scenarios; 33 critical or important rules, 23 without a test; 18 statements open
@@ -42,7 +46,7 @@ on purpose, or a misreading. Until then a missing scenario does not mean that no
 - npu-engine-flm: 63 scenarios; 21 critical or important rules, 20 without a test; 4 statements open
 - online-engines: 114 scenarios; 45 critical or important rules, 23 without a test; 13 statements open
 - stt-server: 57 scenarios; 10 critical or important rules, 4 without a test; 3 statements open
-- speaker-diarization: 139 scenarios; 51 critical or important rules, 37 without a test; 16 statements open
+- speaker-diarization: 140 scenarios; 51 critical or important rules, 37 without a test; 16 statements open
 - language-and-translation: 41 scenarios; 11 critical or important rules, 11 without a test; 4 statements open
 - transcript-shaping: 47 scenarios; 7 critical or important rules, 4 without a test; 12 statements open
 - post-processing: 85 scenarios; 22 critical or important rules, 14 without a test; 25 statements open
@@ -51,10 +55,12 @@ on purpose, or a misreading. Until then a missing scenario does not mean that no
 - shortcuts: 303 scenarios; 114 critical or important rules, 100 without a test; 47 statements open
 - remote-shortcut-keeper: 117 scenarios; 46 critical or important rules, 33 without a test; 6 statements open
 - keyboard-typer: 48 scenarios; 10 critical or important rules, 10 without a test; 3 statements open
-- recording-overlay: 192 scenarios; 39 critical or important rules, 32 without a test; 8 statements open
+- recording-overlay: 194 scenarios; 39 critical or important rules, 32 without a test; 8 statements open
 - tray-and-cues: 65 scenarios; 9 critical or important rules, 9 without a test; 10 statements open
-- history-library: 284 scenarios; 42 critical or important rules, 41 without a test; 45 statements open
+- history-library: 286 scenarios; 44 critical or important rules, 43 without a test; 45 statements open
 - history-retention: 29 scenarios; 24 critical or important rules, 22 without a test; 14 statements open
+- video-capture: 34 scenarios; 27 critical or important rules, 2 without a test; 0 statements open
+- visual-notes: 17 scenarios; 16 critical or important rules, 3 without a test; 0 statements open
 - file-transcription: 269 scenarios; 81 critical or important rules, 70 without a test; 19 statements open
 - watched-folders: 83 scenarios; 31 critical or important rules, 26 without a test; 11 statements open
 - app-shell: 41 scenarios; 6 critical or important rules, 5 without a test; 8 statements open

@@ -120,6 +120,12 @@ pub fn cancel_current_operation(app: &AppHandle, source: &str) {
     // Cancel any ongoing recording
     let audio_manager = app.state::<Arc<AudioRecordingManager>>();
     let recording_was_active = audio_manager.is_recording();
+    if recording_was_active {
+        crate::take_events::publish(crate::take_events::TakeEvent::Stopping {
+            key: crate::take_events::TakeKey::of(audio_manager.take_id()),
+            discard: true,
+        });
+    }
     audio_manager.cancel_recording();
 
     // Tear down any chunked-recording session (clears the chunk callback and

@@ -1,6 +1,6 @@
 [package]
 name = "handy"
-version = "2.8.1"
+version = "2.9.0"
 description = "Handy"
 authors = ["pr"]
 edition = "2024"
@@ -92,6 +92,11 @@ specta = "=2.0.0-rc.22"
 specta-typescript = "0.0.9"
 tauri-specta = { version = "=2.0.0-rc.21", features = ["derive", "typescript"] }
 tauri-plugin-dialog = "2"
+# Pictures of a window (visual/store.rs); already compiled in through tauri.
+png = "0.18"
+# Unpacks the FFmpeg download (visual/ffmpeg.rs). flate2's own deflate only:
+# "deflate" would pull in crates Handy does not have.
+zip = { version = "4.6", default-features = false, features = ["deflate-flate2"] }
 
 [target.'cfg(unix)'.dependencies]
 signal-hook = "0.3"
@@ -140,6 +145,27 @@ windows = { version = "0.61.3", features = [
   "Win32_Security_Credentials",
   "Win32_Security_Cryptography",
   "Win32_System_Rpc",
+  # Video capture (visual/): one window through Windows.Graphics.Capture, read
+  # back with Direct3D 11; Dwm leaves hidden store apps out of the window list,
+  # FileSystem gives the free disk space.
+  "Foundation",
+  "Graphics",
+  "Graphics_Capture",
+  "Graphics_DirectX",
+  "Graphics_DirectX_Direct3D11",
+  "Win32_Graphics_Direct3D",
+  "Win32_Graphics_Direct3D11",
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
+  "Win32_Storage_FileSystem",
+  "Win32_System_WinRT",
+  "Win32_System_WinRT_Direct3D11",
+  "Win32_System_WinRT_Graphics_Capture",
+  # Pause Music While Recording (music_pause/): the media sessions Windows lists,
+  # and the app id of a packaged player's process (GetApplicationUserModelId).
+  "Media_Control",
+  "Win32_Storage_Packaging_Appx",
 ] }
 
 [target.'cfg(target_os = "macos")'.dependencies]

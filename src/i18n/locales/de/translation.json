@@ -784,6 +784,10 @@
             "name": "Letztes Wort rückgängig",
             "description": "Entfernt das letzte Wort einer Live-Aufnahme; gedrückt halten entfernt weiter. Nur während einer Live-Aufnahme aktiv. Standard: Strg+Rücktaste."
           },
+          "pin_picture": {
+            "name": "Bild aufnehmen",
+            "description": "**Speichert ein Bild des erfassten Fensters, so wie es jetzt aussieht, zusammen mit deiner Aufnahme.** Die Kamerataste auf der Aufnahmeleiste macht dasselbe.\n\n**Standard:** Keine.\n\nWirkt nur während einer Aufnahme, solange die Videoaufnahme an ist. Ist noch kein Fenster gewählt, öffnet sich die Fensterliste. Nur Windows."
+          },
           "toggle_live_text_box": {
             "name": "Live-Textfeld an/aus",
             "description": "Schaltet das Live-Textfeld an oder aus, wie die T-Taste der Aufnahmeleiste. Standard: Keine."
@@ -1151,6 +1155,10 @@
           "description": "**„Zu leise – lauter bitte“ erscheint in einem kleinen Kästchen direkt unter der Aufnahmeleiste, und die Leiste zeigt weiter ihre Pegelbalken.** Steht die Leiste unten am Bildschirm, sitzt das Kästchen in der Lücke über der Taskleiste und verdeckt nie das Live-Textfeld. Aus: Die Leiste zeigt es statt der Pegelbalken (mit Pause-Taste werden längere Übersetzungen dort abgeschnitten).\n\n**Standard:** An."
         }
       },
+      "pauseMusic": {
+        "label": "Musik während Aufnahme pausieren",
+        "description": "**Pausiert Musik und Videos, die auf deinem PC laufen, solange du mit dem Mikrofon aufnimmst, und lässt sie eine Sekunde nach dem Ende der Aufnahme weiterlaufen.**\n\n**Standard:** Aus.\n\nNur was vorher lief, läuft weiter. Aufnahmen mit Systemton pausieren nichts, und Anruf-Apps wie Teams bleiben unberührt."
+      },
       "audioFeedback": {
         "label": "Audio-Feedback",
         "description": "Spielt beim Start der Aufnahme einen kurzen Ton und beim Stoppen einen anderen, damit du auch ohne Blick auf den Bildschirm weißt, dass das Mikrofon aktiv ist. Standard: Aus. Das Aktivieren schaltet Ausgabegerät und Lautstärke unten frei; die beiden Signaltöne lassen sich über Sound-Thema auf der Debug-Seite durch eigene Dateien ersetzen."
@@ -1164,6 +1172,124 @@
       "volume": {
         "title": "Lautstärke",
         "description": "Wie laut die Start- und Stopp-Töne sind, von 0 bis 100 Prozent. Standard: 100 %. Verringere den Wert, wenn die Töne im Kopfhörer erschrecken; er ändert nur Handys eigene Signaltöne und bleibt ausgegraut, bis Audio-Feedback aktiv ist."
+      }
+    },
+    "videoCapture": {
+      "title": "Videoaufnahme",
+      "enabled": {
+        "label": "Ein Fenster während der Aufnahme erfassen",
+        "description": "**Behält Bilder und auf Wunsch ein Video eines Fensters zusammen mit deiner Aufnahme.** Du wählst das Fenster aus einer Liste, siehst eine Vorschau und markierst den Teil, den du brauchst.\n\n**Standard:** Aus.\n\nEine Auswahl gilt für eine Aufnahme. Windows zeigt einen gelben Rahmen um das Fenster, solange es erfasst wird. Bilder und Video bleiben auf diesem PC, im Verlauf, bis du sie löschst oder ihr Eintrag im Verlauf entfernt wird. Ein Bild verlässt diesen PC nur, wenn du es von einem Modell auf einem anderen Computer beschreiben lässt."
+      },
+      "crashSafe": {
+        "text": "Die Videoaufnahme braucht „Absturzsichere Aufnahme“, und das ist aus.",
+        "turnOn": "Einschalten"
+      },
+      "window": {
+        "title": "Fenster",
+        "description": "Wähle das Fenster vor einer Aufnahme, dann erfasst es die nächste Aufnahme, die du innerhalb von 15 Minuten startest. Oder wähle es während einer Aufnahme. Jede Auswahl gilt für eine Aufnahme.",
+        "choose": "Fenster wählen…",
+        "chooseOther": "Anderes Fenster wählen…",
+        "stop": "Erfassen beenden",
+        "drop": "Auswahl verwerfen"
+      },
+      "now": {
+        "off": "Es ist kein Fenster gewählt, also wird nichts erfasst. Wähle eines für die nächste oder für die laufende Aufnahme.",
+        "armed": "Bereit: {{app}}. Deine nächste Aufnahme erfasst es, wenn du sie innerhalb von 15 Minuten startest.",
+        "capturing": "Wird jetzt erfasst: {{app}}",
+        "paused": "Gewählt: {{app}}. Solange die Aufnahme pausiert, wird nichts erfasst.",
+        "lost": "Das Fenster ist weg, also wird nichts mehr erfasst. Die Tonaufnahme läuft weiter.",
+        "unknownApp": "das gewählte Fenster",
+        "pictures": "Bilder: {{count}}",
+        "videoRecording": "Video läuft",
+        "videoStopped": "Das Video ist beendet"
+      },
+      "chooser": {
+        "title": "Fenster wählen",
+        "description": "Nur das gewählte Fenster wird erfasst, für eine Aufnahme. Du siehst zuerst eine Vorschau.",
+        "refresh": "Liste aktualisieren",
+        "loading": "Offene Fenster werden gesucht…",
+        "previewing": "Vorschau wird geholt…",
+        "empty": "Kein offenes Fenster gefunden. Öffne das gewünschte Programm und aktualisiere dann die Liste.",
+        "minimized": "Minimiert: erst wiederherstellen",
+        "markTitle": "Bereich markieren",
+        "markDescription": "Ziehe über den gewünschten Teil oder verschiebe seine Kanten. Änderst du nichts, wird das ganze Fenster erfasst. Mit der Tastatur: mit Tab zu einer Kante, dann die Pfeiltasten.",
+        "previewAlt": "Vorschau des Fensters {{title}}",
+        "area": "Markierter Bereich: {{width}} × {{height}} Pixel",
+        "whole": "Ganzes Fenster",
+        "note": "Alles, was im markierten Bereich zu sehen ist, wird während der ganzen Aufnahme erfasst, auch andere Tabs, Chats und Benachrichtigungen, die dort erscheinen. Ändert das Fenster seine Größe, behält der markierte Bereich seinen Anteil am Fenster.",
+        "visibleHint": "Verdecke das Fenster nicht vollständig: Browser und manche andere Programme zeichnen dann nicht weiter, und Bilder und Video bleiben stehen.",
+        "focusHint": "Klicke danach zurück in das Programm, in dem du schreibst: Der Text geht an das Fenster im Vordergrund.",
+        "back": "Zurück zur Liste",
+        "use": "Dieses Fenster verwenden",
+        "edges": {
+          "left": "Linke Kante",
+          "top": "Obere Kante",
+          "right": "Rechte Kante",
+          "bottom": "Untere Kante"
+        }
+      },
+      "autoStills": {
+        "label": "Automatisch Bilder aufnehmen",
+        "description": "**Speichert ein Bild, wenn das Fenster etwas Neues zeigt und wieder stillsteht.** Eine Seite, durch die du scrollst, ergibt ein Bild am Ende, nicht eines für jeden Schritt.\n\n**Standard:** Aus.\n\nHöchstens 6 Bilder pro Minute und 200 pro Aufnahme. Selbst Bilder aufnehmen kannst du trotzdem."
+      },
+      "recordVideo": {
+        "label": "Videodatei aufnehmen",
+        "description": "**Nimmt das Fenster zusätzlich als Videodatei (MP4) auf. Das Video hat keinen Ton.** Was du sagst, steht in der Tonaufnahme. Gefilmt wird nur das erste Fenster einer Aufnahme.\n\n**Standard:** Aus.\n\nDafür ist FFmpeg nötig, ein kostenloses Programm. Handy Tool sucht es auf diesem PC und kann es herunterladen. Ohne FFmpeg speichern Aufnahmen nur Bilder."
+      },
+      "fps": {
+        "title": "Bilder pro Sekunde",
+        "description": "**Mehr Bilder machen Bewegungen flüssiger, aber die Datei wird größer und der Prozessor hat mehr zu tun.**\n\n**Standard:** 5, genug für Folien und Dokumente. Eine Änderung gilt ab dem nächsten Video.",
+        "option": "{{fps}} pro Sekunde"
+      },
+      "ffmpeg": {
+        "title": "FFmpeg",
+        "description": "**Das kostenlose Programm, das die Videodatei schreibt.** Handy Tool verwendet die von dir gewählte Datei. Ohne sie, oder wenn sie nicht funktioniert, sucht es im eigenen Ordner und an den üblichen Orten auf diesem PC. Jede wird mit einigen Bildern getestet.",
+        "line": {
+          "searching": "FFmpeg wird gesucht…",
+          "found": "FFmpeg {{version}} wurde auf diesem PC gefunden.",
+          "downloaded": "FFmpeg {{version}} ist bereit. Handy Tool hat es heruntergeladen.",
+          "chosen": "FFmpeg {{version}} ist bereit. Du hast diese Datei gewählt.",
+          "missing": "FFmpeg fehlt. Lade es hier herunter oder wähle die Datei, wenn du es schon hast. Bis dahin speichern Aufnahmen nur Bilder.",
+          "unusable": "Dieses FFmpeg kann das Video nicht schreiben: Es ist zu alt oder hat keinen funktionierenden H.264-Encoder. Aufnahmen speichern nur Bilder.",
+          "blocked": "Windows hat FFmpeg blockiert, deshalb wird kein Video aufgenommen. Bilder werden weiterhin gespeichert.",
+          "downloading": "FFmpeg wird heruntergeladen…"
+        },
+        "problem": "Grund: {{error}}",
+        "problems": {
+          "not_started": "Es ließ sich nicht starten.",
+          "no_answer": "Es hat nicht rechtzeitig geantwortet.",
+          "unsuitable": "Es ist nicht FFmpeg, zu alt oder hat keinen passenden H.264-Encoder.",
+          "test_failed": "Es konnte kein Testvideo schreiben.",
+          "network": "Die Verbindung zum Server kam nicht zustande oder brach ab.",
+          "wrong_file": "Die heruntergeladene Datei ist nicht die erwartete und wurde gelöscht.",
+          "not_saved": "Es konnte nicht gespeichert oder entpackt werden. Ist genug Platz auf dem Datenträger?",
+          "already_downloading": "Es wird bereits heruntergeladen."
+        },
+        "about": "Heruntergeladen wird FFmpeg 9.1 für Windows, {{size}} MB, von GitHub (FFmpeg-Builds), unter der LGPL-Lizenz. Handy Tool prüft es anhand der Prüfsumme (SHA-256), bevor es läuft.",
+        "source": "Quelle",
+        "license": "Lizenz",
+        "download": "Herunterladen ({{size}} MB)",
+        "choose": "Datei wählen…",
+        "chooseOther": "Andere Datei wählen…",
+        "automatic": "Automatische Suche verwenden",
+        "fileType": "FFmpeg-Programm",
+        "downloadFailed": "FFmpeg konnte nicht heruntergeladen werden: {{error}}",
+        "notUsed": "Diese Datei wird nicht verwendet: Sie ist nicht FFmpeg, oder diese Version kann das Video nicht schreiben."
+      },
+      "describe": {
+        "title": "Bilder beschreiben mit",
+        "description": "**Das Modell, das ein Bild beschreibt, wenn du im Verlauf auf Beschreiben klickst.** Handy Tool enthält kein Modell, das Bilder lesen kann. Es braucht die API eines solchen Modells: Trage die Adresse und, falls nötig, den Schlüssel unter Erweiterte Einstellungen › LLM-Anbieter ein.\n\n**Standard:** Keiner.\n\nNichts wird gesendet, bevor du auf Beschreiben klickst. Eine Beschreibung kann eine Minute oder länger dauern; du kannst weiterarbeiten und aufnehmen.",
+        "none": "Keiner",
+        "problems": {
+          "address": "Keine Webadresse",
+          "kind": "Dafür nicht nutzbar",
+          "off": "Ausgeschaltet"
+        },
+        "noneUsable": "Noch ist kein Anbieter dafür nutzbar. Schalte unter LLM-Anbieter einen ein oder füge einen hinzu.",
+        "lost": "Der gewählte Anbieter ist nicht mehr nutzbar. Wähle einen anderen.",
+        "openProviders": "LLM-Anbieter öffnen",
+        "sentTo": "Bilder, die du beschreiben lässt, werden an {{host}} gesendet",
+        "staysHere": "Bilder, die du beschreiben lässt, bleiben auf diesem PC"
       }
     },
     "advanced": {
@@ -1882,7 +2008,57 @@
         "copiedShort": "Kopiert",
         "copyFailed": "Kopieren fehlgeschlagen: {{error}}"
       },
-      "showMeHow": "Zeig mir, wie"
+      "showMeHow": "Zeig mir, wie",
+      "visual": {
+        "title": "Bilder und Video",
+        "pictures": "Bilder: {{count}}",
+        "video": "Video",
+        "takenAt": "{{offset}} nach Aufnahmebeginn, um {{time}}",
+        "videoStarts": "Beginnt {{offset}} nach Aufnahmebeginn",
+        "noSound": "Kein Ton",
+        "stoppedEarly": "Vorzeitig beendet",
+        "stopped": {
+          "ffmpeg_ended": "FFmpeg wurde während der Aufnahme beendet.",
+          "ffmpeg_behind": "FFmpeg hat eine Zeit lang keine Bilder angenommen.",
+          "ffmpeg_unfinished": "FFmpeg hat die Datei nicht rechtzeitig fertiggestellt.",
+          "picture_size": "Die Größe der Bilder passte nicht zum Video.",
+          "disk_low": "Der Datenträger war fast voll.",
+          "interrupted": "Die Videoaufnahme wurde unterbrochen."
+        },
+        "openLarge": "Groß anzeigen",
+        "pictureAlt": "Bild, aufgenommen {{offset}} nach Aufnahmebeginn",
+        "previous": "Vorheriges Bild",
+        "next": "Nächstes Bild",
+        "position": "{{index}} von {{total}}",
+        "saveCopy": "Kopie speichern…",
+        "copySaved": "Kopie gespeichert",
+        "copyFailed": "Kopie konnte nicht gespeichert werden: {{error}}",
+        "deletePicture": "Dieses Bild löschen",
+        "deletePictureConfirm": "Dieses Bild löschen?",
+        "deleteVideo": "Video löschen",
+        "deleteVideoConfirm": "Das Video dieser Aufnahme löschen?",
+        "deleteAll": "Bilder und Video löschen",
+        "deleteAllConfirm": "Alle Bilder und das Video dieser Aufnahme löschen? Text und Ton bleiben.",
+        "deleteEverything": "Alle Bilder und Videos löschen",
+        "deleteEverythingConfirm": "Die Bilder und Videos aller Aufnahmen löschen ({{size}})? Texte und Tonaufnahmen bleiben.",
+        "deleteEntryConfirm": "Diese Aufnahme, ihren Text, ihre Bilder und ihr Video löschen?",
+        "totalSize": "Bilder und Videos belegen {{size}}",
+        "loadFailed": "Die Bilder konnten nicht geladen werden: {{error}}",
+        "playFailed": "Dieses Video kann hier nicht abgespielt werden. Speichere eine Kopie und öffne sie in einem anderen Player.",
+        "unattached": {
+          "title": "Ohne Tonaufnahme",
+          "description": "Bilder und Videos von Aufnahmen, die keinen Eintrag im Verlauf haben, zum Beispiel weil nichts gesagt wurde.",
+          "deleteConfirm": "Die Bilder und das Video dieser Aufnahme löschen?"
+        },
+        "describe": "Beschreiben",
+        "describeAgain": "Erneut beschreiben",
+        "describing": "Wird beschrieben…",
+        "describeCancel": "Beschreibung abbrechen",
+        "describedBy": "Beschreibung von {{model}}",
+        "describeFailed": "Das Bild konnte nicht beschrieben werden: {{error}}",
+        "noProvider": "Für Beschreibungen ist kein Anbieter gewählt. Wähle einen unter Allgemein › Videoaufnahme.",
+        "chooseProvider": "Anbieter wählen"
+      }
     },
     "debug": {
       "title": "Debug",
@@ -2476,6 +2652,44 @@
       "microphone": "Mikrofon",
       "systemAudio": "Systemton",
       "both": "Mikro + Systemton"
+    },
+    "visual": {
+      "takePicture": "Bild aufnehmen",
+      "chooseWindow": "Fenster zum Erfassen wählen",
+      "capturing": "Wird erfasst: {{app}}",
+      "saved": "Bild gespeichert",
+      "settings": "Einstellungen der Videoaufnahme…",
+      "message": {
+        "off": "Die Videoaufnahme ist aus",
+        "no_take": "Es läuft keine Aufnahme",
+        "paused": "Die Aufnahme ist pausiert",
+        "crash_safe_off": "Die Videoaufnahme braucht „Absturzsichere Aufnahme“, und das ist aus",
+        "crash_safe_next_take": "„Absturzsichere Aufnahme“ ist jetzt an. Die Videoaufnahme funktioniert ab deiner nächsten Aufnahme.",
+        "unsupported": "Dieser PC kann kein Fenster erfassen. Nötig ist Windows 10 Version 1903 oder neuer.",
+        "minimized": "Das Fenster ist minimiert",
+        "window_gone": "Das Fenster ist weg",
+        "cannot_capture": "Dieses Fenster kann nicht erfasst werden",
+        "no_picture": "Vom Fenster kam noch kein Bild",
+        "limit": "Grenze erreicht: 300 Bilder",
+        "auto_limit_minute": "Automatische Bilder warten kurz",
+        "auto_limit_take": "Keine automatischen Bilder mehr in dieser Aufnahme",
+        "video_stopped": "Das Video wurde vorzeitig beendet",
+        "disk_low": "Der Datenträger ist fast voll: keine weiteren Bilder und kein Video mehr",
+        "preview_expired": "Die Vorschau ist zu alt. Wähle das Fenster noch einmal.",
+        "bad_area": "Der markierte Bereich ist zu klein",
+        "save_failed": "Speichern nicht möglich",
+        "delete_failed": "Löschen nicht möglich",
+        "not_found": "Nicht mehr vorhanden",
+        "provider_unsuitable": "Dieser Anbieter kann keine Bilder beschreiben",
+        "no_provider": "Für Beschreibungen ist kein Anbieter gewählt",
+        "picture_gone": "Das Bild ist nicht mehr vorhanden",
+        "unreachable": "Der Server des Modells antwortet nicht. Läuft er?",
+        "timeout": "Das Modell hat länger als 5 Minuten gebraucht",
+        "refused": "Der Server des Modells hat das Bild abgelehnt. Kann das Modell Bilder sehen?",
+        "no_answer": "Das Modell hat keine brauchbare Antwort gegeben",
+        "not_saved": "Die Beschreibung konnte nicht gespeichert werden",
+        "unknown": "Etwas ist schiefgegangen"
+      }
     }
   },
   "brand": {
@@ -2848,6 +3062,22 @@
       "liveWhisperFinish": {
         "title": "Lange Live-Aufnahmen sind sofort fertig",
         "description": "Eine lange Aufnahme mit eingeschaltetem Live-Textfeld (oder im Live-Modus) und einem Whisper-Modell wartet nach dem Stoppen nicht mehr darauf, dass alles erneut transkribiert wird: Der Text wird während du sprichst an Pausen festgelegt."
+      },
+      "pauseMusic": {
+        "title": "Musik wartet, während du aufnimmst",
+        "description": "Schalte Musik während Aufnahme pausieren ein: Musik oder ein Video, das gerade läuft, pausiert bei einer Aufnahme nur mit dem Mikrofon und läuft eine Sekunde nach ihrem Ende weiter. Nur was vorher lief, läuft weiter, und Anruf-Apps wie Teams bleiben immer unberührt. Nur unter Windows, standardmäßig aus."
+      },
+      "videoCapture": {
+        "title": "Bilder und Video eines Fensters zu deiner Aufnahme",
+        "description": "Schalte Ein Fenster während der Aufnahme erfassen ein, wähle für eine Aufnahme ein Fenster und markiere den Bereich. Bilder nimmst du mit der Kamerataste an der Pille, mit einem Tastenkürzel oder automatisch auf, wenn sich die Seite geändert hat. Eine Videodatei ohne Ton ist möglich; dafür braucht es FFmpeg, das Handy auf diesem PC findet oder auf Klick herunterlädt. Bilder und Video bleiben im Verlauf, bis du sie löschst oder ihr Eintrag entfernt wird. Nur unter Windows, standardmäßig aus."
+      },
+      "describePictures": {
+        "title": "Ein Bild beschreiben lassen",
+        "description": "Klicke bei einem Bild im Verlauf auf Beschreiben, und ein Bildmodell, das du als Anbieter eingerichtet hast, schreibt, was darauf zu sehen ist. Handy enthält kein solches Modell. Die Einstellungen zeigen, wohin deine Bilder gehen, und ohne deinen Klick wird nichts gesendet."
+      },
+      "questionsWait": {
+        "title": "Handy wartet auf deine Antwort",
+        "description": "Erneut transkribieren, Erneut mit Sprechern transkribieren und das Löschen im Verlauf oder des Sprechermodells warten jetzt wirklich, bis du Ja sagst. Bisher liefen sie los, während die Frage noch offen war."
       }
     },
     "installed": "Installiert"

@@ -7,6 +7,7 @@ pub mod speakers;
 pub mod stt_hf;
 pub mod transcription;
 pub mod translator;
+pub mod visual;
 
 use crate::settings::{AppSettings, LogLevel, get_settings, write_settings};
 use crate::utils::cancel_current_operation;

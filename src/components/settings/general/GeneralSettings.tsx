@@ -14,6 +14,7 @@ import { AudioFeedback } from "../AudioFeedback";
 import { useSettings } from "../../../hooks/useSettings";
 import { VolumeSlider } from "../VolumeSlider";
 import { MuteWhileRecording } from "../MuteWhileRecording";
+import { PauseMusicWhileRecording } from "../PauseMusicWhileRecording";
 import { ModelSettingsCard } from "./ModelSettingsCard";
 import { TranscriptionModeSetting } from "../TranscriptionModeSetting";
 import { TranscriptionModePttSetting } from "../TranscriptionModePttSetting";
@@ -30,6 +31,7 @@ import {
 import { UpdateSettings } from "./UpdateSettings";
 import { ShortcutRegistrationFailures } from "../ShortcutRegistrationFailures";
 import { AppSection } from "../advanced/AdvancedSettings";
+import { VideoCaptureGroup } from "../video/VideoCaptureGroup";
 
 export const GeneralSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -74,6 +76,7 @@ export const GeneralSettings: React.FC = () => {
         <MicWarmupWait descriptionMode="tooltip" grouped={true} />
         <TooQuietHint descriptionMode="tooltip" grouped={true} />
         <MuteWhileRecording descriptionMode="tooltip" grouped={true} />
+        <PauseMusicWhileRecording descriptionMode="tooltip" grouped={true} />
         <AudioFeedback descriptionMode="tooltip" grouped={true} />
         <OutputDeviceSelector
           descriptionMode="tooltip"
@@ -82,6 +85,7 @@ export const GeneralSettings: React.FC = () => {
         />
         <VolumeSlider disabled={!audioFeedbackEnabled} />
       </SettingsGroup>
+      <VideoCaptureGroup />
       {/* The app itself: appearance, start-up, the overlay's look. */}
       <AppSection />
       <SettingsGroup

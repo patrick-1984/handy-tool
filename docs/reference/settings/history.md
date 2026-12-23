@@ -116,9 +116,17 @@ Catalog: [Give a recording a name you will recognize](../../features.md#name-a-r
 
 `History › Recordings › More actions › Delete`
 
-Asks "Delete this recording and its text?", then deletes the row and its Handy-owned audio files.
+Asks "Delete this recording and its text?" (or, when it has pictures or a video, a question that names them too), then deletes the row and its Handy-owned files.
 
 Catalog: [Copy or delete a single entry](../../features.md#copy-or-delete-a-single-entry).
+
+### Pictures and video
+
+`History › Recordings` — on a recording that has them, and under `Without a recording` for takes that have no recording here.
+
+Opens the take's pictures and its video: open a picture large, `Save a copy…`, `Describe`, and delete one picture, the video or all of them; each deletion asks first. **Default:** none; they are made by [Video capture](general.md#video-capture) _{Windows only}_.
+
+Catalog: [Pictures and video stay with what you said](../../features.md#pictures-and-video-in-history), [Have a picture described by a model you choose](../../features.md#describe-a-picture).
 
 ## Favorites
 
@@ -171,3 +179,11 @@ Catalog: [Don't keep audio forever](../../features.md#dont-keep-audio-forever).
 Chooses the retention rule for unsaved recordings. The preserve-limit label includes the current [History Limit](#history-limit). **Default:** `Keep latest 5`.
 
 Catalog: [Don't keep audio forever](../../features.md#dont-keep-audio-forever).
+
+### Delete all pictures and videos
+
+`History › Settings › Pictures and video › Delete all pictures and videos` _{Windows only}_
+
+Shown once there are any, next to how much room they take. Asks, then deletes the pictures and videos of all takes; texts and sound recordings stay. The two rules above do not remove them from an entry that stays. **Default:** not applicable; this is an action.
+
+Catalog: [Pictures and video stay with what you said](../../features.md#pictures-and-video-in-history).

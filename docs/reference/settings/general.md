@@ -226,6 +226,14 @@ Mutes system output for the duration of each recording. **Default:** Off.
 
 Catalog: [Your music doesn't end up in the transcript](../../features.md#your-music-doesnt-end-up-in-the-transcript).
 
+### Pause Music While Recording
+
+`General › Sound › Pause Music While Recording` _{Windows only}_
+
+Pauses music and videos that are playing while a take records from the microphone, and lets them continue one second after the recording ends. Takes that record system audio pause nothing. It works with or without [Mute While Recording](#mute-while-recording). **Default:** Off (`pause_music_while_recording` = `false`).
+
+Catalog: [Your music waits while you dictate](../../features.md#your-music-waits-while-you-dictate).
+
 ### Audio Feedback
 
 `General › Sound › Audio Feedback`
@@ -249,6 +257,74 @@ Catalog: [Hear when the microphone is hot](../../features.md#hear-when-the-micro
 Sets cue-sound volume from 0 to 100 percent; it is disabled while [Audio Feedback](#audio-feedback) is off. **Default:** `100%`.
 
 Catalog: [Hear when the microphone is hot](../../features.md#hear-when-the-microphone-is-hot).
+
+## Video capture
+
+The group is shown on Windows only. While Crash-Safe Recording is off it says so and offers to turn it on; the controls below the first switch appear once that switch is on.
+
+### Capture a window while recording
+
+`General › Video capture › Capture a window while recording` _{Windows only}_
+
+Turns video capture on: nothing is captured before you have chosen a window for a take. **Default:** Off (`video_capture_enabled` = `false`).
+
+Catalog: [Keep what was on the screen together with what you said](../../features.md#capture-a-window-during-a-take).
+
+### Window
+
+`General › Video capture › Window` _{Windows only}_
+
+Shows what is chosen or captured now, with the number of pictures. `Choose a window…` opens the list and the preview on which you mark the area; `Forget this choice` drops a choice made before a take, `Stop capturing` ends the capture of the running one. **Default:** no window; a choice is never stored in the settings.
+
+Catalog: [Keep what was on the screen together with what you said](../../features.md#capture-a-window-during-a-take).
+
+### Take a Picture
+
+`General › Video capture › Take a Picture` _{Windows only}_
+
+Sets the shortcut that saves a picture of the chosen window; it is registered only while a take runs. The camera button on the recording overlay does the same. **Default:** none.
+
+Catalog: [Take a picture without leaving the window you are in](../../features.md#take-a-picture-during-a-take).
+
+### Take pictures automatically
+
+`General › Video capture › Take pictures automatically` _{Windows only}_
+
+Also saves a picture when the window shows something new and stands still again, at most 6 a minute and 200 in a take. **Default:** Off (`video_capture_auto_stills` = `false`).
+
+Catalog: [Take a picture without leaving the window you are in](../../features.md#take-a-picture-during-a-take).
+
+### Record a video file
+
+`General › Video capture › Record a video file` _{Windows only}_
+
+Also writes an MP4 file without sound. It needs FFmpeg; turning it on shows the next two controls. **Default:** Off (`video_capture_record_video` = `false`).
+
+Catalog: [A video of the window, if a picture is not enough](../../features.md#video-file-of-a-window).
+
+### FFmpeg
+
+`General › Video capture › FFmpeg` _{Windows only}_
+
+Says which FFmpeg is used and where it comes from, or what is wrong with it. `Download` fetches the fixed build from GitHub, `Choose a file…` takes your own ffmpeg.exe, `Use automatic search` goes back to looking for one. Shown while [Record a video file](#record-a-video-file) is on. **Default:** automatic search.
+
+Catalog: [A video of the window, if a picture is not enough](../../features.md#video-file-of-a-window).
+
+### Pictures per second
+
+`General › Video capture › Pictures per second` _{Windows only}_
+
+`5 per second`, `10 per second` or `15 per second` for the video file; a change counts from the next video. Shown while [Record a video file](#record-a-video-file) is on. **Default:** `5 per second` (`video_capture_fps` = `5`).
+
+Catalog: [A video of the window, if a picture is not enough](../../features.md#video-file-of-a-window).
+
+### Describe pictures with
+
+`General › Video capture › Describe pictures with` _{Windows only}_
+
+Chooses the provider that describes a picture when you click `Describe` in History, from the list on `Advanced settings › LLM providers`. Providers that cannot be used are grey and say why. Under the choice stands the host the pictures are sent to, or that they stay on this PC. **Default:** `None`.
+
+Catalog: [Have a picture described by a model you choose](../../features.md#describe-a-picture).
 
 ## App
 

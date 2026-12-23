@@ -20,7 +20,8 @@ const isJumperBinding = (id: string) =>
  *
  * Only shortcuts that can actually fire count: not ones switched off ("None"),
  * the post-processing hotkey while post-processing is off, the Windows-only
- * Jumper elsewhere, or Cancel on Linux (never registered there).
+ * Jumper elsewhere, Take a picture while Video capture is off, or Cancel on
+ * Linux (never registered there).
  */
 export const useShortcutConflicts = (): Map<string, string[]> => {
   const { getSetting } = useSettings();
@@ -29,6 +30,8 @@ export const useShortcutConflicts = (): Map<string, string[]> => {
   const postProcessEnabled = getSetting("post_process_enabled") ?? false;
   const pauseEnabled = getSetting("pause_button_enabled") ?? false;
   const undoWordEnabled = getSetting("undo_word_enabled") ?? false;
+  const pinEnabled =
+    osType === "windows" && (getSetting("video_capture_enabled") ?? false);
 
   const idsByChord = new Map<string, string[]>();
   for (const [id, binding] of Object.entries(bindings)) {
@@ -40,6 +43,7 @@ export const useShortcutConflicts = (): Map<string, string[]> => {
       continue;
     if (id === "pause" && !pauseEnabled) continue;
     if (id === "undo_word" && !undoWordEnabled) continue;
+    if (id === "pin_picture" && !pinEnabled) continue;
     idsByChord.set(chord, [...(idsByChord.get(chord) ?? []), id]);
   }
 

@@ -12,6 +12,7 @@ use crate::settings::{
     APPLE_INTELLIGENCE_PROVIDER_ID, AppSettings, TranscriptionMode, get_settings,
 };
 use crate::shortcut;
+use crate::take_events::{self, TakeEvent, TakeKey};
 use crate::tray::{TrayIconState, change_tray_icon};
 use crate::utils::{
     self, show_processing_overlay, show_recording_overlay, show_transcribing_overlay,
@@ -37,9 +38,11 @@ struct LiveTranscriptionChunk {
 
 /// Drop guard that notifies the [`TranscriptionCoordinator`] when the
 /// transcription pipeline finishes — whether it completes normally or panics.
-struct FinishGuard(AppHandle);
+/// The number is the take's `RECORDING_TS`.
+struct FinishGuard(AppHandle, u64);
 impl Drop for FinishGuard {
     fn drop(&mut self) {
+        take_events::publish(TakeEvent::Finished { ts: self.1 });
         if let Some(c) = self.0.try_state::<TranscriptionCoordinator>() {
             c.notify_processing_finished();
         }
@@ -1162,7 +1165,13 @@ async fn save_history(
         .await
     };
     match res {
-        Ok(file_name) => Some(file_name),
+        Ok(file_name) => {
+            take_events::publish(TakeEvent::Saved {
+                ts,
+                recording: file_name.clone(),
+            });
+            Some(file_name)
+        }
         Err(e) => {
             error!("Failed to save transcription to history: {}", e);
             None
@@ -1874,6 +1883,12 @@ impl ShortcutAction for TranscribeAction {
         }
 
         if recording_started {
+            // Takes start on this thread only, so the id is still this take's.
+            take_events::publish(TakeEvent::Named {
+                key: TakeKey::of(rm.take_id()),
+                ts,
+                crash_safe: settings.crash_resilient_recording,
+            });
             let tm_seg = Arc::clone(&app.state::<Arc<TranscriptionManager>>());
             // Reuse the settings snapshot read above — a second read here could
             // diverge from what the recorder was started with and skew the plan.
@@ -2048,6 +2063,11 @@ impl ShortcutAction for TranscribeAction {
     }
 
     fn stop(&self, app: &AppHandle, binding_id: &str, _shortcut_str: &str) {
+        // First of all: nothing on the screen after this moment is the take's.
+        take_events::publish(TakeEvent::Stopping {
+            key: TakeKey::of(app.state::<Arc<AudioRecordingManager>>().take_id()),
+            discard: false,
+        });
         // Unregister the take-only shortcuts when transcription stops
         shortcut::unregister_take_shortcuts(app);
 
@@ -2170,7 +2190,7 @@ impl ShortcutAction for TranscribeAction {
         }
 
         tauri::async_runtime::spawn(async move {
-            let _guard = FinishGuard(ah.clone());
+            let _guard = FinishGuard(ah.clone(), ts);
             let binding_id = binding_id.clone(); // Clone for the inner async task
             debug!(
                 "Starting async transcription task for binding: {}",
@@ -3334,6 +3354,17 @@ impl ShortcutAction for PauseAction {
     fn stop(&self, _app: &AppHandle, _binding_id: &str, _shortcut_str: &str) {}
 }
 
+/// Take a Picture Action: one picture of the captured window (`visual/`).
+struct PinPictureAction;
+
+impl ShortcutAction for PinPictureAction {
+    fn start(&self, app: &AppHandle, _binding_id: &str, _shortcut_str: &str) {
+        crate::visual::pin_from_shortcut(app);
+    }
+
+    fn stop(&self, _app: &AppHandle, _binding_id: &str, _shortcut_str: &str) {}
+}
+
 /// Pause or resume the take in progress; the overlay follows. Used by the Pause
 /// shortcut and the overlay's pause button.
 pub fn toggle_pause(app: &AppHandle) {
@@ -4263,6 +4294,10 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
     map.insert(
         "undo_word".to_string(),
         Arc::new(UndoWordAction) as Arc<dyn ShortcutAction>,
+    );
+    map.insert(
+        "pin_picture".to_string(),
+        Arc::new(PinPictureAction) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "toggle_live_text_box".to_string(),

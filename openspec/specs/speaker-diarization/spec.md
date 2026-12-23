@@ -593,7 +593,7 @@ While speakers are found on this PC, Handy SHALL limit the processor and memory 
 
 ### Requirement: The speakers model is an optional, verified download
 
-Handy SHALL download the speakers model only when asked, SHALL use only the complete and verified file, and SHALL continue a broken download where that is safe.
+Handy SHALL download the speakers model only when asked, SHALL use only the complete and verified file, and SHALL continue a broken download where that is safe. It SHALL delete the model only after a yes.
 
 #### Scenario: One file of 492 MB at a fixed version, checked by its SHA-256
 
@@ -687,6 +687,14 @@ Handy SHALL download the speakers model only when asked, SHALL use only the comp
 - **WHEN** The speakers model is deleted while it tells speakers apart
 - **THEN** It is refused with the reason that the model is in use.
 - **NEVER** The window freezes, or a running job is broken.
+
+#### Scenario: Deleting the model waits for a yes
+
+<!-- rule: N-005 -->
+
+- **WHEN** Delete is chosen for the speakers model
+- **THEN** Handy asks first, and deletes the model only when the answer is yes.
+- **NEVER** The model is deleted while the question is still open, or after No or a closed question.
 
 #### Scenario: Unusable model files of versions 2.5.0 and 2.5.1 are removed
 

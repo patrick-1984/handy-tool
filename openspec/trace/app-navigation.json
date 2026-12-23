@@ -191,7 +191,7 @@
   {"id": "K6-027", "risk": "P3", "file": "src/components/ui/PageTitle.tsx", "anchor": "{pin && <PinButton section={pin.section} historyTab={pin.historyTab} />}", "test": "", "proof": "webview"},
   {"id": "K4-097", "risk": "P3", "file": "src/App.tsx", "anchor": "const { icon, labelKey } = SECTIONS_CONFIG[section];", "test": "", "proof": "webview"},
   {"id": "K6-026", "risk": "P2", "file": "src/components/footer/Footer.tsx", "anchor": "<ModelSelector />", "test": "", "proof": "webview"},
-  {"id": "K2-177", "risk": "P3", "file": "src/components/settings/general/GeneralSettings.tsx", "anchor": "icon={SlidersHorizontal}", "test": "", "proof": "webview"},
+  {"id": "K2-177", "risk": "P3", "file": "src/components/settings/general/GeneralSettings.tsx", "anchor": "<VideoCaptureGroup />", "test": "", "proof": "webview"},
   {"id": "K3-154", "risk": "P3", "file": "src/components/ui/SettingContainer.tsx", "anchor": "if (descriptionMode === \"tooltip\") {", "test": "", "proof": "webview"},
   {"id": "K3-155", "risk": "P3", "file": "src/components/ui/SettingContainer.tsx", "anchor": "{revealHint && (", "test": "", "proof": "webview"},
   {"id": "G-072", "in": "K3-155", "risk": "P3", "file": "src/components/ui/ToggleSwitch.tsx", "anchor": "lead && !checked && !noRevealHint ? t(\"settings.revealHint\") : undefined", "test": "", "proof": "webview"},

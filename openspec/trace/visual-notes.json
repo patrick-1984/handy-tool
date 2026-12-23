@@ -1,0 +1,146 @@
+[
+  {
+    "id": "VN-002",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/session.rs",
+    "anchor": "fn history_shows_a_take_once_it_is_over_with_or_without_a_recording()",
+    "test": "src-tauri/src/visual/session.rs::history_shows_a_take_once_it_is_over_with_or_without_a_recording",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-014",
+    "risk": "P1",
+    "file": "src/components/settings/history/visualTime.ts",
+    "anchor": "export const inOrder =",
+    "test": "src/components/settings/history/visualTime.test.ts::pictures stand in the order they were taken",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-003",
+    "risk": "P2",
+    "file": "src/components/settings/history/visualTime.ts",
+    "anchor": "export const intoTake = (ms: number): string => {",
+    "test": "src/components/settings/history/visualTime.test.ts::a picture 43 seconds into the take says 0:43",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-006",
+    "risk": "P1",
+    "file": "src/components/settings/history/UnattachedNotes.tsx",
+    "anchor": "t(\"settings.history.visual.unattached.title\")",
+    "test": "src/components/settings/history/visualTime.test.ts::every other note is listed without a recording, none is hidden",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-007",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/store.rs",
+    "anchor": "fn a_discarded_take_never_comes_back_wherever_it_was_ended()",
+    "test": "src-tauri/src/visual/store.rs::a_discarded_take_never_comes_back_wherever_it_was_ended",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-015",
+    "risk": "P0",
+    "file": "src-tauri/src/managers/history.rs",
+    "anchor": "let preserve = crate::settings::get_preserve_transcriptions(&self.app_handle);",
+    "test": "",
+    "proof": "api"
+  },
+  {
+    "id": "VN-016",
+    "risk": "P0",
+    "file": "src-tauri/src/managers/history.rs",
+    "anchor": "crate::visual::recording_removed(&entry.file_name);",
+    "test": "src-tauri/src/visual/session.rs::deleting_the_last_entry_of_a_recording_deletes_its_pictures",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-017",
+    "risk": "P0",
+    "file": "src/components/settings/history/visualActions.ts",
+    "anchor": "if (!(await isSure(question, t(\"settings.history.visual.title\")))) return;",
+    "test": "src-tauri/src/visual/store.rs::deleting_leaves_exactly_the_rest_wherever_it_was_ended",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-018",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/store.rs",
+    "anchor": "fn ended_at_any_moment_of_a_take_no_saved_picture_is_lost()",
+    "test": "src-tauri/src/visual/store.rs::ended_at_any_moment_of_a_take_no_saved_picture_is_lost",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-009",
+    "risk": "P0",
+    "file": "src-tauri/src/backup.rs",
+    "anchor": "if profile == \"full\" {",
+    "test": "",
+    "proof": "api"
+  },
+  {
+    "id": "VN-019",
+    "risk": "P0",
+    "file": "src-tauri/src/mcp/tools.rs",
+    "anchor": "\"snippet\": snippet",
+    "test": "",
+    "proof": "api"
+  },
+  {
+    "id": "VN-020",
+    "risk": "P1",
+    "file": "src/components/settings/history/visualActions.ts",
+    "anchor": "const path = await save({",
+    "test": "src-tauri/src/visual/store.rs::a_copy_goes_where_the_user_says_and_never_over_a_file_handy_keeps",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-010",
+    "risk": "P0",
+    "file": "src-tauri/src/commands/visual.rs",
+    "anchor": "pub async fn describe_visual_item(",
+    "test": "src-tauri/src/visual/describe.rs::exactly_the_clicked_picture_and_the_fixed_question_are_sent",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-021",
+    "risk": "P0",
+    "file": "src/components/settings/video/describeProviders.ts",
+    "anchor": "export const sentTo = (",
+    "test": "src/components/settings/video/describeProviders.test.ts::only localhost, 127.x.x.x and ::1 are this PC",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-022",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/describe.rs",
+    "anchor": "fn the_time_limit_ends_the_work_of_a_model_that_still_writes()",
+    "test": "src-tauri/src/visual/describe.rs::the_time_limit_ends_the_work_of_a_model_that_still_writes",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-011",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/describe.rs",
+    "anchor": "fn the_answer_for_a_picture_deleted_meanwhile_is_dropped()",
+    "test": "src-tauri/src/visual/describe.rs::the_answer_for_a_picture_deleted_meanwhile_is_dropped",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-023",
+    "risk": "P1",
+    "file": "src/components/settings/history/PictureDescription.tsx",
+    "anchor": "{/* The model's words as they are: text, never a page or a link. */}",
+    "test": "src-tauri/src/visual/describe.rs::the_answer_is_kept_as_the_text_it_is",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VN-024",
+    "risk": "P0",
+    "file": "src/components/settings/history/HistorySettings.tsx",
+    "anchor": "() => commands.deleteAllVisualNotes(),",
+    "test": "",
+    "proof": "desktop-observer"
+  }
+]

@@ -714,6 +714,10 @@
             "name": "復原最後一個字詞",
             "description": "刪除即時錄音的最後一個字詞；按住可連續刪除。僅在即時錄音期間有效。預設：Ctrl+Backspace。"
           },
+          "pin_picture": {
+            "name": "擷取視窗圖片",
+            "description": "**把所擷取視窗目前的畫面存成圖片，與錄音放在一起。** 錄音列上的相機按鈕作用相同。\n\n**預設：** 無。\n\n僅在錄音期間且影片擷取開啟時有效。如果尚未選擇視窗，會開啟視窗清單。僅限 Windows。"
+          },
           "toggle_live_text_box": {
             "name": "即時文字框開/關",
             "description": "像錄音浮層上的 T 按鈕一樣開啟或關閉即時文字框。預設：無。"
@@ -1151,6 +1155,10 @@
           "description": "**「聲音太小，請大聲一點」會出現在錄音浮層正下方的小框中，錄音浮層則繼續顯示音量條。** 錄音浮層位於螢幕底部時，小框會出現在工作列上方的空隙中，因此不會遮住即時文字框。關閉時：錄音浮層以它取代音量條（開啟暫停按鈕時，較長的翻譯會被截斷）。\n\n**預設：** 開啟。"
         }
       },
+      "pauseMusic": {
+        "label": "錄製時暫停音樂",
+        "description": "**用麥克風錄音時，暫停電腦上正在播放的音樂和影片，並在錄音結束一秒後讓它們繼續播放。**\n\n**預設：** 關閉。\n\n只有原本正在播放的內容才會繼續。錄製系統聲音時不會暫停任何內容，Teams 等通話應用程式也不受影響。"
+      },
       "audioFeedback": {
         "label": "聲音回饋",
         "description": "錄音開始時播放一段簡短提示音，停止時播放另一段，讓你不必看畫面就知道麥克風已啟用。預設：關閉。開啟後會啟用下方的「輸出裝置」與「音量」；這兩段提示音可透過偵錯頁面的「音效主題」替換為你自己的檔案。"
@@ -1164,6 +1172,124 @@
       "volume": {
         "title": "音量",
         "description": "開始與停止提示音的音量，範圍 0 到 100%。預設：100%。若戴耳機時提示音太突兀可調低；此設定僅影響 Handy 自身的提示音，且在「音效回饋」開啟前會呈灰色停用。"
+      }
+    },
+    "videoCapture": {
+      "title": "影片擷取",
+      "enabled": {
+        "label": "錄音時擷取一個視窗",
+        "description": "**把一個視窗的圖片（需要時還有影片）與錄音一起儲存。** 你從清單中選擇視窗、查看預覽，並標出需要的部分。\n\n**預設：** 關閉。\n\n每次選擇只對一次錄音有效。擷取期間，Windows 會在視窗周圍顯示黃色邊框。圖片和影片保存在這台電腦的「歷史紀錄」中，直到你刪除它們，或它們的歷史紀錄項目被移除。只有當你讓另一台電腦上的模型描述圖片時，圖片才會離開這台電腦。"
+      },
+      "crashSafe": {
+        "text": "影片擷取需要「當機復原錄製」，而它目前已關閉。",
+        "turnOn": "開啟"
+      },
+      "window": {
+        "title": "視窗",
+        "description": "在錄音前選擇視窗，15 分鐘內開始的下一次錄音就會擷取它；也可以在錄音過程中選擇。每次選擇只對一次錄音有效。",
+        "choose": "選擇視窗…",
+        "chooseOther": "選擇其他視窗…",
+        "stop": "停止擷取",
+        "drop": "取消此選擇"
+      },
+      "now": {
+        "off": "尚未選擇視窗，因此不會擷取任何內容。請為下一次錄音或進行中的錄音選擇一個視窗。",
+        "armed": "已就緒：{{app}}。如果在 15 分鐘內開始，下一次錄音就會擷取它。",
+        "capturing": "正在擷取：{{app}}",
+        "paused": "已選擇：{{app}}。錄音暫停期間不擷取任何內容。",
+        "lost": "視窗已不存在，因此不再擷取。錄音仍在繼續。",
+        "unknownApp": "所選視窗",
+        "pictures": "圖片：{{count}}",
+        "videoRecording": "正在錄製影片",
+        "videoStopped": "影片已結束"
+      },
+      "chooser": {
+        "title": "選擇視窗",
+        "description": "只擷取你選擇的視窗，僅限一次錄音。你會先看到預覽。",
+        "refresh": "重新整理清單",
+        "loading": "正在尋找開啟的視窗…",
+        "previewing": "正在取得預覽…",
+        "empty": "找不到開啟的視窗。請開啟所需的程式，然後重新整理清單。",
+        "minimized": "已最小化：請先還原",
+        "markTitle": "標出區域",
+        "markDescription": "在需要的部分上拖曳，或移動它的邊緣。如果不做變更，將擷取整個視窗。使用鍵盤：按 Tab 到某條邊，再按方向鍵。",
+        "previewAlt": "視窗「{{title}}」的預覽",
+        "area": "標出的區域：{{width}} × {{height}} 像素",
+        "whole": "整個視窗",
+        "note": "標出區域內顯示的一切都會在整個錄音期間被擷取，包括在那裡出現的其他分頁、聊天和通知。如果視窗大小改變，標出的區域會保持它在視窗中所佔的比例。",
+        "visibleHint": "請不要完全遮住該視窗：瀏覽器和其他一些程式這時會停止繪製，圖片和影片會停住不動。",
+        "focusHint": "然後請點回你正在書寫的程式：文字會進入最前面的視窗。",
+        "back": "返回清單",
+        "use": "使用此視窗",
+        "edges": {
+          "left": "左邊緣",
+          "top": "上邊緣",
+          "right": "右邊緣",
+          "bottom": "下邊緣"
+        }
+      },
+      "autoStills": {
+        "label": "自動擷取圖片",
+        "description": "**當視窗顯示新內容並重新靜止時儲存一張圖片。** 捲動頁面時只在最後得到一張圖片，而不是每一步一張。\n\n**預設：** 關閉。\n\n每分鐘最多 6 張，每次錄音最多 200 張。你仍然可以自己擷取圖片。"
+      },
+      "recordVideo": {
+        "label": "錄製影片檔",
+        "description": "**同時把視窗錄製成影片檔（MP4）。影片沒有聲音。** 你說的話在錄音裡。每次錄音只拍攝第一個視窗的影片。\n\n**預設：** 關閉。\n\n這需要免費程式 FFmpeg。Handy Tool 會在這台電腦上尋找它，也可以下載它。沒有它時只儲存圖片。"
+      },
+      "fps": {
+        "title": "每秒圖片數",
+        "description": "**圖片越多，動作越流暢，但檔案更大，處理器的負擔也更重。**\n\n**預設：** 5，對投影片和文件已經足夠。變更從下一個影片起生效。",
+        "option": "每秒 {{fps}} 張"
+      },
+      "ffmpeg": {
+        "title": "FFmpeg",
+        "description": "**寫入影片檔的免費程式。** Handy Tool 使用你選擇的檔案。如果沒有選擇檔案或該檔案無法使用，則在自己的資料夾以及這台電腦的常見位置中尋找，並用幾張圖片逐一測試。",
+        "line": {
+          "searching": "正在尋找 FFmpeg…",
+          "found": "已在這台電腦上找到 FFmpeg {{version}}。",
+          "downloaded": "FFmpeg {{version}} 已就緒，由 Handy Tool 下載。",
+          "chosen": "FFmpeg {{version}} 已就緒，這是你選擇的檔案。",
+          "missing": "缺少 FFmpeg。請在此下載；如果已經有了，請選擇該檔案。在此之前只儲存圖片。",
+          "unusable": "這個 FFmpeg 無法寫入影片：版本太舊，或沒有可用的 H.264 編碼器。只儲存圖片。",
+          "blocked": "Windows 封鎖了 FFmpeg，因此不錄製影片。圖片仍會儲存。",
+          "downloading": "正在下載 FFmpeg…"
+        },
+        "problem": "原因：{{error}}",
+        "problems": {
+          "not_started": "無法啟動。",
+          "no_answer": "沒有及時回應。",
+          "unsuitable": "它不是 FFmpeg、版本太舊，或沒有合適的 H.264 編碼器。",
+          "test_failed": "無法寫入測試影片。",
+          "network": "與伺服器的連線失敗或中斷。",
+          "wrong_file": "下載的檔案與預期不符，已被刪除。",
+          "not_saved": "無法儲存或解壓縮。磁碟空間是否足夠？",
+          "already_downloading": "已經在下載中。"
+        },
+        "about": "下載的是適用於 Windows 的 FFmpeg 9.1，{{size}} MB，來自 GitHub（FFmpeg-Builds），採用 LGPL 授權。Handy Tool 在執行前會核對總和檢查碼（SHA-256）。",
+        "source": "來源",
+        "license": "授權",
+        "download": "下載（{{size}} MB）",
+        "choose": "選擇檔案…",
+        "chooseOther": "選擇其他檔案…",
+        "automatic": "使用自動尋找",
+        "fileType": "FFmpeg 程式",
+        "downloadFailed": "無法下載 FFmpeg：{{error}}",
+        "notUsed": "不會使用此檔案：它不是 FFmpeg，或該版本無法寫入影片。"
+      },
+      "describe": {
+        "title": "用於描述圖片的模型",
+        "description": "**你在「歷史紀錄」中點選「描述」時，用來描述圖片的模型。** Handy Tool 不包含視覺模型，需要一個能辨識圖片的模型的 API：請在「進階設定 › LLM 供應商」中填寫其位址，如有需要再填寫金鑰。\n\n**預設：** 無。\n\n在你點選「描述」之前，不會傳送任何內容。一次描述可能需要一分鐘或更久；你可以繼續工作和錄音。",
+        "none": "無",
+        "problems": {
+          "address": "沒有網址",
+          "kind": "不適用",
+          "off": "已關閉"
+        },
+        "noneUsable": "目前還沒有可用於此功能的供應商。請在「LLM 供應商」中啟用或新增一個。",
+        "lost": "所選供應商已無法使用。請選擇其他供應商。",
+        "openProviders": "開啟「LLM 供應商」",
+        "sentTo": "你要求描述的圖片會傳送到 {{host}}",
+        "staysHere": "你要求描述的圖片會留在這台電腦上"
       }
     },
     "advanced": {
@@ -1882,7 +2008,57 @@
         "copiedShort": "已複製",
         "copyFailed": "無法複製：{{error}}"
       },
-      "showMeHow": "教我怎麼用"
+      "showMeHow": "教我怎麼用",
+      "visual": {
+        "title": "圖片和影片",
+        "pictures": "圖片：{{count}}",
+        "video": "影片",
+        "takenAt": "錄音開始後 {{offset}}，{{time}}",
+        "videoStarts": "從錄音開始後 {{offset}} 起",
+        "noSound": "無聲音",
+        "stoppedEarly": "提前結束",
+        "stopped": {
+          "ffmpeg_ended": "FFmpeg 在錄音期間結束。",
+          "ffmpeg_behind": "FFmpeg 有一段時間沒有接收圖片。",
+          "ffmpeg_unfinished": "FFmpeg 未能及時完成檔案。",
+          "picture_size": "圖片尺寸與影片不符。",
+          "disk_low": "磁碟幾乎已滿。",
+          "interrupted": "影片錄製被中斷。"
+        },
+        "openLarge": "放大檢視",
+        "pictureAlt": "錄音開始後 {{offset}} 擷取的圖片",
+        "previous": "上一張圖片",
+        "next": "下一張圖片",
+        "position": "第 {{index}} 張，共 {{total}} 張",
+        "saveCopy": "儲存副本…",
+        "copySaved": "副本已儲存",
+        "copyFailed": "無法儲存副本：{{error}}",
+        "deletePicture": "刪除此圖片",
+        "deletePictureConfirm": "要刪除此圖片嗎？",
+        "deleteVideo": "刪除影片",
+        "deleteVideoConfirm": "要刪除此錄音的影片嗎？",
+        "deleteAll": "刪除圖片和影片",
+        "deleteAllConfirm": "要刪除此錄音的所有圖片和影片嗎？文字和聲音會保留。",
+        "deleteEverything": "刪除所有圖片和影片",
+        "deleteEverythingConfirm": "要刪除所有錄音的圖片和影片（{{size}}）嗎？文字和錄音會保留。",
+        "deleteEntryConfirm": "要刪除此錄音及其文字、圖片和影片嗎？",
+        "totalSize": "圖片和影片占用 {{size}}",
+        "loadFailed": "無法載入圖片：{{error}}",
+        "playFailed": "此處無法播放該影片。請儲存副本並用其他播放器開啟。",
+        "unattached": {
+          "title": "沒有錄音",
+          "description": "在「歷史紀錄」中沒有對應錄音的圖片和影片，例如因為沒有人說話。",
+          "deleteConfirm": "要刪除這些圖片和影片嗎？"
+        },
+        "describe": "描述",
+        "describeAgain": "重新描述",
+        "describing": "正在描述…",
+        "describeCancel": "停止描述",
+        "describedBy": "描述來自 {{model}}",
+        "describeFailed": "無法描述圖片：{{error}}",
+        "noProvider": "尚未選擇用於描述圖片的供應商。請在「一般 › 影片擷取」中選擇。",
+        "chooseProvider": "選擇供應商"
+      }
     },
     "debug": {
       "title": "偵錯",
@@ -2476,6 +2652,44 @@
       "microphone": "麥克風",
       "systemAudio": "系統音訊",
       "both": "麥克風 + 系統"
+    },
+    "visual": {
+      "takePicture": "擷取視窗圖片",
+      "chooseWindow": "選擇要擷取的視窗",
+      "capturing": "正在擷取：{{app}}",
+      "saved": "圖片已儲存",
+      "settings": "影片擷取設定…",
+      "message": {
+        "off": "影片擷取已關閉",
+        "no_take": "沒有進行中的錄音",
+        "paused": "錄音已暫停",
+        "crash_safe_off": "影片擷取需要「當機復原錄製」，而它目前已關閉",
+        "crash_safe_next_take": "「當機復原錄製」現已開啟。影片擷取從你的下一次錄音開始生效。",
+        "unsupported": "這台電腦無法擷取視窗。需要 Windows 10 版本 1903 或更新版本。",
+        "minimized": "視窗已最小化",
+        "window_gone": "視窗已不存在",
+        "cannot_capture": "無法擷取此視窗",
+        "no_picture": "視窗尚未提供任何畫面",
+        "limit": "已達上限：300 張圖片",
+        "auto_limit_minute": "自動擷圖稍等片刻",
+        "auto_limit_take": "本次錄音不再自動擷圖",
+        "video_stopped": "影片提前結束",
+        "disk_low": "磁碟幾乎已滿：不再儲存圖片和影片",
+        "preview_expired": "預覽已過期。請重新選擇視窗。",
+        "bad_area": "標出的區域太小",
+        "save_failed": "無法儲存",
+        "delete_failed": "無法刪除",
+        "not_found": "該項目已不存在",
+        "provider_unsuitable": "此供應商無法描述圖片",
+        "no_provider": "尚未選擇用於描述圖片的供應商",
+        "picture_gone": "圖片已不存在",
+        "unreachable": "模型的伺服器沒有回應。它在執行嗎？",
+        "timeout": "模型用時超過 5 分鐘",
+        "refused": "模型的伺服器拒絕了圖片。該模型能辨識圖片嗎？",
+        "no_answer": "模型沒有給出可用的回答",
+        "not_saved": "無法儲存描述",
+        "unknown": "發生問題"
+      }
     }
   },
   "brand": {
@@ -2848,6 +3062,22 @@
       "liveWhisperFinish": {
         "title": "長時間即時錄音立即完成",
         "description": "在開啟即時文字框（或即時模式）並使用 Whisper 模型長時間錄音時，停止後不再需要等待整段錄音重新轉寫：文字會在你說話時於停頓處確定。"
+      },
+      "pauseMusic": {
+        "title": "錄音時音樂會等你",
+        "description": "開啟「錄製時暫停音樂」：只用麥克風錄音時，正在播放的音樂或影片會暫停，並在錄音結束一秒後繼續播放。只有原本正在播放的內容才會繼續，Teams 等通話應用程式絕不會被觸碰。僅限 Windows，預設關閉。"
+      },
+      "videoCapture": {
+        "title": "隨錄音儲存視窗的圖片和影片",
+        "description": "開啟「錄音時擷取一個視窗」，為一次錄音選擇視窗並標出區域。可以用膠囊上的相機按鈕、快速鍵擷取圖片，也可以在頁面變化時自動擷取。還可以另存一個沒有聲音的影片檔；這需要 FFmpeg，Handy 會在這台電腦上尋找它，或在你點選後下載。圖片和影片會保留在「歷史紀錄」中，直到你刪除它們，或它們的項目被移除。僅限 Windows，預設關閉。"
+      },
+      "describePictures": {
+        "title": "讓模型描述圖片",
+        "description": "在「歷史紀錄」中點選圖片的「描述」，你設定為供應商的視覺模型就會寫出圖片裡的內容。Handy 不包含這樣的模型。設定中會顯示圖片傳送到哪裡，在你點選之前不會傳送任何內容。"
+      },
+      "questionsWait": {
+        "title": "Handy 會等你回答",
+        "description": "「重新轉錄」、「依說話者重新轉錄」、在「歷史紀錄」中刪除以及刪除說話者模型，現在會真正等到你確認才執行。以前，問題還沒回答，操作就已經開始了。"
       }
     },
     "installed": "已安裝"

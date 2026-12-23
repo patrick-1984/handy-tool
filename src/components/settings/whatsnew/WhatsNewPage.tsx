@@ -37,6 +37,31 @@ interface Item {
  */
 const RELEASES: { version: string; items: Item[] }[] = [
   {
+    version: "2.9.0",
+    items: [
+      {
+        key: "pauseMusic",
+        section: "general",
+        titleKeys: ["settings.sound.pauseMusic.label"],
+        windowsOnly: true,
+      },
+      {
+        key: "videoCapture",
+        section: "general",
+        titleKeys: ["settings.videoCapture.enabled.label"],
+        windowsOnly: true,
+      },
+      {
+        key: "describePictures",
+        section: "general",
+        titleKeys: ["settings.videoCapture.describe.title"],
+        fallbackKey: "settings.videoCapture.enabled.label",
+        windowsOnly: true,
+      },
+      { key: "questionsWait", section: "history", historyTab: "recordings" },
+    ],
+  },
+  {
     version: "2.8.1",
     items: [{ key: "liveWhisperFinish" }],
   },

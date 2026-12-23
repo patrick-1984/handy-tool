@@ -730,6 +730,10 @@
             "name": "Undo Last Word",
             "description": "Removes the last word of a live take; hold to keep removing words. Active only during a live take while Undo last word is on. Default: Ctrl+Backspace."
           },
+          "pin_picture": {
+            "name": "Take a Picture",
+            "description": "**Saves a picture of the captured window, as it is now, with your recording.** The camera button on the recording overlay does the same.\n\n**Default:** None.\n\nWorks only during a take while Video capture is on. If no window is chosen yet, it opens the list of windows. Windows only."
+          },
           "toggle_live_text_box": {
             "name": "Live Text Box On/Off",
             "description": "Switches the live text box on or off, like the T button on the recording overlay. Default: None."
@@ -1417,6 +1421,10 @@
           "description": "**\"Too quiet — speak up\" appears in a small box just under the recording overlay, and the overlay keeps its sound bars.** With the overlay at the bottom of the screen, the box sits in the gap above the taskbar, so it never covers the live text box. Off: the overlay shows it in place of its sound bars (with the pause button on, longer translations get cut off there).\n\n**Default:** On."
         }
       },
+      "pauseMusic": {
+        "label": "Pause Music While Recording",
+        "description": "**Pauses music and videos playing on your PC while you record from the microphone, and lets them continue one second after the recording ends.**\n\n**Default:** Off.\n\nOnly what was playing continues. Takes that record system audio pause nothing, and calling apps such as Teams are left alone."
+      },
       "audioFeedback": {
         "label": "Audio Feedback",
         "description": "Plays a short cue when recording starts and a different one when it stops, so you know the microphone is hot without looking at the screen. Default: Off. Turning it on enables Output Device and Volume below; the two cue sounds can be swapped for your own files via Sound Theme on the Debug page."
@@ -1430,6 +1438,124 @@
       "volume": {
         "title": "Volume",
         "description": "How loud the start and stop cues are, from 0 to 100 percent. Default: 100%. Turn it down if the cues are startling in a headset; it changes only Handy's own cue sounds, and stays greyed out until Audio Feedback is on."
+      }
+    },
+    "videoCapture": {
+      "title": "Video capture",
+      "enabled": {
+        "label": "Capture a window while recording",
+        "description": "**Keeps pictures, and a video if you want one, of a window together with your recording.** You pick the window from a list, see a preview and mark the part you need.\n\n**Default:** Off.\n\nA choice is good for one take. Windows shows a yellow border around the window while it is captured. Pictures and video stay on this PC, in History, until you delete them or their History entry is removed. A picture leaves this PC only when you have it described by a model on another computer."
+      },
+      "crashSafe": {
+        "text": "Video capture needs Crash-Safe Recording, which is off.",
+        "turnOn": "Turn it on"
+      },
+      "window": {
+        "title": "Window",
+        "description": "Choose the window before a take, and the next take you start within 15 minutes captures it. Or choose it during a take. Each choice is good for one take.",
+        "choose": "Choose a window…",
+        "chooseOther": "Choose another window…",
+        "stop": "Stop capturing",
+        "drop": "Forget this choice"
+      },
+      "now": {
+        "off": "No window is chosen, so nothing is captured. Choose one for your next take or for the one that is running.",
+        "armed": "Ready: {{app}}. Your next take captures it if you start within 15 minutes.",
+        "capturing": "Capturing now: {{app}}",
+        "paused": "Chosen: {{app}}. Nothing is captured while the take is paused.",
+        "lost": "The window is gone, so nothing more is captured. The sound recording goes on.",
+        "unknownApp": "the chosen window",
+        "pictures": "Pictures: {{count}}",
+        "videoRecording": "Video is recording",
+        "videoStopped": "The video has ended"
+      },
+      "chooser": {
+        "title": "Choose a window",
+        "description": "Only the window you choose is captured, for one take. You see a preview first.",
+        "refresh": "Refresh the list",
+        "loading": "Looking for open windows…",
+        "previewing": "Getting the preview…",
+        "empty": "No open window was found. Open the program you want, then refresh the list.",
+        "minimized": "Minimized: restore it first",
+        "markTitle": "Mark the area",
+        "markDescription": "Drag over the part you want, or move its edges. If you change nothing, the whole window is captured. With the keyboard: Tab to an edge, then use the arrow keys.",
+        "previewAlt": "Preview of the window {{title}}",
+        "area": "Marked area: {{width}} × {{height}} pixels",
+        "whole": "Whole window",
+        "note": "Everything shown inside the marked area is captured for the whole take, also other tabs, chats and notifications that appear there. If the window changes its size, the marked area keeps its share of the window.",
+        "visibleHint": "Do not cover the window completely: browsers and some other programs then stop drawing, and pictures and video stand still.",
+        "focusHint": "Then click back into the program you write in: the text goes to the window in front.",
+        "back": "Back to the list",
+        "use": "Use this window",
+        "edges": {
+          "left": "Left edge",
+          "top": "Top edge",
+          "right": "Right edge",
+          "bottom": "Bottom edge"
+        }
+      },
+      "autoStills": {
+        "label": "Take pictures automatically",
+        "description": "**Saves a picture when the window shows something new and stands still again.** A page you scroll through gives one picture at the end, not one for every step.\n\n**Default:** Off.\n\nAt most 6 pictures a minute and 200 in a take. You can still take pictures yourself."
+      },
+      "recordVideo": {
+        "label": "Record a video file",
+        "description": "**Also records the window as a video file (MP4). The video has no sound.** What you say is in the sound recording of the take. Only the first window of a take is filmed.\n\n**Default:** Off.\n\nThis needs FFmpeg, a free program. Handy Tool looks for it on this PC and can download it. Without it, takes save pictures only."
+      },
+      "fps": {
+        "title": "Pictures per second",
+        "description": "**More pictures make movement smoother, but the file is larger and the processor has more to do.**\n\n**Default:** 5, enough for slides and documents. A change counts from the next video.",
+        "option": "{{fps}} per second"
+      },
+      "ffmpeg": {
+        "title": "FFmpeg",
+        "description": "**The free program that writes the video file.** Handy Tool uses the file you chose. Without one, or if it does not work, it looks in its own folder and in the usual places on this PC. It tests each with a few pictures.",
+        "line": {
+          "searching": "Looking for FFmpeg…",
+          "found": "FFmpeg {{version}} was found on this PC.",
+          "downloaded": "FFmpeg {{version}} is ready. Handy Tool downloaded it.",
+          "chosen": "FFmpeg {{version}} is ready. You chose this file.",
+          "missing": "FFmpeg is missing. Download it here, or choose the file if you already have it. Until then, takes save pictures only.",
+          "unusable": "This FFmpeg cannot write the video: it is too old, or it has no H.264 encoder that works. Takes save pictures only.",
+          "blocked": "Windows blocked FFmpeg, so no video is recorded. Takes still save pictures.",
+          "downloading": "Downloading FFmpeg…"
+        },
+        "problem": "Reason: {{error}}",
+        "problems": {
+          "not_started": "It could not be started.",
+          "no_answer": "It did not answer in time.",
+          "unsuitable": "It is not FFmpeg, it is too old, or it has no H.264 encoder that fits.",
+          "test_failed": "It could not write a test video.",
+          "network": "The connection to the server failed or was cut.",
+          "wrong_file": "The downloaded file is not the expected one and was deleted.",
+          "not_saved": "It could not be saved or unpacked. Is there enough room on the disk?",
+          "already_downloading": "It is already being downloaded."
+        },
+        "about": "The download is FFmpeg 9.1 for Windows, {{size}} MB, from GitHub (FFmpeg-Builds), under the LGPL license. Handy Tool checks it by its checksum (SHA-256) before it runs.",
+        "source": "Source",
+        "license": "License",
+        "download": "Download ({{size}} MB)",
+        "choose": "Choose a file…",
+        "chooseOther": "Choose another file…",
+        "automatic": "Use automatic search",
+        "fileType": "FFmpeg program",
+        "downloadFailed": "Could not download FFmpeg: {{error}}",
+        "notUsed": "This file is not used: it is not FFmpeg, or this version cannot write the video."
+      },
+      "describe": {
+        "title": "Describe pictures with",
+        "description": "**The model that describes a picture when you click Describe in History.** Handy Tool does not contain a vision model. It needs the API of a model that can read pictures: enter its address, and its key if it needs one, under Advanced settings › LLM providers.\n\n**Default:** None.\n\nNothing is sent until you click Describe. A description can take a minute or longer; you can go on working and recording.",
+        "none": "None",
+        "problems": {
+          "address": "No web address",
+          "kind": "Cannot be used for this",
+          "off": "Switched off"
+        },
+        "noneUsable": "No provider can be used for this yet. Switch one on or add one under LLM providers.",
+        "lost": "The chosen provider can no longer be used. Pick another one.",
+        "openProviders": "Open LLM providers",
+        "sentTo": "Pictures you have described are sent to {{host}}",
+        "staysHere": "Pictures you have described stay on this PC"
       }
     },
     "advanced": {
@@ -2160,7 +2286,57 @@
         "copiedShort": "Copied",
         "copyFailed": "Could not copy: {{error}}"
       },
-      "showMeHow": "Show me how"
+      "showMeHow": "Show me how",
+      "visual": {
+        "title": "Pictures and video",
+        "pictures": "Pictures: {{count}}",
+        "video": "Video",
+        "takenAt": "{{offset}} into the take, at {{time}}",
+        "videoStarts": "Starts {{offset}} into the take",
+        "noSound": "No sound",
+        "stoppedEarly": "Stopped early",
+        "stopped": {
+          "ffmpeg_ended": "FFmpeg ended during the take.",
+          "ffmpeg_behind": "FFmpeg took no pictures for a while.",
+          "ffmpeg_unfinished": "FFmpeg did not finish the file in time.",
+          "picture_size": "The size of the pictures did not fit the video.",
+          "disk_low": "The disk was almost full.",
+          "interrupted": "The recording of the video was interrupted."
+        },
+        "openLarge": "Open large",
+        "pictureAlt": "Picture taken {{offset}} into the take",
+        "previous": "Previous picture",
+        "next": "Next picture",
+        "position": "{{index}} of {{total}}",
+        "saveCopy": "Save a copy…",
+        "copySaved": "Copy saved",
+        "copyFailed": "Could not save the copy: {{error}}",
+        "deletePicture": "Delete this picture",
+        "deletePictureConfirm": "Delete this picture?",
+        "deleteVideo": "Delete the video",
+        "deleteVideoConfirm": "Delete the video of this take?",
+        "deleteAll": "Delete pictures and video",
+        "deleteAllConfirm": "Delete all pictures and the video of this take? Its text and sound stay.",
+        "deleteEverything": "Delete all pictures and videos",
+        "deleteEverythingConfirm": "Delete the pictures and videos of all takes ({{size}})? Texts and sound recordings stay.",
+        "deleteEntryConfirm": "Delete this recording, its text, its pictures and its video?",
+        "totalSize": "Pictures and videos use {{size}}",
+        "loadFailed": "Could not load the pictures: {{error}}",
+        "playFailed": "This video cannot be played here. Save a copy and open it in another player.",
+        "unattached": {
+          "title": "Without a recording",
+          "description": "Pictures and videos of takes that have no recording in History, for example because nothing was said.",
+          "deleteConfirm": "Delete the pictures and the video of this take?"
+        },
+        "describe": "Describe",
+        "describeAgain": "Describe again",
+        "describing": "Describing…",
+        "describeCancel": "Stop describing",
+        "describedBy": "Description by {{model}}",
+        "describeFailed": "Could not describe the picture: {{error}}",
+        "noProvider": "No provider is chosen for descriptions. Choose one in General › Video capture.",
+        "chooseProvider": "Choose a provider"
+      }
     },
     "debug": {
       "title": "Debug",
@@ -2492,6 +2668,44 @@
       "microphone": "Microphone",
       "systemAudio": "System audio",
       "both": "Mic + system audio"
+    },
+    "visual": {
+      "takePicture": "Take a picture",
+      "chooseWindow": "Choose a window to capture",
+      "capturing": "Capturing: {{app}}",
+      "saved": "Picture saved",
+      "settings": "Video capture settings…",
+      "message": {
+        "off": "Video capture is off",
+        "no_take": "No recording is running",
+        "paused": "The take is paused",
+        "crash_safe_off": "Video capture needs Crash-Safe Recording, which is off",
+        "crash_safe_next_take": "Crash-Safe Recording is on now. Video capture works from your next take.",
+        "unsupported": "This PC cannot capture a window. It needs Windows 10 version 1903 or newer.",
+        "minimized": "The window is minimized",
+        "window_gone": "The window is gone",
+        "cannot_capture": "This window cannot be captured",
+        "no_picture": "The window has not sent a picture yet",
+        "limit": "Limit reached: 300 pictures",
+        "auto_limit_minute": "Automatic pictures wait for a moment",
+        "auto_limit_take": "No more automatic pictures in this take",
+        "video_stopped": "The video stopped early",
+        "disk_low": "The disk is almost full: no more pictures or video",
+        "preview_expired": "The preview is too old. Choose the window again.",
+        "bad_area": "The marked area is too small",
+        "save_failed": "It could not be saved",
+        "delete_failed": "It could not be deleted",
+        "not_found": "It is no longer there",
+        "provider_unsuitable": "This provider cannot describe pictures",
+        "no_provider": "No provider is chosen for descriptions",
+        "picture_gone": "The picture is no longer there",
+        "unreachable": "The model's server does not answer. Is it running?",
+        "timeout": "The model took longer than 5 minutes",
+        "refused": "The model's server refused the picture. Can the model see pictures?",
+        "no_answer": "The model gave no answer that can be used",
+        "not_saved": "The description could not be saved",
+        "unknown": "Something went wrong"
+      }
     }
   },
   "flm": {
@@ -2848,6 +3062,22 @@
       "liveWhisperFinish": {
         "title": "Long Live takes finish at once",
         "description": "A long take with the live text box on (or in Live mode) and a Whisper model no longer waits for the whole recording to be transcribed again after you stop: its text is settled at pauses as you speak."
+      },
+      "pauseMusic": {
+        "title": "Music waits while you record",
+        "description": "Switch on Pause Music While Recording: music or a video that is playing pauses during a take from the microphone alone and continues one second after it ends. Only what was playing continues, and calling apps such as Teams are never touched. Windows only, off by default."
+      },
+      "videoCapture": {
+        "title": "Pictures and video of a window with your recording",
+        "description": "Switch on Capture a window while recording, choose a window and mark the area for a take. Take pictures with the camera button on the pill, with a shortcut, or automatically when the page has changed. A video file without sound is optional; it needs FFmpeg, which Handy finds on this PC or downloads when you click. Pictures and video stay in History until you delete them or their entry is removed. Windows only, off by default."
+      },
+      "describePictures": {
+        "title": "Have a picture described",
+        "description": "Click Describe at a picture in History, and a vision model you set up as a provider writes what the picture shows. Handy contains no such model. The settings show where your pictures go, and nothing is sent until you click."
+      },
+      "questionsWait": {
+        "title": "Handy waits for your answer",
+        "description": "Transcribe again, Transcribe again with speakers, and deleting in History or the speakers model now really wait until you say yes. Before, they started while the question was still open."
       }
     },
     "installed": "Installed"
