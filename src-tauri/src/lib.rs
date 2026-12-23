@@ -696,6 +696,7 @@ pub fn run(cli_args: CliArgs) {
         commands::visual::describe_visual_item,
         commands::visual::cancel_visual_description,
         commands::visual::check_ffmpeg,
+        commands::visual::leave_window_chooser,
         commands::visual::download_ffmpeg,
         commands::visual::cancel_ffmpeg_download,
         commands::audio::get_microphone_mode,

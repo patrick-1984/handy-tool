@@ -1483,6 +1483,7 @@
         "area": "Marked area: {{width}} × {{height}} pixels",
         "whole": "Whole window",
         "note": "Everything shown inside the marked area is captured for the whole take, also other tabs, chats and notifications that appear there. If the window changes its size, the marked area keeps its share of the window.",
+        "visibleHint": "Do not cover the window completely: browsers and some other programs then stop drawing, and pictures and video stand still.",
         "focusHint": "Then click back into the program you write in: the text goes to the window in front.",
         "back": "Back to the list",
         "use": "Use this window",

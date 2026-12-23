@@ -18,6 +18,7 @@ import { captureLine } from "./captureLine";
 import { CrashSafeNotice } from "./CrashSafeNotice";
 import { CropBox } from "./CropBox";
 import { cropPixels, FULL_CROP, isFull, minSize } from "./cropMath";
+import { useWindowChooser } from "./windowChooserStore";
 
 /**
  * Choose what is captured: a window from the list, then its preview with the
@@ -29,6 +30,7 @@ export const WindowChooserDialog: React.FC<{ onClose: () => void }> = ({
   const { t } = useTranslation();
   const { getSetting } = useSettings();
   const crashSafe = getSetting("crash_resilient_recording") ?? true;
+  const goesBack = useWindowChooser((s) => s.stood !== null);
 
   const [windows, setWindows] = useState<CaptureWindow[] | null>(null);
   /** The window whose preview is being taken. */
@@ -228,8 +230,13 @@ export const WindowChooserDialog: React.FC<{ onClose: () => void }> = ({
                   {t("settings.videoCapture.chooser.note")}
                 </p>
                 <p className="mt-1">
-                  {t("settings.videoCapture.chooser.focusHint")}
+                  {t("settings.videoCapture.chooser.visibleHint")}
                 </p>
+                {!goesBack && (
+                  <p className="mt-1">
+                    {t("settings.videoCapture.chooser.focusHint")}
+                  </p>
+                )}
               </Alert>
             </>
           ) : (

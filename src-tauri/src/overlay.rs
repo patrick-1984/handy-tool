@@ -100,6 +100,58 @@ pub fn restore_focus_after_pill() {
     }
 }
 
+/// How the main window stands: "shown", "hidden" or "minimized". Asks Windows, as
+/// [`main_window_in_front`] does.
+pub fn main_window_stands() -> &'static str {
+    #[cfg(windows)]
+    {
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindowVisible};
+        let main = HWND(MAIN_HWND.load(Ordering::Relaxed) as *mut core::ffi::c_void);
+        if unsafe { !IsWindowVisible(main).as_bool() } {
+            return "hidden";
+        }
+        if unsafe { IsIconic(main).as_bool() } {
+            return "minimized";
+        }
+    }
+    "shown"
+}
+
+/// Handy had taken the main window to the front for a question and has its answer:
+/// the window noted by [`note_focus_before_pill`] comes back to the front, or the
+/// take's text would land in Handy, and the main window goes back to how it stood
+/// (`stood`, from [`main_window_stands`]). Nothing moves when the user is already
+/// somewhere else.
+pub fn leave_main_window(app: &AppHandle, stood: &str) {
+    #[cfg(windows)]
+    {
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::UI::WindowsAndMessaging::{IsWindow, SetForegroundWindow};
+        if !main_window_in_front() {
+            return;
+        }
+        let noted = HWND(FOCUS_BEFORE_PILL.load(Ordering::Relaxed) as *mut core::ffi::c_void);
+        // First: once the main window is hidden, Windows no longer lets Handy do it.
+        if unsafe { IsWindow(Some(noted)).as_bool() && !SetForegroundWindow(noted).as_bool() } {
+            log::warn!("The window that was in front could not be brought back");
+        }
+        let Some(main) = app.get_webview_window("main") else {
+            return;
+        };
+        let done = match stood {
+            "hidden" => main.hide(),
+            "minimized" => main.minimize(),
+            _ => Ok(()),
+        };
+        if let Err(e) = done {
+            log::warn!("The main window could not be put back: {e}");
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = (app, stood);
+}
+
 /// The rule behind [`restore_focus_after_pill`], kept pure for testing.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn should_restore_focus(noted: isize, ours_in_front: bool, noted_alive: bool) -> bool {

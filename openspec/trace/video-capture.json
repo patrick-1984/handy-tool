@@ -123,7 +123,7 @@
     "id": "VCAP-021",
     "risk": "P1",
     "file": "src-tauri/src/visual/mod.rs",
-    "anchor": "let _ = app.emit_to(\"main\", \"visual-choose-window\", ());",
+    "anchor": "let _ = app.emit_to(\"main\", \"visual-choose-window\", stood);",
     "test": "src-tauri/src/visual/session.rs::a_pin_without_a_window_asks_for_one_and_without_a_take_does_nothing",
     "proof": "unit-test"
   },
@@ -276,6 +276,14 @@
     "risk": "P2",
     "file": "src/overlay/RecordingOverlay.tsx",
     "anchor": "onContextMenu={onMenu(cameraMenu)}",
+    "test": "",
+    "proof": "desktop-observer"
+  },
+  {
+    "id": "VCAP-037",
+    "risk": "P1",
+    "file": "src-tauri/src/overlay.rs",
+    "anchor": "pub fn leave_main_window(app: &AppHandle, stood: &str) {",
     "test": "",
     "proof": "desktop-observer"
   }

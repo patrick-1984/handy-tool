@@ -1217,6 +1217,7 @@
         "area": "Área marcada: {{width}} × {{height}} píxeles",
         "whole": "Toda la ventana",
         "note": "Todo lo que se vea dentro del área marcada se captura durante toda la grabación, también otras pestañas, chats y notificaciones que aparezcan ahí. Si la ventana cambia de tamaño, el área marcada conserva su proporción de la ventana.",
+        "visibleHint": "No tapes la ventana por completo: los navegadores y algunos otros programas dejan entonces de dibujar, y las imágenes y el video se quedan parados.",
         "focusHint": "Después vuelve a hacer clic en el programa donde escribes: el texto va a la ventana que está delante.",
         "back": "Volver a la lista",
         "use": "Usar esta ventana",

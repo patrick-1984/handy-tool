@@ -1217,6 +1217,7 @@
         "area": "Označená oblast: {{width}} × {{height}} pixelů",
         "whole": "Celé okno",
         "note": "Vše, co je v označené oblasti vidět, se zachytává po celou dobu nahrávání, i jiné karty, chaty a oznámení, které se tam objeví. Když okno změní velikost, označená oblast si zachová svůj podíl okna.",
+        "visibleHint": "Nezakrývejte okno úplně: prohlížeče a některé další programy pak přestanou kreslit a obrázky i video se zastaví.",
         "focusHint": "Potom klikněte zpět do programu, ve kterém píšete: text jde do okna v popředí.",
         "back": "Zpět na seznam",
         "use": "Použít toto okno",

@@ -2884,7 +2884,9 @@ it, also other tabs, chats and notifications. Windows shows its yellow border ar
 while it is captured. The list offers windows only, never a monitor or the whole desktop, and leaves
 Handy's own out; a minimized one has to be restored first. When the window is closed, or when you
 choose **Stop capturing**, capture ends and the sound recording goes on; no other window takes its
-place. If Windows refuses a window, Handy says so and records sound as usual. The text is
+place. Keep at least part of the window visible: browsers and some other programs stop drawing while
+they are covered completely, and pictures and video then stand still. If Windows refuses a window,
+Handy says so and records sound as usual. The text is
 transcribed and delivered as without it.
 **Where.** `General › Video capture › Capture a window while recording = On` and
 `General › Video capture › Window`; during a take also the camera button on the recording
@@ -2903,7 +2905,8 @@ tool breaks the sentence you are in the middle of.
 **What Handy does.** The camera button on the recording overlay, or the **Take a Picture** shortcut,
 saves one picture of the marked area with its time, and the keyboard focus stays where it is. The
 overlay says that it was saved, or why it was not, for example because the window is minimized or
-the take is paused. Without a chosen window it opens the window list. The shortcut has no keys until
+the take is paused. Without a chosen window it opens the window list and, once you have chosen,
+brings you back to the window you were in. The shortcut has no keys until
 you set them, and it belongs to other programs while no take is running. Shortcut Keeper does not
 keep it, so inside a Remote Desktop session use the camera button. A right-click on that button
 offers **Stop capturing**, the settings and the shortcut.

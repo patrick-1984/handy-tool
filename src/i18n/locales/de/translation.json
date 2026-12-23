@@ -1217,6 +1217,7 @@
         "area": "Markierter Bereich: {{width}} × {{height}} Pixel",
         "whole": "Ganzes Fenster",
         "note": "Alles, was im markierten Bereich zu sehen ist, wird während der ganzen Aufnahme erfasst, auch andere Tabs, Chats und Benachrichtigungen, die dort erscheinen. Ändert das Fenster seine Größe, behält der markierte Bereich seinen Anteil am Fenster.",
+        "visibleHint": "Verdecke das Fenster nicht vollständig: Browser und manche andere Programme zeichnen dann nicht weiter, und Bilder und Video bleiben stehen.",
         "focusHint": "Klicke danach zurück in das Programm, in dem du schreibst: Der Text geht an das Fenster im Vordergrund.",
         "back": "Zurück zur Liste",
         "use": "Dieses Fenster verwenden",

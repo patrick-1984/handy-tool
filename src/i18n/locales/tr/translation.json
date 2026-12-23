@@ -1217,6 +1217,7 @@
         "area": "İşaretli alan: {{width}} × {{height}} piksel",
         "whole": "Pencerenin tamamı",
         "note": "İşaretli alanda görünen her şey kayıt boyunca yakalanır; orada beliren başka sekmeler, sohbetler ve bildirimler de buna dahildir. Pencerenin boyutu değişirse işaretli alan penceredeki payını korur.",
+        "visibleHint": "Pencereyi tamamen örtmeyin: tarayıcılar ve bazı başka programlar o zaman çizmeyi bırakır, görüntüler ve video donup kalır.",
         "focusHint": "Ardından yazdığınız programa yeniden tıklayın: metin öndeki pencereye gider.",
         "back": "Listeye dön",
         "use": "Bu pencereyi kullan",

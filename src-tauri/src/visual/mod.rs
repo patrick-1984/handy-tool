@@ -251,8 +251,11 @@ pub fn pin(app: &AppHandle, asked: Instant) -> PinResult {
         .recv_timeout(PIN_LIMIT)
         .unwrap_or_else(|_| PinResult::refused("no_picture"));
     if result.outcome == "choose_window" {
+        // Where to go back to when the window is chosen: `leave_window_chooser`.
+        let stood = crate::overlay::main_window_stands();
+        crate::overlay::note_focus_before_pill();
         crate::show_main_window(app);
-        let _ = app.emit_to("main", "visual-choose-window", ());
+        let _ = app.emit_to("main", "visual-choose-window", stood);
     }
     result
 }

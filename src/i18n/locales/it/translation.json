@@ -1217,6 +1217,7 @@
         "area": "Area segnata: {{width}} × {{height}} pixel",
         "whole": "Tutta la finestra",
         "note": "Tutto ciò che appare nell'area segnata viene catturato per l'intera registrazione, anche altre schede, chat e notifiche che compaiono lì. Se la finestra cambia dimensione, l'area segnata mantiene la sua parte della finestra.",
+        "visibleHint": "Non coprire del tutto la finestra: i browser e alcuni altri programmi smettono allora di disegnare, e immagini e video restano fermi.",
         "focusHint": "Poi fai di nuovo clic nel programma in cui scrivi: il testo va alla finestra in primo piano.",
         "back": "Torna all'elenco",
         "use": "Usa questa finestra",

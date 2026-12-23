@@ -6,14 +6,16 @@ import { WindowChooserDialog } from "./WindowChooserDialog";
 /** Shows the window chooser over any page. The backend asks for it when a
  *  picture is to be taken and no window was chosen. */
 export const WindowChooserHost: React.FC = () => {
-  const { open, show, hide } = useWindowChooser();
+  const { open, showForPin, hide } = useWindowChooser();
 
   useEffect(() => {
-    const unlisten = listen("visual-choose-window", show);
+    const unlisten = listen<string>("visual-choose-window", (event) =>
+      showForPin(event.payload),
+    );
     return () => {
       void unlisten.then((f) => f());
     };
-  }, [show]);
+  }, [showForPin]);
 
   return open ? <WindowChooserDialog onClose={hide} /> : null;
 };

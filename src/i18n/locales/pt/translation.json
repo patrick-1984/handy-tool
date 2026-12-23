@@ -1217,6 +1217,7 @@
         "area": "Área marcada: {{width}} × {{height}} pixels",
         "whole": "Janela inteira",
         "note": "Tudo o que aparecer dentro da área marcada é capturado durante toda a gravação, também outras abas, conversas e notificações que surgirem ali. Se a janela mudar de tamanho, a área marcada mantém a sua parte da janela.",
+        "visibleHint": "Não cubra a janela por completo: os navegadores e alguns outros programas param então de desenhar, e as imagens e o vídeo ficam parados.",
         "focusHint": "Depois clique de novo no programa em que você escreve: o texto vai para a janela que está na frente.",
         "back": "Voltar à lista",
         "use": "Usar esta janela",

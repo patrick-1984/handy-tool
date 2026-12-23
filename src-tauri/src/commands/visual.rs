@@ -381,6 +381,14 @@ pub async fn check_ffmpeg(app: AppHandle) -> Result<FfmpegStatus, String> {
     off_thread(move || looked_for(&app)).await
 }
 
+/// The window chooser that a camera press had opened is closed: back to the window
+/// the user works in. `stood` came with the event that opened it.
+#[tauri::command]
+#[specta::specta]
+pub fn leave_window_chooser(app: AppHandle, stood: String) {
+    crate::overlay::leave_main_window(&app, &stood);
+}
+
 /// Only ever called by a click on Download.
 #[tauri::command]
 #[specta::specta]

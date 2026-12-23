@@ -83,7 +83,7 @@ Handy SHALL capture exactly one window that the user picked from a list and conf
 <!-- rule: VCAP-008 -->
 
 - **WHEN** the preview of a window is shown
-- **THEN** A note says that everything shown inside the marked area is captured for the whole take, also other tabs, chats and notifications that appear there, and that the marked area keeps its share of the window when the window changes its size.
+- **THEN** A note says that everything shown inside the marked area is captured for the whole take, also other tabs, chats and notifications that appear there, that the marked area keeps its share of the window when the window changes its size, and that browsers and some other programs stop drawing while their window is covered completely, so that pictures and video stand still.
 - **NEVER** The chooser says that only one tab, one document or one participant is captured.
 
 #### Scenario: Only the marked area is kept
@@ -161,6 +161,14 @@ The camera button on the pill and the Take a picture shortcut SHALL save one pic
 - **WHEN** the camera button on the pill is clicked while another program has the keyboard focus
 - **THEN** The picture is saved and that program still has the focus, so the take's text is delivered there as usual.
 - **NEVER** The click moves the focus to Handy.
+
+#### Scenario: After the choice the user is back where they were
+
+<!-- rule: VCAP-037 -->
+
+- **WHEN** the camera button or the Take a picture shortcut opened the window list during a take, and it is closed with Use this window, Cancel or Escape
+- **THEN** The window that was in front before is in front again and gets the take's text, and Handy's own window is hidden or minimised again if it was before.
+- **NEVER** Handy's window stays in front of the chosen one, or a window is moved while the user is already in another program.
 
 #### Scenario: A remote session swallows the shortcut
 

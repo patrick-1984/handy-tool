@@ -1217,6 +1217,7 @@
         "area": "Zone marquée : {{width}} × {{height}} pixels",
         "whole": "Toute la fenêtre",
         "note": "Tout ce qui s'affiche dans la zone marquée est capturé pendant toute la prise, y compris les autres onglets, discussions et notifications qui y apparaissent. Si la fenêtre change de taille, la zone marquée garde sa part de la fenêtre.",
+        "visibleHint": "Ne couvrez pas entièrement la fenêtre : les navigateurs et certains autres programmes cessent alors de dessiner, et les images et la vidéo restent figées.",
         "focusHint": "Cliquez ensuite de nouveau dans le programme où vous écrivez : le texte va à la fenêtre au premier plan.",
         "back": "Retour à la liste",
         "use": "Utiliser cette fenêtre",

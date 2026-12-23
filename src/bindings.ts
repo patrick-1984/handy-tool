@@ -3402,6 +3402,13 @@ export const commands = {
     }
   },
   /**
+   * The window chooser that a camera press had opened is closed: back to the window
+   * the user works in. `stood` came with the event that opened it.
+   */
+  async leaveWindowChooser(stood: string): Promise<void> {
+    await TAURI_INVOKE("leave_window_chooser", { stood });
+  },
+  /**
    * Only ever called by a click on Download.
    */
   async downloadFfmpeg(): Promise<Result<FfmpegStatus, string>> {

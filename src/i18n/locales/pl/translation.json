@@ -1217,6 +1217,7 @@
         "area": "Zaznaczony obszar: {{width}} × {{height}} pikseli",
         "whole": "Całe okno",
         "note": "Wszystko, co widać w zaznaczonym obszarze, jest przechwytywane przez całe nagranie, także inne karty, czaty i powiadomienia, które się tam pojawią. Gdy okno zmieni rozmiar, zaznaczony obszar zachowa swój udział w oknie.",
+        "visibleHint": "Nie zasłaniaj okna całkowicie: przeglądarki i niektóre inne programy przestają wtedy rysować, a obrazy i wideo stoją w miejscu.",
         "focusHint": "Potem kliknij z powrotem program, w którym piszesz: tekst trafia do okna na wierzchu.",
         "back": "Wróć do listy",
         "use": "Użyj tego okna",

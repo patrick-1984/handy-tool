@@ -1217,6 +1217,7 @@
         "area": "Vùng đánh dấu: {{width}} × {{height}} điểm ảnh",
         "whole": "Toàn bộ cửa sổ",
         "note": "Mọi thứ hiện trong vùng đánh dấu đều được ghi hình suốt bản ghi, kể cả các thẻ, cuộc trò chuyện và thông báo khác xuất hiện ở đó. Nếu cửa sổ đổi kích thước, vùng đánh dấu giữ nguyên tỷ lệ của nó trong cửa sổ.",
+        "visibleHint": "Đừng che kín cửa sổ: khi đó trình duyệt và một số chương trình khác ngừng vẽ, ảnh và video sẽ đứng yên.",
         "focusHint": "Sau đó hãy nhấp lại vào chương trình bạn đang viết: văn bản sẽ vào cửa sổ ở phía trước.",
         "back": "Quay lại danh sách",
         "use": "Dùng cửa sổ này",
