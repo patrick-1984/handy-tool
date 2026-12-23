@@ -1839,10 +1839,7 @@ mod tests {
         rig.preview(2);
         rig.fake
             .with(|w| w.refuses = Some(SourceError::Refused("E_ACCESSDENIED".into())));
-        assert_eq!(
-            rig.approve(2, CropRect::FULL),
-            Err("cannot_capture".into())
-        );
+        assert_eq!(rig.approve(2, CropRect::FULL), Err("cannot_capture".into()));
         assert_eq!(rig.status().state, "capturing");
         assert_eq!(rig.borders(), 1);
     }

@@ -85,7 +85,7 @@ fn endpoint(provider: &LlmProvider) -> Option<reqwest::Url> {
 
 /// Whether this provider can be asked about a picture. The kinds are those that
 /// `model_testing` asks by OpenAI's chat route.
-pub fn eligible(provider: &LlmProvider) -> bool {
+fn eligible(provider: &LlmProvider) -> bool {
     provider.enabled
         && matches!(
             provider.kind.as_str(),
@@ -253,7 +253,7 @@ async fn ask(
     silence: Duration,
 ) -> Result<String, Failure> {
     let url = endpoint(provider).ok_or(PROVIDER_UNSUITABLE)?;
-    // `builder` knows the proxy, but what is for this PC stays on it.
+    // `builder` uses the proxy, which must not get what is for this PC itself.
     let here = url.host_str().is_some_and(crate::net::is_loopback_host);
     let builder = if here { builder.no_proxy() } else { builder };
     let client = builder
@@ -650,7 +650,10 @@ mod tests {
     /// A whole answer, with the thinking before it and the count behind it.
     fn events(text: &str) -> String {
         let mut all = event(json!({"role": "assistant", "content": null}), Value::Null);
-        all += &event(json!({"reasoning_content": "I must not guess."}), Value::Null);
+        all += &event(
+            json!({"reasoning_content": "I must not guess."}),
+            Value::Null,
+        );
         for c in text.chars() {
             all += &piece(&c.to_string());
         }
