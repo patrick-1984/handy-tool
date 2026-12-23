@@ -600,14 +600,14 @@ impl Session {
             Ok(_) => note.linked = true,
             Err(e) => warn!("Video capture: could not link pictures to their take: {e}"),
         }
-        if note.closed {
+        if note.finished {
             self.outside.tell_updated();
         }
     }
 
-    /// History shows a note once the take is over. Its pictures do not wait for a
-    /// video that is still being closed; without pictures there is nothing to
-    /// show yet, and the store would take the folder for an empty one.
+    /// History shows a note once the take is over, and its video once that is
+    /// closed. The pictures do not wait for it; without pictures there is nothing
+    /// to show yet.
     fn close_when_done(&mut self, index: usize) {
         let Some(note) = self.notes.get_mut(index) else {
             return;
@@ -619,8 +619,13 @@ impl Session {
         if note.video_open && stored.is_none_or(|stored| stored.items.is_empty()) {
             return;
         }
-        note.closed = true;
-        if let Err(e) = self.store.close(&note.id) {
+        note.closed = !note.video_open;
+        let shown = if note.closed {
+            self.store.close(&note.id)
+        } else {
+            self.store.show(&note.id)
+        };
+        if let Err(e) = shown {
             warn!("Video capture: could not finish the pictures of a take: {e}");
         }
         self.outside.tell_updated();
@@ -1177,10 +1182,6 @@ impl Session {
                 discard(&self.store, &*self.outside, id);
             } else if let Err(e) = listed {
                 warn!("Video capture: the video of a take could not be listed: {e}");
-            }
-            // Shown already, with a video that seemed to be interrupted.
-            if note.closed {
-                self.outside.tell_updated();
             }
         }
         if let Some(index) = index {
@@ -2194,7 +2195,11 @@ mod tests {
             rig.ended(seq, TakeEnd::Stopped);
             rig.saved(seq, &format!("handy-{seq}.opus"));
             rig.finished(seq);
-            assert_eq!(rig.store.index().len(), 1);
+            let index = rig.store.index();
+            assert_eq!((index.len(), index[0].pictures), (1, 1));
+            // Not as interrupted either: it is still being closed.
+            assert!(!index[0].has_video);
+            assert_eq!(rig.note(seq).unwrap().video, None);
         }
         assert_eq!(rig.shared.videos.load(Ordering::SeqCst), 2);
         let updated = rig.fake.with(|w| w.updated);

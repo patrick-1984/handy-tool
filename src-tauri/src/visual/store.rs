@@ -192,7 +192,8 @@ impl Store {
     }
 
     /// What is known about the video. Called when it starts, as not complete, and
-    /// again when it is closed: after a crash the first call still tells the rest.
+    /// again when it is closed, as complete or with a reason: until then it is not
+    /// shown, and after a crash the first call still tells the rest.
     pub fn set_video(&self, note: &str, video: VisualVideo) -> io::Result<()> {
         let _lock = lock();
         let (dir, mut manifest) = self.open(note)?;
@@ -219,6 +220,15 @@ impl Store {
             }
         }
         Ok(false)
+    }
+
+    /// The take is over, but its video is still being closed: its pictures are
+    /// shown already. `close` follows.
+    pub fn show(&self, note: &str) -> io::Result<()> {
+        let _lock = lock();
+        let (dir, mut manifest) = self.open(note)?;
+        manifest.closed = true;
+        write_manifest(&dir, &manifest)
     }
 
     /// The take is over and its video, if any, is closed. A note with nothing in
@@ -404,6 +414,11 @@ impl Store {
         let _lock = lock();
         let (dir, manifest) = self.open(id).ok()?;
         let mut manifest = present(&dir, manifest);
+        // Without an end it is still being written or closed. If Handy was ended
+        // meanwhile, the next start gives it one (`finish`).
+        manifest.video = manifest
+            .video
+            .filter(|v| v.complete || v.stopped_reason.is_some());
         let mut bytes = 0u64;
         let files = manifest.items.iter_mut().map(|i| (&i.file, &mut i.path));
         let video = manifest.video.iter_mut().map(|v| (&v.file, &mut v.path));
@@ -751,6 +766,15 @@ mod tests {
         }
     }
 
+    /// A take with one picture whose video is still open.
+    fn filmed(disk: &Disk) -> String {
+        let note = disk.store.begin(TS, None).unwrap();
+        disk.store.save_picture(&note, "pin", &frame(1), 0).unwrap();
+        disk.store.set_video(&note, video(false)).unwrap();
+        disk.film(&note);
+        note
+    }
+
     fn pixels(path: &str) -> (u32, u32, Vec<u8>) {
         let file = io::BufReader::new(fs::File::open(path).unwrap());
         let mut reader = png::Decoder::new(file).read_info().unwrap();
@@ -942,6 +966,54 @@ mod tests {
             assert_eq!(film.stopped_reason.as_deref(), Some(INTERRUPTED));
             assert!(disk.store.index()[0].has_video);
         }
+    }
+
+    // VN-002
+    #[test]
+    fn a_video_that_is_still_being_closed_is_not_shown_but_the_pictures_are() {
+        let disk = Disk::new();
+        let store = &disk.store;
+        let note = filmed(&disk);
+        store.show(&note).unwrap();
+        let index = store.index();
+        assert_eq!((index.len(), index[0].pictures), (1, 1));
+        assert!(!index[0].has_video);
+        let shown = store.note(&note).unwrap();
+        let picture = fs::metadata(&shown.items[0].path).unwrap().len();
+        assert_eq!((shown.video, shown.bytes), (None, picture));
+
+        // The only picture is deleted meanwhile: the video still comes.
+        store.delete_item(&note, 1).unwrap();
+        assert_eq!(store.index(), []);
+        store.set_video(&note, video(true)).unwrap();
+        store.close(&note).unwrap();
+        let index = store.index();
+        assert_eq!((index[0].pictures, index[0].has_video), (0, true));
+        assert!(store.note(&note).unwrap().video.unwrap().complete);
+    }
+
+    // VN-018, VCAP-033
+    #[test]
+    fn ended_while_the_video_is_being_closed_it_is_shown_as_interrupted() {
+        let interrupted = Cell::new(0);
+        at_every_step(
+            filmed,
+            |store, note| {
+                store.show(note)?;
+                store.set_video(note, video(true))?;
+                store.close(note)
+            },
+            |disk, note, _, done| {
+                let note = disk.store.note(note).unwrap();
+                assert_eq!(note.items.len(), 1);
+                let film = note.video.unwrap();
+                assert!(film.complete || !done);
+                let reason = (!film.complete).then_some(INTERRUPTED);
+                assert_eq!(film.stopped_reason.as_deref(), reason);
+                interrupted.set(interrupted.get() + u32::from(!film.complete));
+            },
+        );
+        assert!(interrupted.get() > 0);
     }
 
     // VN-007
