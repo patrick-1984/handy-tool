@@ -1002,14 +1002,16 @@ mod tests {
             let out = dir.path().join("video.mp4");
             let mut writer = VideoWriter::start(&program, ENCODER, 1920, 1080, 15, &out).unwrap();
             let started = Instant::now();
-            let (mut slowest, mut behind) = (Duration::ZERO, 0);
+            let (mut slowest, mut slow, mut behind) = (Duration::ZERO, 0, 0);
             for tick in 1..=300u64 {
                 let due = Duration::from_millis((tick * 1000).div_ceil(15));
                 thread::sleep(due.saturating_sub(started.elapsed()));
                 let canvas = &canvases[tick as usize % canvases.len()];
                 let asked = Instant::now();
                 writer.tick(canvas, due.as_millis() as u64).unwrap();
-                slowest = slowest.max(asked.elapsed());
+                let took = asked.elapsed();
+                slowest = slowest.max(took);
+                slow += u32::from(took >= Duration::from_millis(20));
                 // The start of FFmpeg is not counted.
                 if tick > 30 {
                     behind = behind.max(tick - writer.frames());
@@ -1021,13 +1023,15 @@ mod tests {
                 (VideoEnd::Complete, 300)
             );
             eprintln!(
-                "1920x1080: slowest tick {slowest:?}, at most {behind} pictures behind, \
-                 closed in {:?}",
+                "1920x1080: slowest tick {slowest:?}, {slow} slow, at most {behind} pictures \
+                 behind, closed in {:?}",
                 closing.elapsed()
             );
             assert_eq!(read(&program, &out).0, 300);
             assert!(behind <= 15, "{behind} pictures behind");
-            assert!(slowest < Duration::from_millis(20), "{slowest:?}");
+            // A busy test machine may hold up single ticks. A writer that waited for
+            // FFmpeg would hold up many.
+            assert!(slow <= 3, "{slow} slow ticks, the slowest {slowest:?}");
         }
     }
 }
