@@ -2673,7 +2673,7 @@
         "auto_limit_minute": "Automatische Bilder warten kurz",
         "auto_limit_take": "Keine automatischen Bilder mehr in dieser Aufnahme",
         "video_stopped": "Das Video wurde vorzeitig beendet",
-        "disk_low": "Der Datenträger ist fast voll: Das Video ist beendet",
+        "disk_low": "Der Datenträger ist fast voll: keine weiteren Bilder und kein Video mehr",
         "preview_expired": "Die Vorschau ist zu alt. Wähle das Fenster noch einmal.",
         "bad_area": "Der markierte Bereich ist zu klein",
         "save_failed": "Speichern nicht möglich",

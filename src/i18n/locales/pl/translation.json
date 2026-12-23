@@ -2673,7 +2673,7 @@
         "auto_limit_minute": "Automatyczne obrazy chwilę czekają",
         "auto_limit_take": "W tym nagraniu nie będzie więcej automatycznych obrazów",
         "video_stopped": "Wideo zakończyło się przed czasem",
-        "disk_low": "Dysk jest prawie pełny: wideo zakończone",
+        "disk_low": "Dysk jest prawie pełny: nie będzie więcej obrazów ani wideo",
         "preview_expired": "Podgląd jest za stary. Wybierz okno jeszcze raz.",
         "bad_area": "Zaznaczony obszar jest za mały",
         "save_failed": "Nie udało się zapisać",

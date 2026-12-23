@@ -2673,7 +2673,7 @@
         "auto_limit_minute": "Otomatik görüntüler biraz bekliyor",
         "auto_limit_take": "Bu kayıtta artık otomatik görüntü alınmayacak",
         "video_stopped": "Video erken sona erdi",
-        "disk_low": "Disk neredeyse dolu: video sona erdi",
+        "disk_low": "Disk neredeyse dolu: artık görüntü ve video kaydedilmeyecek",
         "preview_expired": "Önizleme çok eski. Pencereyi yeniden seçin.",
         "bad_area": "İşaretli alan çok küçük",
         "save_failed": "Kaydedilemedi",

@@ -2689,7 +2689,7 @@
         "auto_limit_minute": "Automatic pictures wait for a moment",
         "auto_limit_take": "No more automatic pictures in this take",
         "video_stopped": "The video stopped early",
-        "disk_low": "The disk is almost full: the video has ended",
+        "disk_low": "The disk is almost full: no more pictures or video",
         "preview_expired": "The preview is too old. Choose the window again.",
         "bad_area": "The marked area is too small",
         "save_failed": "It could not be saved",

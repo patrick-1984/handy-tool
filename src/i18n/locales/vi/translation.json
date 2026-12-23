@@ -2673,7 +2673,7 @@
         "auto_limit_minute": "Ảnh tự động chờ một lát",
         "auto_limit_take": "Bản ghi này sẽ không có thêm ảnh tự động",
         "video_stopped": "Video đã kết thúc sớm",
-        "disk_low": "Ổ đĩa gần đầy: video đã kết thúc",
+        "disk_low": "Ổ đĩa gần đầy: sẽ không có thêm ảnh hay video",
         "preview_expired": "Ảnh xem trước đã quá cũ. Hãy chọn lại cửa sổ.",
         "bad_area": "Vùng đánh dấu quá nhỏ",
         "save_failed": "Không thể lưu",

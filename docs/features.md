@@ -2932,8 +2932,8 @@ and Scoop, and tests it with a few pictures. If none is found, **Download** fetc
 fixed build (FFmpeg 9.1 for Windows, about 83 MB, from the FFmpeg-Builds project on GitHub, under the
 LGPL license), and Handy checks its SHA-256 before it unpacks or runs it. Nothing is downloaded
 without that click. If FFmpeg is missing or blocked, takes save pictures only. If it stops or falls
-behind, or less than 1 GB is free on the disk, the video ends there, marked **Stopped early**, and
-sound and pictures go on.
+behind, the video ends there, marked **Stopped early**, and sound and pictures go on. With less than
+1 GB free on the disk the video ends as well and no more pictures are saved; the sound goes on.
 **Where.** `General › Video capture › Record a video file = On`,
 `General › Video capture › FFmpeg` and `General › Video capture › Pictures per second`
 _{Windows only}_.

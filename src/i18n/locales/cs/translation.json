@@ -2673,7 +2673,7 @@
         "auto_limit_minute": "Automatické obrázky chvíli čekají",
         "auto_limit_take": "V této nahrávce už nebudou další automatické obrázky",
         "video_stopped": "Video skončilo předčasně",
-        "disk_low": "Disk je téměř plný: video skončilo",
+        "disk_low": "Disk je téměř plný: další obrázky ani video už nebudou",
         "preview_expired": "Náhled je příliš starý. Vyberte okno znovu.",
         "bad_area": "Označená oblast je příliš malá",
         "save_failed": "Nepodařilo se uložit",

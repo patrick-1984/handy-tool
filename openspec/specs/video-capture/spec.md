@@ -294,9 +294,9 @@ With Record a video file on, Handy SHALL write one MP4 file per take of the firs
 
 <!-- rule: VCAP-034 -->
 
-- **WHEN** less than 1 GB is free on the drive of Handy's data while a video is recorded
-- **THEN** The video is closed and marked as stopped early, and sound and pictures go on.
-- **NEVER** A video fills the drive until the sound recording cannot be written.
+- **WHEN** less than 1 GB is free on the drive of Handy's data while a video is recorded or a picture is due
+- **THEN** The video is closed and marked as stopped early, no more pictures are saved until there is room again, the pill says why, and the sound recording goes on.
+- **NEVER** A video or pictures fill the drive until the sound recording cannot be written.
 
 #### Scenario: An update waits for a video that is being closed
 

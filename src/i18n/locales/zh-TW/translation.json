@@ -2673,7 +2673,7 @@
         "auto_limit_minute": "自動擷圖稍等片刻",
         "auto_limit_take": "本次錄音不再自動擷圖",
         "video_stopped": "影片提前結束",
-        "disk_low": "磁碟幾乎已滿：影片已結束",
+        "disk_low": "磁碟幾乎已滿：不再儲存圖片和影片",
         "preview_expired": "預覽已過期。請重新選擇視窗。",
         "bad_area": "標出的區域太小",
         "save_failed": "無法儲存",

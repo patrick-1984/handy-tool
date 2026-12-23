@@ -1009,8 +1009,9 @@ impl Session {
                 match self.save_picture("auto", &frame, now) {
                     Err(message) => self.message = Some(message),
                     Ok(()) => {
-                        self.message
-                            .take_if(|m| matches!(*m, "auto_limit_minute" | "save_failed"));
+                        self.message.take_if(|m| {
+                            matches!(*m, "auto_limit_minute" | "save_failed" | "disk_low")
+                        });
                     }
                 }
                 if let Some(capture) = &mut self.capture {
@@ -1021,6 +1022,10 @@ impl Session {
     }
 
     fn save_picture(&mut self, kind: &str, frame: &Frame, at: Instant) -> Result<(), &'static str> {
+        // The sound of the take needs the rest of the drive.
+        if self.outside.free_bytes() < LEAST_FREE_BYTES {
+            return Err("disk_low");
+        }
         let note = self.note().ok_or("save_failed")?;
         let take = self.take.as_mut().ok_or("no_take")?;
         if let Err(e) = self.store.save_picture(&note, kind, frame, take.ms(at)) {
@@ -1308,7 +1313,7 @@ fn not_crash_safe(outside: &dyn Outside) -> &'static str {
 }
 
 /// Reasons of a refused pin that the pill shows.
-const PIN_MESSAGES: [&str; 9] = [
+const PIN_MESSAGES: [&str; 10] = [
     "crash_safe_off",
     "crash_safe_next_take",
     "window_gone",
@@ -1317,6 +1322,7 @@ const PIN_MESSAGES: [&str; 9] = [
     "minimized",
     "limit",
     "no_picture",
+    "disk_low",
     "save_failed",
 ];
 
@@ -2546,7 +2552,7 @@ mod tests {
 
     // rule: VCAP-034
     #[test]
-    fn less_than_1_gb_free_closes_the_video_and_nothing_else() {
+    fn less_than_1_gb_free_ends_video_and_pictures_and_not_the_take() {
         let mut rig = Rig::with_video();
         rig.choose(1).unwrap();
         rig.begin(1);
@@ -2554,18 +2560,24 @@ mod tests {
         rig.fake.with(|w| w.free = LEAST_FREE_BYTES - 1);
         rig.pass(DISK_EVERY.as_millis() as u64 + 1_000);
         assert_eq!(rig.message().as_deref(), Some("disk_low"));
-        assert_eq!(rig.pin(), "saved");
+        assert_eq!(rig.pin(), "disk_low");
+        assert_eq!(rig.message().as_deref(), Some("disk_low"));
         rig.stop(1);
+        assert!(rig.pictures(1).is_empty());
         let video = rig.note(1).unwrap().video.unwrap();
         assert_eq!(video.stopped_reason.as_deref(), Some("disk_low"));
 
-        // Nor does one start.
+        // Nor does one start. Pictures go on when there is room again.
         rig.choose(1).unwrap();
         rig.begin(2);
         rig.pass(3_000);
         assert_eq!(rig.message().as_deref(), Some("disk_low"));
+        assert_eq!(rig.pin(), "disk_low");
+        rig.fake.with(|w| w.free = LEAST_FREE_BYTES);
+        rig.pass(3_000);
         assert_eq!(rig.pin(), "saved");
         rig.stop(2);
+        assert_eq!(rig.pictures(2).len(), 1);
         assert_eq!(rig.fake.with(|w| w.videos.len()), 1);
         assert_eq!(rig.note(2).unwrap().video, None);
     }

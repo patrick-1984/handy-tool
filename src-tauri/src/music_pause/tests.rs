@@ -703,6 +703,25 @@ fn a_player_that_starts_late_does_not_play_through_the_next_take() {
     assert_eq!(desk.pc.player(SPOTIFY).is, Is::Playing);
 }
 
+// MUS-019: the second take ends before Handy comes to the player.
+#[test]
+fn a_player_that_starts_late_is_not_forgotten_by_a_take_that_ends_at_once() {
+    let mut desk = Desk::new(&[(SPOTIFY, Is::Playing)]);
+    desk.pc.player(SPOTIFY).starts_after = Some(Duration::from_millis(700));
+    desk.take(|_| {});
+    desk.until(6200);
+    desk.take_starts(2, MIC);
+    // It lists the players and asks none yet.
+    assert!(desk.hold.step(&mut desk.pc));
+    desk.take_ends(2, TakeEnd::Stopped);
+    desk.take_starts(3, MIC);
+    desk.until(20_000);
+    assert_eq!(desk.pc.player(SPOTIFY).is, Is::Paused);
+    desk.take_ends(3, TakeEnd::Stopped);
+    desk.until(40_000);
+    assert_eq!(desk.pc.player(SPOTIFY).is, Is::Playing);
+}
+
 // MUS-021
 #[test]
 fn a_player_that_starts_late_may_play_in_a_take_that_pauses_nothing() {

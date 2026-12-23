@@ -20,6 +20,7 @@
 
 use super::frame::{CropRect, Frame, byte_len};
 use super::source::{CaptureWindow, SourceError, WindowSource};
+use std::cell::Cell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -67,6 +68,9 @@ const RESTARTS_APART: Duration = Duration::from_secs(1);
 /// At most 20 pictures a second (counted in 100 nanoseconds). A video takes 15
 /// at most; a film in a large window would be copied at the rate of the screen.
 const PICTURES_APART: TimeSpan = TimeSpan { Duration: 500_000 };
+/// Some programs hide their window for a moment, and that must not end the video of
+/// a take. Less than a second, so that the second look at the window ends it.
+const HIDDEN_FOR: Duration = Duration::from_millis(900);
 const LIST_IDS_LAST: Duration = Duration::from_secs(15 * 60);
 const PREVIEW_WAIT: Duration = Duration::from_secs(2);
 /// The same during a take, where the video waits: a later picture is no loss.
@@ -102,7 +106,11 @@ impl Target {
     /// One that its program only hides, as on closing to the tray, is gone for
     /// the user: Windows sends no more pictures of it. A minimised one is visible.
     fn alive(self) -> bool {
-        unsafe { IsWindowVisible(self.hwnd()).as_bool() && owner(self.hwnd()) == self.pid }
+        unsafe { IsWindowVisible(self.hwnd()).as_bool() && self.exists() }
+    }
+
+    fn exists(self) -> bool {
+        owner(self.hwnd()) == self.pid
     }
 
     fn minimized(self) -> bool {
@@ -461,6 +469,8 @@ struct Capture {
     began: Instant,
     /// The size of the window since it no longer fits into the buffers.
     outgrown: Option<SizeInt32>,
+    /// Since when the window was seen hidden.
+    hidden: Cell<Option<Instant>>,
 }
 
 impl Drop for Capture {
@@ -498,6 +508,7 @@ impl Capture {
             pictures: None,
             began: Instant::now(),
             outgrown: None,
+            hidden: Cell::new(None),
         };
         capture.begin(size)?;
         Ok(capture)
@@ -592,12 +603,23 @@ impl WindowSource for Capture {
         }
         match arrived {
             Some(arrived) => self.read(&arrived, crop),
-            None => Ok(None),
+            None => {
+                // Nothing new comes from a driver that was reset, and that must not
+                // pass for a window that stands still.
+                unsafe { self.graphics.device.GetDeviceRemovedReason()? };
+                Ok(None)
+            }
         }
     }
 
     fn alive(&self) -> bool {
-        self.target.alive()
+        if self.target.alive() {
+            self.hidden.set(None);
+            return true;
+        }
+        let since = self.hidden.get().unwrap_or_else(Instant::now);
+        self.hidden.set(Some(since));
+        self.target.exists() && since.elapsed() < HIDDEN_FOR
     }
 
     fn minimized(&self) -> bool {
@@ -1001,6 +1023,8 @@ mod tests {
         assert!(only(&frame, BLUE) && !capture.minimized());
 
         window.show(SW_HIDE);
+        assert!(capture.alive(), "hidden for a moment");
+        std::thread::sleep(HIDDEN_FOR);
         assert!(!capture.alive());
         window.show(SW_SHOWNOACTIVATE);
         assert!(capture.alive());

@@ -162,6 +162,16 @@ impl<I> Hold<I> {
         }
     }
 
+    /// Nothing more is paused for this take. A player that is about to start because
+    /// Handy asked for it stays held, or it would play into the next one.
+    fn stop_pausing(&mut self) {
+        let starting = self
+            .to_pause
+            .drain(..)
+            .filter(|held| held.asked_at.is_some());
+        self.held.extend(starting);
+    }
+
     /// `wanted` is asked at the start of a take only, which settles it for the take.
     fn hear(&mut self, event: TakeEvent, wanted: impl Fn(Option<Legs>) -> bool) {
         match event {
@@ -172,7 +182,7 @@ impl<I> Hold<I> {
                 // What the last take paused stays paused until this one has ended.
                 self.resume_at = None;
                 self.held.append(&mut self.again);
-                self.to_pause.clear();
+                self.stop_pausing();
                 self.list = wanted(legs);
                 if self.list {
                     self.levels.end_rises(at + QUIET_AFTER);
@@ -185,7 +195,7 @@ impl<I> Hold<I> {
             TakeEvent::Ended { key, at, .. } if self.take == Some(key) => {
                 self.take = None;
                 self.list = false;
-                self.to_pause.clear();
+                self.stop_pausing();
                 self.log_paused();
                 self.ended_at = Some(at);
                 self.resume_at = Some(at + RESUME_DELAY);

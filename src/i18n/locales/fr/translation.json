@@ -2673,7 +2673,7 @@
         "auto_limit_minute": "Les images automatiques attendent un instant",
         "auto_limit_take": "Plus d'images automatiques dans cette prise",
         "video_stopped": "La vidéo s'est arrêtée avant la fin",
-        "disk_low": "Le disque est presque plein : la vidéo est terminée",
+        "disk_low": "Le disque est presque plein : plus d'images ni de vidéo",
         "preview_expired": "L'aperçu est trop ancien. Choisissez de nouveau la fenêtre.",
         "bad_area": "La zone marquée est trop petite",
         "save_failed": "Enregistrement impossible",
