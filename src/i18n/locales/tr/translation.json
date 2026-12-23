@@ -1178,7 +1178,7 @@
       "title": "Video yakalama",
       "enabled": {
         "label": "Kayıt sırasında bir pencereyi yakala",
-        "description": "**Bir pencerenin görüntülerini, isterseniz videosunu da kaydınızla birlikte saklar.** Pencereyi listeden seçer, önizlemesini görür ve gereken bölümü işaretlersiniz.\n\n**Varsayılan:** Kapalı.\n\nHer seçim tek bir kayıt için geçerlidir. Yakalama sırasında Windows pencerenin çevresinde sarı bir çerçeve gösterir. Görüntüler ve video, siz silene kadar bu bilgisayarda, Geçmiş sayfasında kalır. Bir görüntü, yalnızca başka bir bilgisayardaki bir modele açıklattığınızda bu bilgisayardan çıkar."
+        "description": "**Bir pencerenin görüntülerini, isterseniz videosunu da kaydınızla birlikte saklar.** Pencereyi listeden seçer, önizlemesini görür ve gereken bölümü işaretlersiniz.\n\n**Varsayılan:** Kapalı.\n\nHer seçim tek bir kayıt için geçerlidir. Yakalama sırasında Windows pencerenin çevresinde sarı bir çerçeve gösterir. Görüntüler ve video, siz silene veya Geçmiş'teki kayıtları kaldırılana kadar bu bilgisayarda, Geçmiş sayfasında kalır. Bir görüntü, yalnızca başka bir bilgisayardaki bir modele açıklattığınızda bu bilgisayardan çıkar."
       },
       "crashSafe": {
         "text": "Video yakalama için “Çökmeye Dayanıklı Kayıt” gerekir; şu anda kapalı.",
@@ -1216,7 +1216,7 @@
         "previewAlt": "{{title}} penceresinin önizlemesi",
         "area": "İşaretli alan: {{width}} × {{height}} piksel",
         "whole": "Pencerenin tamamı",
-        "note": "İşaretli alanda görünen her şey kayıt boyunca yakalanır; orada beliren başka sekmeler, sohbetler ve bildirimler de buna dahildir.",
+        "note": "İşaretli alanda görünen her şey kayıt boyunca yakalanır; orada beliren başka sekmeler, sohbetler ve bildirimler de buna dahildir. Pencerenin boyutu değişirse işaretli alan penceredeki payını korur.",
         "focusHint": "Ardından yazdığınız programa yeniden tıklayın: metin öndeki pencereye gider.",
         "back": "Listeye dön",
         "use": "Bu pencereyi kullan",
@@ -1233,7 +1233,7 @@
       },
       "recordVideo": {
         "label": "Video dosyası kaydet",
-        "description": "**Pencereyi ayrıca video dosyası (MP4) olarak kaydeder. Videoda ses yoktur.** Söyledikleriniz ses kaydındadır.\n\n**Varsayılan:** Kapalı.\n\nBunun için ücretsiz bir program olan FFmpeg gerekir. Handy Tool onu bu bilgisayarda arar ve indirebilir. O olmadan kayıtlar yalnızca görüntü saklar."
+        "description": "**Pencereyi ayrıca video dosyası (MP4) olarak kaydeder. Videoda ses yoktur.** Söyledikleriniz ses kaydındadır. Bir kayıtta yalnızca ilk pencere filme alınır.\n\n**Varsayılan:** Kapalı.\n\nBunun için ücretsiz bir program olan FFmpeg gerekir. Handy Tool onu bu bilgisayarda arar ve indirebilir. O olmadan kayıtlar yalnızca görüntü saklar."
       },
       "fps": {
         "title": "Saniyedeki görüntü sayısı",
@@ -1254,6 +1254,16 @@
           "downloading": "FFmpeg indiriliyor…"
         },
         "problem": "Neden: {{error}}",
+        "problems": {
+          "not_started": "Başlatılamadı.",
+          "no_answer": "Zamanında yanıt vermedi.",
+          "unsuitable": "FFmpeg değil, çok eski ya da uygun bir H.264 kodlayıcısı yok.",
+          "test_failed": "Deneme videosu yazamadı.",
+          "network": "Sunucuya bağlanılamadı veya bağlantı kesildi.",
+          "wrong_file": "İndirilen dosya beklenen dosya değildi ve silindi.",
+          "not_saved": "Kaydedilemedi veya açılamadı. Diskte yeterli yer var mı?",
+          "already_downloading": "Zaten indiriliyor."
+        },
         "about": "İndirilen, Windows için FFmpeg 9.1'dir: {{size}} MB, GitHub'dan (FFmpeg-Builds), LGPL lisansıyla. Handy Tool çalıştırmadan önce sağlama toplamını (SHA-256) denetler.",
         "source": "Kaynak",
         "license": "Lisans",
@@ -2002,7 +2012,6 @@
         "title": "Görüntüler ve video",
         "pictures": "Görüntüler: {{count}}",
         "video": "Video",
-        "intoTake": "Kaydın başından {{offset}} sonra",
         "takenAt": "Kaydın başından {{offset}} sonra, saat {{time}}",
         "videoStarts": "Kaydın başından {{offset}} sonra başlar",
         "noSound": "Ses yok",
@@ -2032,7 +2041,6 @@
         "deleteEverything": "Tüm görüntüleri ve videoları sil",
         "deleteEverythingConfirm": "Tüm kayıtların görüntüleri ve videoları ({{size}}) silinsin mi? Metinler ve ses kayıtları kalır.",
         "deleteEntryConfirm": "Bu kayıt, metni, görüntüleri ve videosu silinsin mi?",
-        "deleteFailed": "Silinemedi: {{error}}",
         "totalSize": "Görüntüler ve videolar {{size}} yer kaplıyor",
         "loadFailed": "Görüntüler yüklenemedi: {{error}}",
         "playFailed": "Bu video burada oynatılamıyor. Bir kopyasını kaydedip başka bir oynatıcıda açın.",
@@ -2655,6 +2663,7 @@
         "no_take": "Süren bir kayıt yok",
         "paused": "Kayıt duraklatıldı",
         "crash_safe_off": "Video yakalama için “Çökmeye Dayanıklı Kayıt” gerekir; şu anda kapalı",
+        "crash_safe_next_take": "“Çökmeye Dayanıklı Kayıt” artık açık. Video yakalama bir sonraki kaydınızdan itibaren çalışır.",
         "unsupported": "Bu bilgisayar pencere yakalayamıyor. Windows 10 sürüm 1903 veya daha yenisi gerekir.",
         "minimized": "Pencere simge durumunda",
         "window_gone": "Pencere artık yok",
@@ -2668,6 +2677,7 @@
         "preview_expired": "Önizleme çok eski. Pencereyi yeniden seçin.",
         "bad_area": "İşaretli alan çok küçük",
         "save_failed": "Kaydedilemedi",
+        "delete_failed": "Silinemedi",
         "not_found": "Artık yok",
         "provider_unsuitable": "Bu sağlayıcı görüntüleri açıklayamaz",
         "no_provider": "Açıklamalar için bir sağlayıcı seçilmedi",
@@ -3051,6 +3061,22 @@
       "liveWhisperFinish": {
         "title": "Uzun canlı kayıtlar hemen biter",
         "description": "Canlı metin kutusu açıkken (veya Canlı modda) Whisper modeliyle yapılan uzun bir kayıt, durdurduktan sonra artık tüm kaydın yeniden yazıya dökülmesini beklemez: metin siz konuşurken duraklamalarda sabitlenir."
+      },
+      "pauseMusic": {
+        "title": "Siz kaydederken müzik bekler",
+        "description": "Kayıt Sırasında Müziği Duraklat seçeneğini açın: çalan müzik veya video, yalnızca mikrofondan yapılan kayıt sırasında duraklar ve kayıt bittikten bir saniye sonra devam eder. Yalnızca o sırada çalanlar devam eder; Teams gibi görüşme uygulamalarına asla dokunulmaz. Yalnızca Windows'ta vardır ve varsayılan olarak kapalıdır."
+      },
+      "videoCapture": {
+        "title": "Kaydınızla birlikte bir pencerenin görüntüleri ve videosu",
+        "description": "Kayıt sırasında bir pencereyi yakala seçeneğini açın, kayıt için bir pencere seçin ve alanı işaretleyin. Görüntüleri haptaki kamera düğmesiyle, bir kısayolla veya sayfa değiştiğinde otomatik olarak alın. Sessiz bir video dosyası isteğe bağlıdır; bunun için FFmpeg gerekir, Handy onu bu bilgisayarda bulur veya tıkladığınızda indirir. Görüntüler ve video, siz silene veya kayıtları kaldırılana kadar Geçmiş sayfasında kalır. Yalnızca Windows'ta vardır ve varsayılan olarak kapalıdır."
+      },
+      "describePictures": {
+        "title": "Bir görüntüyü açıklatın",
+        "description": "Geçmiş sayfasında bir görüntüde Açıkla'ya tıklayın; sağlayıcı olarak ayarladığınız, görüntü okuyabilen bir model görüntüde ne olduğunu yazar. Handy böyle bir model içermez. Ayarlar görüntülerinizin nereye gittiğini gösterir ve siz tıklamadan hiçbir şey gönderilmez."
+      },
+      "questionsWait": {
+        "title": "Handy yanıtınızı bekler",
+        "description": "Yeniden transkribe et, Konuşmacılarla yeniden transkribe et, Geçmiş sayfasındaki silmeler ve konuşmacı modelinin silinmesi artık siz evet diyene kadar gerçekten bekler. Önceden, soru hâlâ açıkken başlıyorlardı."
       }
     },
     "installed": "Yüklü"

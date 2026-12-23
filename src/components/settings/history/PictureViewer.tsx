@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { ChevronLeft, ChevronRight, Download, X } from "lucide-react";
 import type { VisualItem, VisualNote } from "@/bindings";
+import { useEscape } from "@/hooks/useEscape";
 import { PictureDescription } from "./PictureDescription";
 import { saveCopy } from "./visualActions";
 import { intoTake, timeOfDay } from "./visualTime";
@@ -34,6 +35,8 @@ export const PictureViewer: React.FC<{
     };
   }, []);
 
+  useEscape(onClose);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const go = (to: number) => {
@@ -41,7 +44,6 @@ export const PictureViewer: React.FC<{
         if (to >= 0 && to < items.length) onIndex(to);
       };
       const ahead = document.documentElement.dir === "rtl" ? -1 : 1;
-      if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft") go(index - ahead);
       if (e.key === "ArrowRight") go(index + ahead);
       if (e.key !== "Tab") return;
@@ -61,7 +63,7 @@ export const PictureViewer: React.FC<{
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [index, items.length, onIndex, onClose]);
+  }, [index, items.length, onIndex]);
 
   const alt = t("settings.history.visual.pictureAlt", {
     offset: intoTake(item.taken_ms),

@@ -1178,7 +1178,7 @@
       "title": "Quay cửa sổ",
       "enabled": {
         "label": "Ghi hình một cửa sổ khi ghi âm",
-        "description": "**Giữ lại ảnh, và cả video nếu bạn muốn, của một cửa sổ cùng với bản ghi.** Bạn chọn cửa sổ từ danh sách, xem trước và đánh dấu phần cần dùng.\n\n**Mặc định:** Tắt.\n\nMỗi lần chọn có hiệu lực cho một bản ghi. Windows hiện viền vàng quanh cửa sổ khi đang ghi hình. Ảnh và video ở lại trên PC này, trong Lịch sử, cho đến khi bạn xóa. Ảnh chỉ rời khỏi máy khi bạn nhờ một mô hình trên máy tính khác mô tả ảnh đó."
+        "description": "**Giữ lại ảnh, và cả video nếu bạn muốn, của một cửa sổ cùng với bản ghi.** Bạn chọn cửa sổ từ danh sách, xem trước và đánh dấu phần cần dùng.\n\n**Mặc định:** Tắt.\n\nMỗi lần chọn có hiệu lực cho một bản ghi. Windows hiện viền vàng quanh cửa sổ khi đang ghi hình. Ảnh và video ở lại trên PC này, trong Lịch sử, cho đến khi bạn xóa hoặc mục của chúng trong Lịch sử bị gỡ bỏ. Ảnh chỉ rời khỏi máy khi bạn nhờ một mô hình trên máy tính khác mô tả ảnh đó."
       },
       "crashSafe": {
         "text": "Tính năng này cần “Ghi âm an toàn khi gặp lỗi”, hiện đang tắt.",
@@ -1216,7 +1216,7 @@
         "previewAlt": "Ảnh xem trước của cửa sổ {{title}}",
         "area": "Vùng đánh dấu: {{width}} × {{height}} điểm ảnh",
         "whole": "Toàn bộ cửa sổ",
-        "note": "Mọi thứ hiện trong vùng đánh dấu đều được ghi hình suốt bản ghi, kể cả các thẻ, cuộc trò chuyện và thông báo khác xuất hiện ở đó.",
+        "note": "Mọi thứ hiện trong vùng đánh dấu đều được ghi hình suốt bản ghi, kể cả các thẻ, cuộc trò chuyện và thông báo khác xuất hiện ở đó. Nếu cửa sổ đổi kích thước, vùng đánh dấu giữ nguyên tỷ lệ của nó trong cửa sổ.",
         "focusHint": "Sau đó hãy nhấp lại vào chương trình bạn đang viết: văn bản sẽ vào cửa sổ ở phía trước.",
         "back": "Quay lại danh sách",
         "use": "Dùng cửa sổ này",
@@ -1233,7 +1233,7 @@
       },
       "recordVideo": {
         "label": "Quay tệp video",
-        "description": "**Quay thêm cửa sổ thành tệp video (MP4). Video không có âm thanh.** Lời bạn nói nằm trong bản ghi âm.\n\n**Mặc định:** Tắt.\n\nCần có FFmpeg, một chương trình miễn phí. Handy Tool tìm nó trên PC này và có thể tải xuống. Không có nó, bản ghi chỉ lưu ảnh."
+        "description": "**Quay thêm cửa sổ thành tệp video (MP4). Video không có âm thanh.** Lời bạn nói nằm trong bản ghi âm. Chỉ cửa sổ đầu tiên của một bản ghi được quay video.\n\n**Mặc định:** Tắt.\n\nCần có FFmpeg, một chương trình miễn phí. Handy Tool tìm nó trên PC này và có thể tải xuống. Không có nó, bản ghi chỉ lưu ảnh."
       },
       "fps": {
         "title": "Số ảnh mỗi giây",
@@ -1254,6 +1254,16 @@
           "downloading": "Đang tải xuống FFmpeg…"
         },
         "problem": "Lý do: {{error}}",
+        "problems": {
+          "not_started": "Không khởi động được.",
+          "no_answer": "Không phản hồi kịp thời.",
+          "unsuitable": "Đây không phải FFmpeg, phiên bản quá cũ hoặc không có bộ mã hóa H.264 phù hợp.",
+          "test_failed": "Không ghi được video thử.",
+          "network": "Không kết nối được với máy chủ hoặc kết nối bị ngắt.",
+          "wrong_file": "Tệp tải về không đúng tệp mong đợi và đã bị xóa.",
+          "not_saved": "Không lưu hoặc giải nén được. Ổ đĩa có đủ chỗ trống không?",
+          "already_downloading": "Đang được tải xuống rồi."
+        },
         "about": "Tệp tải xuống là FFmpeg 9.1 cho Windows, {{size}} MB, từ GitHub (FFmpeg-Builds), theo giấy phép LGPL. Handy Tool kiểm tra mã tổng kiểm (SHA-256) trước khi chạy.",
         "source": "Nguồn",
         "license": "Giấy phép",
@@ -2002,7 +2012,6 @@
         "title": "Ảnh và video",
         "pictures": "Ảnh: {{count}}",
         "video": "Video",
-        "intoTake": "{{offset}} từ đầu bản ghi",
         "takenAt": "{{offset}} từ đầu bản ghi, lúc {{time}}",
         "videoStarts": "Bắt đầu sau {{offset}} từ đầu bản ghi",
         "noSound": "Không có âm thanh",
@@ -2032,7 +2041,6 @@
         "deleteEverything": "Xóa tất cả ảnh và video",
         "deleteEverythingConfirm": "Xóa ảnh và video của mọi bản ghi ({{size}})? Văn bản và bản ghi âm vẫn còn.",
         "deleteEntryConfirm": "Xóa bản ghi này, văn bản, ảnh và video của nó?",
-        "deleteFailed": "Không thể xóa: {{error}}",
         "totalSize": "Ảnh và video chiếm {{size}}",
         "loadFailed": "Không thể tải ảnh: {{error}}",
         "playFailed": "Không thể phát video này ở đây. Hãy lưu một bản sao và mở bằng trình phát khác.",
@@ -2655,6 +2663,7 @@
         "no_take": "Không có bản ghi nào đang chạy",
         "paused": "Bản ghi đang tạm dừng",
         "crash_safe_off": "Tính năng này cần “Ghi âm an toàn khi gặp lỗi”, hiện đang tắt",
+        "crash_safe_next_take": "“Ghi âm an toàn khi gặp lỗi” hiện đã bật. Quay cửa sổ hoạt động từ bản ghi tiếp theo của bạn.",
         "unsupported": "PC này không thể ghi hình cửa sổ. Cần Windows 10 phiên bản 1903 trở lên.",
         "minimized": "Cửa sổ đang thu nhỏ",
         "window_gone": "Cửa sổ không còn nữa",
@@ -2668,6 +2677,7 @@
         "preview_expired": "Ảnh xem trước đã quá cũ. Hãy chọn lại cửa sổ.",
         "bad_area": "Vùng đánh dấu quá nhỏ",
         "save_failed": "Không thể lưu",
+        "delete_failed": "Không thể xóa",
         "not_found": "Mục này không còn nữa",
         "provider_unsuitable": "Nhà cung cấp này không mô tả được ảnh",
         "no_provider": "Chưa chọn nhà cung cấp nào để mô tả",
@@ -3051,6 +3061,22 @@
       "liveWhisperFinish": {
         "title": "Bản ghi trực tiếp dài hoàn tất ngay",
         "description": "Bản ghi dài khi bật hộp văn bản trực tiếp (hoặc ở chế độ Trực tiếp) với mô hình Whisper không còn phải chờ chép lại toàn bộ sau khi dừng: văn bản được chốt tại các khoảng lặng khi bạn nói."
+      },
+      "pauseMusic": {
+        "title": "Nhạc chờ trong lúc bạn ghi âm",
+        "description": "Bật Tạm dừng nhạc khi ghi âm: nhạc hoặc video đang phát sẽ tạm dừng trong một bản ghi chỉ dùng micrô và phát tiếp một giây sau khi bản ghi kết thúc. Chỉ những gì đang phát trước đó mới phát tiếp, và các ứng dụng gọi điện như Teams không bao giờ bị động đến. Chỉ có trên Windows, mặc định tắt."
+      },
+      "videoCapture": {
+        "title": "Ảnh và video của một cửa sổ cùng bản ghi",
+        "description": "Bật Ghi hình một cửa sổ khi ghi âm, chọn cửa sổ và đánh dấu vùng cho bản ghi. Chụp ảnh bằng nút máy ảnh trên thanh ghi âm, bằng phím tắt, hoặc tự động khi trang đã thay đổi. Tệp video không có âm thanh là tùy chọn; cần có FFmpeg, Handy tìm nó trên PC này hoặc tải xuống khi bạn nhấp. Ảnh và video ở lại trong Lịch sử cho đến khi bạn xóa hoặc mục của chúng bị gỡ bỏ. Chỉ có trên Windows, mặc định tắt."
+      },
+      "describePictures": {
+        "title": "Nhờ mô tả một bức ảnh",
+        "description": "Nhấp Mô tả ở một ảnh trong Lịch sử, và một mô hình đọc được ảnh mà bạn đã thiết lập làm nhà cung cấp sẽ viết ra nội dung của ảnh. Handy không có sẵn mô hình như vậy. Phần cài đặt cho biết ảnh của bạn được gửi đi đâu, và không có gì được gửi cho đến khi bạn nhấp."
+      },
+      "questionsWait": {
+        "title": "Handy chờ câu trả lời của bạn",
+        "description": "Phiên âm lại, Phiên âm lại theo người nói, việc xóa trong Lịch sử và xóa mô hình người nói giờ thực sự chờ đến khi bạn đồng ý. Trước đây, chúng bắt đầu khi câu hỏi vẫn còn mở."
       }
     },
     "installed": "Đã cài"

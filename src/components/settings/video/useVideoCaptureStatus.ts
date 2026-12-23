@@ -44,5 +44,5 @@ export const useVideoCaptureStatus = () => {
     };
   }, []);
 
-  return { support, visual, setVisual, ffmpeg, setFfmpeg };
+  return { support, visual, ffmpeg, setFfmpeg };
 };

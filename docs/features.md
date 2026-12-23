@@ -47,6 +47,7 @@ changelog; their entries say "the 0.3x series" rather than invent a number.
 | [MCP and CLI](#section-mcp-and-cli)                      | Driving the app from an agent, a script or a hotkey daemon.            |
 | [Backup and portability](#section-backup)                | Moving, restoring and running without installing.                      |
 | [Audio and feedback](#section-audio)                     | The microphone, the cues and the overlay.                              |
+| [Video capture](#section-video-capture)                  | Pictures and a video of a window, kept with a take. _{Windows only}_   |
 | [Platform and privacy](#section-platform)                | What ships, what leaves the machine, what is written down.             |
 | [The window and the sidebar](#section-sidebar)           | Pinned pages, Back and Forward, arranging the sidebar.                 |
 
@@ -184,7 +185,7 @@ in that folder are not touched.
 With a downloaded local model selected, no microphone audio and no transcript is sent anywhere.
 There is no telemetry, no analytics, no crash reporter and no account. Everything that can send
 data off-machine — API transcription, OpenRouter, LLM post-processing, model testing, token
-counting — is off until you configure it with your own endpoint and key.
+counting, describing a picture — is off until you configure it with your own endpoint and key.
 
 One outbound request is on by default and is not the model download: Handy checks the public
 GitHub releases page once a day at `General › Updates › Check for updates automatically = On`.
@@ -198,8 +199,8 @@ fresh install.
 No model is selected: onboarding asks you to download one. Recording overlay at the bottom of
 the screen, cue sounds off, tray icon on, autostart off, theme follows the system, the model
 stays loaded until you quit, crash-safe recording on, post-processing off, MCP and CLI server
-off, watched folders off, push-to-talk transcribes live while the plain toggle transcribes in the
-background and does one final accurate pass at the end.
+off, watched folders off, video capture and pausing music off, push-to-talk transcribes live while
+the plain toggle transcribes in the background and does one final accurate pass at the end.
 
 ---
 
@@ -1510,7 +1511,7 @@ together with its audio and any chunk siblings.
 **Where.** `History › Recordings › Copy transcription to clipboard` and
 `History › Recordings › More actions › Delete`.
 **Since.** Present since the fork's early releases. Delete moved into the ⋯ menu and asks first
-since 2.5.0.
+since 2.5.0, and waits for the answer since 2.9.0.
 
 ### Fewer icons on each recording, every action explained
 
@@ -1524,9 +1525,11 @@ it asks first when the row already has text), **Transcribe again with speakers**
 [Find out who said what in a recording](#transcribe-again-with-speakers)), **Name…** (**Rename…**
 once the recording has a name) and **Delete**, which asks before removing anything. The two
 Transcribe again items appear only for a recording that still has its audio. The menu closes on
-a choice, on Escape or on a click outside it.
+a choice, on Escape or on a click outside it. Nothing starts before you have answered a question with
+yes.
 **Where.** `History › Recordings › More actions`.
-**Since.** 2.5.0.
+**Since.** 2.5.0. Waiting for the answer since 2.9.0; before, the action started while the question was
+still open.
 
 <!-- prov: history row menu | src: src/components/settings/history/HistorySettings.tsx; src/components/settings/history/HistoryRowMenu.tsx; src/i18n/locales/en/translation.json | claim: behavior -->
 
@@ -2691,8 +2694,9 @@ worst moment.
 **What Handy does.** Downloaded models are always excluded — they are large and re-downloadable.
 Even a full backup excludes uncompressed WAV and FLAC audio and in-progress temporary chunks, so
 recordings made with crash-safe recording switched off are **not** in the archive, although their
-history rows are. And the honest one: a settings backup contains your API keys and the server
-token in plain text, so treat the file as a secret.
+history rows are. Pictures and videos of windows, and their descriptions, are in no backup. And the
+honest one: a settings backup contains your API keys and the server token in plain text, so treat
+the file as a secret.
 **Where.** `Advanced settings › Backup › Full data (with compressed audio) › Export full backup`.
 **Since.** 0.22.0.
 
@@ -2860,6 +2864,124 @@ the watcher, at shutdown.
 
 ---
 
+<a id="section-video-capture"></a>
+
+## Video capture (Windows only)
+
+Pictures and, if you want one, a video of a window, kept with what you said about it. Off until
+you switch it on.
+
+### Keep what was on the screen together with what you said
+
+<a id="capture-a-window-during-a-take"></a>
+**The situation.** You talk about a slide, a diagram or a setting, and the text alone does not show
+what you were pointing at.
+**What Handy does.** You choose one window for a take: pick it from a list, look at its preview,
+mark the area you need and press **Use this window**. Chosen before a take, it serves the next one
+you start within 15 minutes; chosen during a take, the previewed picture becomes its first picture.
+Each choice is good for one take. Only the marked area is saved, with everything that appears inside
+it, also other tabs, chats and notifications. Windows shows its yellow border around the window
+while it is captured. The list offers windows only, never a monitor or the whole desktop, and leaves
+Handy's own out; a minimized one has to be restored first. When the window is closed, or when you
+choose **Stop capturing**, capture ends and the sound recording goes on; no other window takes its
+place. If Windows refuses a window, Handy says so and records sound as usual. The text is
+transcribed and delivered as without it.
+**Where.** `General › Video capture › Capture a window while recording = On` and
+`General › Video capture › Window`; during a take also the camera button on the recording
+overlay _{Windows only}_.
+**Applies to.** Windows only; on other systems the group is not shown. It needs
+`History › Settings › Crash-Safe Recording = On`, and the group says so while that is off.
+**Since.** 2.9.0.
+
+<!-- prov: window capture | src: src-tauri/src/visual/session.rs; src-tauri/src/visual/capture_win.rs; src/components/settings/video/VideoCaptureGroup.tsx; src/components/settings/video/WindowChooserDialog.tsx; src/components/settings/video/CaptureNow.tsx | claim: behavior -->
+
+### Take a picture without leaving the window you are in
+
+<a id="take-a-picture-during-a-take"></a>
+**The situation.** The slide you want to keep is on the screen now, and reaching for a screenshot
+tool breaks the sentence you are in the middle of.
+**What Handy does.** The camera button on the recording overlay, or the **Take a Picture** shortcut,
+saves one picture of the marked area with its time, and the keyboard focus stays where it is. The
+overlay says that it was saved, or why it was not, for example because the window is minimized or
+the take is paused. Without a chosen window it opens the window list. The shortcut has no keys until
+you set them, and it belongs to other programs while no take is running. Shortcut Keeper does not
+keep it, so inside a Remote Desktop session use the camera button. A right-click on that button
+offers **Stop capturing**, the settings and the shortcut.
+
+With **Take pictures automatically** on, Handy also saves a picture when the window shows something
+new and stands still again: one for a page you scrolled through, not one for every step. It takes at
+most 6 a minute and 200 in a take; your own go on up to 300 pictures in all.
+**Where.** `General › Video capture › Take a Picture` and
+`General › Video capture › Take pictures automatically` _{Windows only}_.
+**Since.** 2.9.0.
+
+<!-- prov: pictures during a take | src: src-tauri/src/visual/session.rs; src-tauri/src/visual/detect.rs; src-tauri/src/shortcut/mod.rs; src-tauri/src/remote_keys.rs; src/overlay/RecordingOverlay.tsx; src/overlay/cameraButton.ts | claim: behavior -->
+
+### A video of the window, if a picture is not enough
+
+<a id="video-file-of-a-window"></a>
+**The situation.** Some things only make sense in motion, and a screen recorder is one more program
+to start, stop and file away.
+**What Handy does.** Optionally writes one MP4 file per take, of the first window captured in it, at
+5, 10 or 15 pictures per second and at most 1920 × 1080. It has **no sound**: what you say is in the
+take's own recording. Time in which the take was paused is left out.
+
+The file is written by FFmpeg, a separate free program that is not part of Handy or its installer.
+Handy looks for it in the file you chose, in its own folder, and in the folders of PATH, WinGet
+and Scoop, and tests it with a few pictures. If none is found, **Download** fetches one
+fixed build (FFmpeg 9.1 for Windows, about 83 MB, from the FFmpeg-Builds project on GitHub, under the
+LGPL license), and Handy checks its SHA-256 before it unpacks or runs it. Nothing is downloaded
+without that click. If FFmpeg is missing or blocked, takes save pictures only. If it stops or falls
+behind, or less than 1 GB is free on the disk, the video ends there, marked **Stopped early**, and
+sound and pictures go on.
+**Where.** `General › Video capture › Record a video file = On`,
+`General › Video capture › FFmpeg` and `General › Video capture › Pictures per second`
+_{Windows only}_.
+**Since.** 2.9.0.
+
+<!-- prov: video file and FFmpeg | src: src-tauri/src/visual/encoder.rs; src-tauri/src/visual/ffmpeg.rs; src-tauri/src/visual/frame.rs; src/components/settings/video/FfmpegRow.tsx; src/components/settings/video/VideoCaptureGroup.tsx | claim: behavior -->
+
+### Pictures and video stay with what you said
+
+<a id="pictures-and-video-in-history"></a>
+**The situation.** A folder of screenshots named after dates tells you nothing about what was being
+said.
+**What Handy does.** A take's History entry shows its pictures in the order they were taken, each
+with its time into the take and the time of day, opens one large on a click, and plays the video.
+They stay until you delete them or the entry goes: the clean-up of recordings leaves them alone as
+long as the entry stays. When you delete the entry they go with it, which the question says, and
+with `Keep transcriptions when recordings are removed` off the clean-up removes both. One picture, the
+video or all of them can go while text and sound stay, and **Save a copy…** puts one where you
+choose. A take that has no recording in History, for example because nothing was said, shows them
+under **Without a recording**. After a crash, what was written so far is there at the next start;
+after `Discard recording` nothing is kept. They are never part of the delivered text, of a backup,
+or of what the command line and the MCP server return.
+**Where.** `History › Recordings`; how much room they take, and **Delete all pictures and videos**,
+are on `History › Settings` once there are any _{Windows only}_.
+**Since.** 2.9.0.
+
+<!-- prov: pictures and video in History | src: src-tauri/src/visual/store.rs; src-tauri/src/managers/history.rs; src-tauri/src/backup.rs; src/components/settings/history/VisualNote.tsx; src/components/settings/history/UnattachedNotes.tsx; src/components/settings/history/HistorySettings.tsx | claim: behavior -->
+
+### Have a picture described by a model you choose
+
+<a id="describe-a-picture"></a>
+**The situation.** You want the content of a slide or a diagram in words, without typing it off.
+**What Handy does.** **Describe** sends exactly that picture, with a fixed question, to the provider
+you chose, and keeps the answer beside the picture as plain text, with the model's name. Handy
+contains no vision model and runs none: enter the address of a model that can read pictures, and its
+key if it needs one, under LLM providers. None is chosen by default, and nothing is sent without the
+click. The settings show the host your pictures are sent to, or that they stay on this PC. A
+description runs in the background and can take a minute or longer; no take waits for it. **Stop
+describing** ends it, and one that gets no answer within 5 minutes is reported as failed. The
+picture stays either way.
+**Where.** `General › Video capture › Describe pictures with`, then **Describe** at a picture on
+`History › Recordings` _{Windows only}_.
+**Since.** 2.9.0.
+
+<!-- prov: picture descriptions | src: src-tauri/src/visual/describe.rs; src-tauri/src/commands/visual.rs; src/components/settings/video/DescribeProvider.tsx; src/components/settings/video/describeProviders.ts; src/components/settings/history/PictureDescription.tsx | claim: behavior -->
+
+---
+
 <a id="section-platform"></a>
 
 ## Platform and privacy
@@ -2888,7 +3010,7 @@ means here.
 **What Handy does.** There is no telemetry, no analytics, no crash reporter and no account. Every
 outbound request that carries your content is one you configured and triggered: a model download
 you start, a transcription to an endpoint you entered, a post-processing call, a model test, a
-token count against a provider. With a local model selected, ordinary dictation initiates no
+token count against a provider, the description of a picture you asked for. With a local model selected, ordinary dictation initiates no
 network activity at all. The one request Handy makes on its own is the daily update check
 described in [Updates you decide to take](#updates-you-decide-to-take), which carries no audio,
 transcript, prompt, history entry, setting or key — and which you can turn off.
@@ -2929,8 +3051,8 @@ most likely because Handy was still closing), and the installer writes the outco
 **The situation.** Before you trust an application with everything you say, you want to know what
 it keeps and where.
 **What Handy does.** Everything is under one folder: settings including your API keys and prompts
-in a JSON file, transcripts in a SQLite database, audio in a recordings folder, downloaded models
-and rotated logs. Nothing is encrypted by Handy — file-system permissions are the protection —
+in a JSON file, transcripts in a SQLite database, audio in a recordings folder, pictures and videos
+of windows in a visuals folder, downloaded models and rotated logs. Nothing is encrypted by Handy — file-system permissions are the protection —
 and there is a button in the app for both the data folder and the log folder.
 **Where.** `About › App Data Directory` and `About › Log Directory`.
 **Since.** Present since the fork's early releases.

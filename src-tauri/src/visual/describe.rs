@@ -22,22 +22,10 @@ use tokio::sync::oneshot;
 
 pub const PROMPT: &str = "Describe what this screenshot shows: the program, the text that matters, and any numbers or settings. Do not guess what is not visible.";
 
-/// When a description is given up.
-#[derive(Clone, Copy)]
-struct Limits {
-    /// From the question to the end of the answer.
-    whole: Duration,
-    /// Without a word between two pieces of the answer. The longest silence comes
-    /// first, while the model reads the picture.
-    silence: Duration,
-}
-
-const LIMITS: Limits = Limits {
-    whole: Duration::from_secs(300),
-    // It took 17 to 39 s on a fast PC that had other work to do. One without a
-    // fast graphics card needs several times that.
-    silence: Duration::from_secs(180),
-};
+/// From the question to the end of the answer. It took 17 to 39 s on a fast PC
+/// that had other work to do. One without a fast graphics card needs several
+/// times that, most of it in silence, while the model reads the picture.
+const LIMIT: Duration = Duration::from_secs(300);
 /// Longer than any useful answer; a model that repeats itself stops here.
 const MAX_CHARS: usize = 8_000;
 
@@ -116,11 +104,19 @@ pub fn start(app: &AppHandle, note: String, item: u32) -> Result<(), String> {
     )?;
     let store = super::store().ok_or(PICTURE_GONE)?.clone();
 
-    let app = app.clone();
+    let (ask, app) = (app.clone(), app.clone());
+    let still = move |clicked: &LlmProvider| {
+        let settings = crate::settings::get_settings(&ask);
+        let now = chosen(
+            settings.video_capture_describe_provider.as_deref(),
+            &settings.llm_providers,
+        );
+        now.is_ok_and(|now| now.id == clicked.id && now.base_url == clicked.base_url)
+    };
     let tell = move |update: Update| {
         let _ = app.emit("visual-description", update);
     };
-    if let Some(job) = job(store, provider, (note, item), LIMITS, tell) {
+    if let Some(job) = job(store, provider, (note, item), LIMIT, still, tell) {
         tauri::async_runtime::spawn(job);
     }
     Ok(())
@@ -136,12 +132,14 @@ pub fn running() -> usize {
 }
 
 /// The work for one picture. `None` when it is being described already, as after
-/// a second click.
+/// a second click. `still`: whether the provider is still the chosen one. It is
+/// asked when the picture's turn comes, which can be minutes after the click.
 fn job(
     store: Store,
     provider: LlmProvider,
     key: Key,
-    limits: Limits,
+    limit: Duration,
+    still: impl Fn(&LlmProvider) -> bool + Send + 'static,
     tell: impl Fn(Update) + Send + 'static,
 ) -> Option<impl Future<Output = ()> + Send> {
     let tell = {
@@ -169,7 +167,7 @@ fn job(
         let began = Instant::now();
         let answer = tokio::select! {
             _ = &mut cancelled => return,
-            answer = describe(&store, &provider, &key, limits) => answer,
+            answer = describe(&store, &provider, &key, limit, still) => answer,
         };
         let model = match provider.model.trim() {
             "" => provider.name,
@@ -211,13 +209,17 @@ async fn describe(
     store: &Store,
     provider: &LlmProvider,
     (note, item): &Key,
-    limits: Limits,
+    limit: Duration,
+    still: impl Fn(&LlmProvider) -> bool,
 ) -> Result<String, Failure> {
     // One after the other: a model on somebody's own computer works on one
     // picture at a time, and waiting behind others must not use up the time of
     // this one.
     static TURN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     let _turn = TURN.lock().await;
+    if !still(provider) {
+        return Err(NO_PROVIDER);
+    }
 
     let (store, note, item) = (store.clone(), note.clone(), *item);
     let picture = tokio::task::spawn_blocking(move || {
@@ -228,10 +230,10 @@ async fn describe(
     let (picture, path) = picture.await.ok().flatten().ok_or(PICTURE_GONE)?;
 
     let builder = crate::net::client_builder();
-    let answer = ask(builder, provider, &picture, limits.silence);
+    let answer = ask(builder, provider, &picture);
     // Whichever comes first ends the other one, and with it the connection.
     tokio::select! {
-        answer = tokio::time::timeout(limits.whole, answer) => answer.unwrap_or(Err(TIMEOUT)),
+        answer = tokio::time::timeout(limit, answer) => answer.unwrap_or(Err(TIMEOUT)),
         () = deleted(&path) => Err(PICTURE_GONE),
     }
 }
@@ -250,7 +252,6 @@ async fn ask(
     builder: reqwest::ClientBuilder,
     provider: &LlmProvider,
     picture: &[u8],
-    silence: Duration,
 ) -> Result<String, Failure> {
     let url = endpoint(provider).ok_or(PROVIDER_UNSUITABLE)?;
     // `builder` uses the proxy, which must not get what is for this PC itself.
@@ -293,10 +294,7 @@ async fn ask(
 
     let mut answer = Answer::default();
     loop {
-        let piece = tokio::time::timeout(silence, response.chunk())
-            .await
-            .map_err(|_| UNREACHABLE)?
-            .map_err(|_| NO_ANSWER)?;
+        let piece = response.chunk().await.map_err(|_| NO_ANSWER)?;
         let Some(piece) = piece else {
             return answer.end();
         };
@@ -480,10 +478,7 @@ mod tests {
     use tempfile::TempDir;
 
     /// Only reached when something hangs.
-    const LONG: Limits = Limits {
-        whole: Duration::from_secs(60),
-        silence: Duration::from_secs(60),
-    };
+    const LONG: Duration = Duration::from_secs(60);
     const SECOND: Duration = Duration::from_secs(1);
     const SECRET: &str = "sk-the-key";
     const MODEL: &str = "unsloth/gemma-4-12b-it-GGUF:Q4_K_M";
@@ -593,7 +588,7 @@ mod tests {
                 if let Some(at) = hung_up {
                     return at;
                 }
-                assert!(began.elapsed() < LONG.whole, "the connection stays open");
+                assert!(began.elapsed() < LONG, "the connection stays open");
                 tokio::time::sleep(Duration::from_millis(5)).await;
             }
         }
@@ -693,7 +688,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let store = Store::new(dir.path().join("visuals"));
         let ts = NEXT.fetch_add(1, Ordering::SeqCst);
-        let note = store.begin(ts, Some("secret program")).unwrap();
+        let note = store.begin(ts).unwrap();
         for colour in [10, 20, 30] {
             let frame = Frame::new(20, 10, vec![colour; 800]).unwrap();
             store.save_picture(&note, "pin", &frame, 0).unwrap();
@@ -713,14 +708,25 @@ mod tests {
         })
     }
 
+    /// The work for a provider that stays the chosen one.
+    fn job(
+        store: Store,
+        provider: LlmProvider,
+        key: Key,
+        limit: Duration,
+        tell: impl Fn(Update) + Send + 'static,
+    ) -> Option<impl Future<Output = ()> + Send> {
+        super::job(store, provider, key, limit, |_| true, tell)
+    }
+
     /// Describes picture 2 and returns what was told and what is stored.
     async fn describe_second(
         provider: LlmProvider,
-        limits: Limits,
+        limit: Duration,
     ) -> (Vec<(&'static str, Option<Failure>)>, Option<String>) {
         let (_dir, store, note) = take();
         let (told, tell) = listener();
-        job(store.clone(), provider, (note.clone(), 2), limits, tell)
+        job(store.clone(), provider, (note.clone(), 2), limit, tell)
             .unwrap()
             .await;
         let items = store.note(&note).unwrap().items;
@@ -839,7 +845,7 @@ mod tests {
             let mut provider = server.provider();
             provider.api_key = key;
             let builder = reqwest::Client::builder();
-            let answer = ask(builder, &provider, b"png", LONG.silence).await;
+            let answer = ask(builder, &provider, b"png").await;
             assert_eq!(answer.as_deref(), Ok("A page."));
         }
         let asked = server.asked.lock().unwrap();
@@ -911,13 +917,13 @@ mod tests {
         };
         for host in ["127.0.0.1", "localhost"] {
             let here = provider(&format!("http://{host}:{}/v1", server.port));
-            let answer = ask(builder(), &here, b"png", LONG.silence).await;
+            let answer = ask(builder(), &here, b"png").await;
             assert_eq!(answer.as_deref(), Ok("A page."));
         }
         assert_eq!(proxy.times_asked(), 0);
 
         let elsewhere = provider("http://vision.example/v1");
-        let answer = ask(builder(), &elsewhere, b"png", LONG.silence).await;
+        let answer = ask(builder(), &elsewhere, b"png").await;
         assert_eq!(answer.as_deref(), Ok("By way of the proxy."));
         let asked = proxy.asked.lock().unwrap();
         let target = asked[0].head.split(' ').nth(1);
@@ -1021,52 +1027,46 @@ mod tests {
     // VN-022
     #[tokio::test]
     async fn the_time_limit_ends_the_work_of_a_model_that_still_writes() {
-        assert_eq!(LIMITS.whole.as_secs(), 300);
-        assert!(LIMITS.silence < LIMITS.whole);
-        let limits = Limits {
-            whole: Duration::from_secs(3),
-            ..LONG
-        };
+        assert_eq!(LIMIT.as_secs(), 300);
+        let limit = Duration::from_secs(3);
         // A busy machine can hold up one try. A connection that is not closed at
         // once holds up all of them: the server would write for a minute.
         let mut took: Vec<Duration> = Vec::new();
         while took.last().is_none_or(|took| *took >= SECOND) {
             assert!(took.len() < 5, "{took:?}");
             let server = Server::new(|_| chatter());
-            let (told, text) = describe_second(server.provider(), limits).await;
+            let (told, text) = describe_second(server.provider(), limit).await;
             let failed = Instant::now();
             assert_eq!(told, [("running", None), ("failed", Some(TIMEOUT))]);
             assert_eq!(text, None);
             took.push(server.hung_up().await.saturating_duration_since(failed));
         }
 
-        let server = Server::new(|_| Reply::Nothing);
-        let (told, _) = describe_second(server.provider(), limits).await;
-        assert_eq!(told[1], ("failed", Some(TIMEOUT)));
-        server.hung_up().await;
+        // Silent from the start, or after a few words.
+        for words in [vec![], vec![piece("A pa")]] {
+            let server = Server::new(move |_| match words.is_empty() {
+                true => Reply::Nothing,
+                false => Reply::Events(words.clone(), Duration::ZERO),
+            });
+            let (told, text) = describe_second(server.provider(), limit).await;
+            assert_eq!(told, [("running", None), ("failed", Some(TIMEOUT))]);
+            assert_eq!(text, None);
+            server.hung_up().await;
+        }
     }
 
-    // VN-022
+    // VN-021
     #[tokio::test]
-    async fn a_model_that_falls_silent_is_given_up_and_a_slow_one_is_not() {
-        let limits = Limits {
-            silence: Duration::from_secs(3),
-            ..LONG
-        };
-        // Longer than the limit in all, but never without a word for so long.
-        let mut slow = vec![piece("word "); 7];
-        slow.push("data: [DONE]\n\n".into());
-        let pause = Duration::from_millis(500);
-        let server = Server::new(move |_| Reply::Events(slow.clone(), pause));
-        let (told, text) = describe_second(server.provider(), limits).await;
-        assert_eq!(told[1], ("done", None));
-        assert_eq!(text.as_deref(), Some("word word word word word word word"));
-
-        let server = Server::new(|_| Reply::Events(vec![piece("A pa")], Duration::ZERO));
-        let (told, text) = describe_second(server.provider(), limits).await;
-        assert_eq!(told, [("running", None), ("failed", Some(UNREACHABLE))]);
-        assert_eq!(text, None);
-        server.hung_up().await;
+    async fn a_picture_whose_provider_is_no_longer_chosen_is_not_sent() {
+        let (_dir, store, note) = take();
+        // Nobody listens there: asking would end with another failure.
+        let nobody = provider("http://127.0.0.1:9/v1");
+        let (told, tell) = listener();
+        super::job(store, nobody, (note, 2), LONG, |_| false, tell)
+            .unwrap()
+            .await;
+        let told = told.lock().unwrap().clone();
+        assert_eq!(told, [("running", None), ("failed", Some(NO_PROVIDER))]);
     }
 
     #[tokio::test]
@@ -1145,7 +1145,7 @@ mod tests {
         let work = job(store.clone(), server.provider(), (note, 2), LONG, tell).unwrap();
         let delete = async {
             server.is_asked().await;
-            store.remove_for_recording(RECORDING).unwrap();
+            assert!(store.remove_for_recordings(&|name| name == RECORDING));
         };
         tokio::join!(work, delete);
         assert_eq!(
@@ -1279,7 +1279,7 @@ mod tests {
         std::fs::copy(env("PICTURE").unwrap(), path).unwrap();
         let (told, tell) = listener();
         let began = Instant::now();
-        job(store.clone(), provider, (note.clone(), 2), LIMITS, tell)
+        job(store.clone(), provider, (note.clone(), 2), LIMIT, tell)
             .unwrap()
             .await;
         println!("{:?} after {:.1?}", told.lock().unwrap(), began.elapsed());

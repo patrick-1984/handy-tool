@@ -24,6 +24,10 @@ Use ordinary transcription when you want the words in the field under your curso
 - [Names and jargon stop coming back mangled](../features.md#names-and-jargon-stop-coming-back-mangled)
 - [The next dictation doesn't run into the last one](../features.md#the-next-dictation-doesnt-run-into-the-last-one)
 - [Switch between your voice and the system audio without opening Settings](../features.md#switch-sound-source-without-settings)
+- [Your music waits while you dictate](../features.md#your-music-waits-while-you-dictate)
+- [Keep what was on the screen together with what you said](../features.md#capture-a-window-during-a-take)
+- [Take a picture without leaving the window you are in](../features.md#take-a-picture-during-a-take)
+- [A video of the window, if a picture is not enough](../features.md#video-file-of-a-window)
 
 ## Settings that matter
 

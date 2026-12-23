@@ -472,16 +472,11 @@ const RecordingOverlay: React.FC = () => {
     const restore = (e: MouseEvent) => {
       if (e.button === 0) commands.overlayRestoreFocus();
     };
-    // Video capture switched on during a take: nobody tells the pill, so it asks
-    // when the pointer comes.
-    const refresh = () => void refreshVideoCapture();
     document.documentElement.addEventListener("mouseenter", note);
-    document.documentElement.addEventListener("mouseenter", refresh);
     document.addEventListener("mousedown", note, true);
     document.addEventListener("mouseup", restore);
     return () => {
       document.documentElement.removeEventListener("mouseenter", note);
-      document.documentElement.removeEventListener("mouseenter", refresh);
       document.removeEventListener("mousedown", note, true);
       document.removeEventListener("mouseup", restore);
     };

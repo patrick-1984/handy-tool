@@ -14,12 +14,7 @@ export const deleteVisual = async (
 ) => {
   if (!(await isSure(question, t("settings.history.visual.title")))) return;
   const result = await work();
-  if (result.status === "error")
-    toast.error(
-      t("settings.history.visual.deleteFailed", {
-        error: t(visualErrorKey(result.error)),
-      }),
-    );
+  if (result.status === "error") toast.error(t(visualErrorKey(result.error)));
 };
 
 /** Copies a picture or the video to the place picked in the system's dialog. */

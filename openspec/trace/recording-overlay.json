@@ -78,6 +78,8 @@
   {"id": "K3-125", "risk": "P2", "file": "src/overlay/RecordingOverlay.tsx", "anchor": "next_take: event.payload.next_take,", "test": "", "proof": "webview"},
   {"id": "T-329", "risk": "P3", "file": "src/overlay/RecordingOverlay.tsx", "anchor": "const CAPTURE_NOTICE_MS = 1500;", "test": "", "proof": "webview"},
   {"id": "K3-121", "risk": "P3", "file": "src/overlay/RecordingOverlay.tsx", "anchor": "if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);", "test": "", "proof": "webview"},
+  {"id": "N-006", "risk": "P2", "file": "src/overlay/cameraButton.ts", "anchor": "export const needsSmallText = (text: string): boolean =>", "test": "src/overlay/cameraButton.test.ts::a long text gets the smaller letters", "proof": "webview"},
+  {"id": "N-007", "risk": "P3", "file": "src/overlay/RecordingOverlay.css", "anchor": ".recording-overlay.telling .overlay-float-btn,", "test": "", "proof": "webview"},
   {"id": "T-157", "risk": "P3", "file": "src-tauri/src/actions.rs", "anchor": "if started.elapsed() >= Duration::from_millis(500) {", "test": "", "proof": "webview"},
   {"id": "H1-081", "risk": "P3", "file": "src/overlay/RecordingOverlay.tsx", "anchor": "const step = finishing", "test": "", "proof": "webview"},
   {"id": "K3-126", "risk": "P2", "file": "src/overlay/RecordingOverlay.tsx", "anchor": "await on<number>(\"transcription-progress\", (event) =>", "test": "", "proof": "webview"},

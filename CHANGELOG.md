@@ -1,5 +1,41 @@
 # Changelog
 
+## [2.9.0] - 2026-12-23
+
+### Added
+
+- **Pause music while recording (Windows, off by default).** Switch on **Pause Music While
+  Recording** under General › Sound, and music or a video that is playing pauses when a take from
+  the microphone alone starts and continues one second after the recording has ended. Only what
+  Handy paused itself, and what is still paused, continues; a player with a sound session of its
+  own rises from silence to its former level in 1.5 seconds. A take that records system audio
+  pauses nothing, and calling apps (such as Teams, Zoom or WhatsApp) and Phone Link are never
+  touched.
+- **Video capture: pictures and video of a window during a take (Windows, off by default).**
+  Switch on **Capture a window while recording** under General › Video capture, choose a window
+  from the list, look at its preview and mark the area. The choice is good for one take, only that
+  area is captured, and Windows shows its yellow border around the window. Pictures are taken by
+  the camera button on the pill, by the new **Take a Picture** shortcut (no keys by default), or
+  automatically when a page has changed and stands still again. It needs Crash-Safe Recording.
+- **A video file of that window, without sound (optional).** **Record a video file** writes an MP4
+  file with FFmpeg, a separate free program that is not part of Handy: it is looked for on the PC,
+  or downloaded on a click (FFmpeg 9.1 under the LGPL, about 83 MB, checked by its SHA-256). If
+  FFmpeg is missing, blocked or fails, takes keep their sound, text and pictures.
+- **Pictures and video in History.** They stand with their take, each picture with its time into
+  the take, and stay until you delete them or their History entry is removed; the clean-up of
+  recordings leaves them alone as long as the entry stays. A take without a recording has them under **Without a recording**. **Save a copy…** copies one
+  anywhere. Backups, the command line and the MCP server do not contain them.
+- **Have a picture described.** **Describe** sends that one picture to a vision model you set up
+  as a provider (an address and, if it needs one, a key) and stores the answer beside the picture.
+  Handy contains no vision model, none is chosen by default, and nothing is sent without the
+  click. The settings show which host your pictures go to, or that they stay on this PC.
+
+### Fixed
+
+- **Questions before a change now really wait for your answer.** Transcribe again, Transcribe
+  again with speakers, deleting a recording in History and deleting the speakers model started
+  while their question was still open, so No came too late. Now only a yes starts them.
+
 ## [2.8.1] - 2026-12-04
 
 ### Fixed

@@ -1,0 +1,282 @@
+[
+  {
+    "id": "VCAP-001",
+    "risk": "P0",
+    "file": "src-tauri/src/settings.rs",
+    "anchor": "pub video_capture_enabled: bool,",
+    "test": "src-tauri/src/settings.rs::a_2_8_1_profile_keeps_every_value_and_has_video_capture_off",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-002",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/session.rs",
+    "anchor": "fn a_window_chosen_before_a_take_serves_that_take_and_no_other()",
+    "test": "src-tauri/src/visual/session.rs::a_window_chosen_before_a_take_serves_that_take_and_no_other",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-003",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/mod.rs",
+    "anchor": "visual.shared.enabled.store(false, Ordering::SeqCst);",
+    "test": "src-tauri/src/visual/session.rs::switching_off_during_a_take_keeps_what_is_there_and_adds_nothing",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-016",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/session.rs",
+    "anchor": "fn a_choice_is_dropped_after_15_minutes_without_a_take()",
+    "test": "src-tauri/src/visual/session.rs::a_choice_is_dropped_after_15_minutes_without_a_take",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-017",
+    "risk": "P1",
+    "file": "src/components/settings/video/CrashSafeNotice.tsx",
+    "anchor": "settings.videoCapture.crashSafe.text",
+    "test": "src-tauri/src/visual/session.rs::without_crash_safe_recording_nothing_is_captured",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-018",
+    "risk": "P2",
+    "file": "src/components/settings/video/VideoCaptureGroup.tsx",
+    "anchor": "if (osType !== \"windows\") return null;",
+    "test": "src/lib/settingsSearch.test.ts::the switch is found on Windows only",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-019",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/capture_win.rs",
+    "anchor": "fn windows_without(without: u32) -> Vec<Listed> {",
+    "test": "src-tauri/src/visual/capture_win.rs::the_list_holds_ordinary_windows_only_and_none_of_handy",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-005",
+    "risk": "P0",
+    "file": "src/components/settings/video/WindowChooserDialog.tsx",
+    "anchor": "commands.approveCaptureWindow(",
+    "test": "src-tauri/src/visual/session.rs::a_window_chosen_during_a_take_starts_with_the_picture_of_its_preview",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-008",
+    "risk": "P2",
+    "file": "src/components/settings/video/WindowChooserDialog.tsx",
+    "anchor": "{t(\"settings.videoCapture.chooser.note\")}",
+    "test": "",
+    "proof": "webview"
+  },
+  {
+    "id": "VCAP-007",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/capture_win.rs",
+    "anchor": "/// Copies the marked area, and only it, out of the graphics memory.",
+    "test": "src-tauri/src/visual/frame.rs::a_crop_holds_only_pixels_of_the_marked_area",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-006",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/capture_win.rs",
+    "anchor": "fn alive(self) -> bool {",
+    "test": "src-tauri/src/visual/session.rs::a_closed_window_ends_the_capture_and_is_not_replaced",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-020",
+    "risk": "P2",
+    "file": "src-tauri/src/visual/frame.rs",
+    "anchor": "pub fn fit_into(&self, canvas_w: u32, canvas_h: u32, out: &mut Vec<u8>) {",
+    "test": "src-tauri/src/visual/frame.rs::a_window_of_another_size_is_shown_whole_with_its_proportions",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-015",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/session.rs",
+    "anchor": "fn a_take_whose_window_is_refused_says_so_and_goes_on()",
+    "test": "src-tauri/src/visual/session.rs::a_take_whose_window_is_refused_says_so_and_goes_on",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-009",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/session.rs",
+    "anchor": "fn two_presses_on_the_same_slide_give_two_pictures_and_a_double_press_one()",
+    "test": "src-tauri/src/visual/session.rs::two_presses_on_the_same_slide_give_two_pictures_and_a_double_press_one",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-010",
+    "risk": "P2",
+    "file": "src-tauri/src/visual/session.rs",
+    "anchor": "fn a_minimised_window_gives_no_picture()",
+    "test": "src-tauri/src/visual/session.rs::a_minimised_window_gives_no_picture",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-021",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/mod.rs",
+    "anchor": "let _ = app.emit_to(\"main\", \"visual-choose-window\", ());",
+    "test": "src-tauri/src/visual/session.rs::a_pin_without_a_window_asks_for_one_and_without_a_take_does_nothing",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-022",
+    "risk": "P1",
+    "file": "src/overlay/RecordingOverlay.tsx",
+    "anchor": "if (e.button === 0) commands.overlayRestoreFocus();",
+    "test": "",
+    "proof": "desktop-observer"
+  },
+  {
+    "id": "VCAP-011",
+    "risk": "P2",
+    "file": "src-tauri/src/remote_keys.rs",
+    "anchor": "if !keepable(id) {",
+    "test": "src-tauri/src/shortcut/mod.rs::shortcut_keeper_never_keeps_take_a_picture",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-023",
+    "risk": "P1",
+    "file": "src-tauri/src/shortcut/mod.rs",
+    "anchor": "if video_capture && cfg!(windows) {",
+    "test": "src-tauri/src/shortcut/mod.rs::take_a_picture_is_registered_only_for_a_take_with_video_capture_on",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-012",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/detect.rs",
+    "anchor": "const STILL_FOR_MS: u64 = 450;",
+    "test": "src-tauri/src/visual/detect.rs::a_page_that_scrolls_and_stops_gives_one_picture_of_how_it_came_to_rest",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-013",
+    "risk": "P2",
+    "file": "src-tauri/src/visual/detect.rs",
+    "anchor": "const PER_MINUTE: usize = 6;",
+    "test": "src-tauri/src/visual/session.rs::the_limits_hold_back_automatic_pictures_but_not_pins_below_300",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-014",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/session.rs",
+    "anchor": "fn a_pause_gives_neither_pictures_nor_video()",
+    "test": "src-tauri/src/visual/session.rs::a_pause_gives_neither_pictures_nor_video",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-024",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/mod.rs",
+    "anchor": "if !enabled() || !settings.video_capture_record_video {",
+    "test": "src-tauri/src/visual/session.rs::without_video_or_without_ffmpeg_a_take_has_pictures_only",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-025",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/ffmpeg.rs",
+    "anchor": "pub(crate) fn candidates(",
+    "test": "src-tauri/src/visual/ffmpeg.rs::only_absolute_places_are_looked_at_in_a_fixed_order",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-026",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/ffmpeg.rs",
+    "anchor": "pub const DOWNLOAD_SHA256: &str =",
+    "test": "src-tauri/src/visual/ffmpeg.rs::an_archive_with_another_checksum_is_deleted_and_not_unpacked",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-027",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/ffmpeg.rs",
+    "anchor": "fn first_usable(",
+    "test": "src-tauri/src/visual/ffmpeg.rs::the_first_program_that_works_is_used_else_the_reason_is_told",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-028",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/encoder.rs",
+    "anchor": "pub(crate) fn due_frames(active_ms: u64, fps: u32) -> u64 {",
+    "test": "src-tauri/src/visual/encoder.rs::a_still_window_gives_a_video_of_full_length_without_sound",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-029",
+    "risk": "P2",
+    "file": "src-tauri/src/visual/frame.rs",
+    "anchor": "pub fn video_canvas(width: u32, height: u32) -> (u32, u32) {",
+    "test": "src-tauri/src/visual/frame.rs::the_video_size_is_even_and_fits_into_full_hd",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-030",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/encoder.rs",
+    "anchor": "fn a_paused_clock_leaves_the_time_out()",
+    "test": "src-tauri/src/visual/encoder.rs::a_paused_clock_leaves_the_time_out",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-031",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/ffmpeg.rs",
+    "anchor": "-an -vf scale=out_color_matrix=bt709",
+    "test": "src-tauri/src/visual/ffmpeg.rs::the_file_is_written_without_sound_and_in_readable_parts",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-032",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/encoder.rs",
+    "anchor": "const BEHIND_LIMIT: Duration = Duration::from_secs(5);",
+    "test": "src-tauri/src/visual/encoder.rs::five_seconds_without_a_picture_taken_end_the_video",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-033",
+    "risk": "P1",
+    "file": "src-tauri/src/visual/ffmpeg.rs",
+    "anchor": "-movflags +hybrid_fragmented -frag_duration 2000000 -flush_packets 1 -f mp4",
+    "test": "src-tauri/src/visual/encoder.rs::handy_killed_after_20_seconds_leaves_a_whole_file_and_no_ffmpeg",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-034",
+    "risk": "P0",
+    "file": "src-tauri/src/visual/session.rs",
+    "anchor": "fn less_than_1_gb_free_closes_the_video_and_nothing_else()",
+    "test": "src-tauri/src/visual/session.rs::less_than_1_gb_free_closes_the_video_and_nothing_else",
+    "proof": "unit-test"
+  },
+  {
+    "id": "VCAP-035",
+    "risk": "P1",
+    "file": "src-tauri/src/updater.rs",
+    "anchor": "|| crate::visual::busy()",
+    "test": "",
+    "proof": "desktop-observer"
+  },
+  {
+    "id": "VCAP-036",
+    "risk": "P2",
+    "file": "src/overlay/RecordingOverlay.tsx",
+    "anchor": "onContextMenu={onMenu(cameraMenu)}",
+    "test": "",
+    "proof": "desktop-observer"
+  }
+]

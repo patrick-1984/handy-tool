@@ -60,7 +60,6 @@ pub struct VisualNote {
     pub id: String,
     pub recording: Option<String>,
     pub started_unix: i64,
-    pub app: Option<String>,
     pub items: Vec<VisualItem>,
     pub video: Option<VisualVideo>,
     pub bytes: u64,
@@ -78,7 +77,6 @@ pub struct VisualNoteSummary {
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 struct Manifest {
-    app: Option<String>,
     /// The take's file name in History.
     recording: Option<String>,
     /// The take is over.
@@ -116,7 +114,7 @@ impl Store {
     }
 
     /// The folder for a take that began at `ts`. Returns the id of the note.
-    pub fn begin(&self, ts: u64, app: Option<&str>) -> io::Result<String> {
+    pub fn begin(&self, ts: u64) -> io::Result<String> {
         let mut running = lock();
         step()?;
         fs::create_dir_all(&self.root)?;
@@ -133,7 +131,6 @@ impl Store {
                 made => made?,
             }
             let manifest = Manifest {
-                app: app.map(str::to_string),
                 next_id: 1,
                 ..Default::default()
             };
@@ -241,23 +238,23 @@ impl Store {
         finish(&dir, manifest, recording)
     }
 
-    pub fn discard(&self, note: &str) -> io::Result<()> {
-        self.delete_note(note)
-    }
-
-    /// The History entry with this file name was deleted.
-    pub fn remove_for_recording(&self, recording: &str) -> io::Result<()> {
-        let mut result = Ok(());
+    /// History entries were deleted: `gone` knows their recordings. Returns whether
+    /// a take went with them.
+    pub fn remove_for_recordings(&self, gone: &dyn Fn(&str) -> bool) -> bool {
+        let mut removed = false;
         for id in self.ids() {
             let mut running = lock();
             if let Ok((dir, manifest)) = self.open(&id)
-                && manifest.recording.as_deref() == Some(recording)
+                && manifest.recording.as_deref().is_some_and(gone)
             {
                 running.remove(&dir);
-                result = result.and(remove_take(&dir));
+                removed = true;
+                if let Err(e) = remove_take(&dir) {
+                    log::warn!("Pictures of a deleted entry are still there: {}", e.kind());
+                }
             }
         }
-        result
+        removed
     }
 
     pub fn delete_item(&self, note: &str, item: u32) -> io::Result<()> {
@@ -356,13 +353,20 @@ impl Store {
             .collect()
     }
 
+    /// Whether a take is in no list because its manifest cannot be read.
+    pub fn has_unreadable(&self) -> bool {
+        self.ids().iter().any(|id| {
+            let _lock = lock();
+            matches!(self.open(id), Err(e) if e.kind() != ErrorKind::NotFound)
+        })
+    }
+
     pub fn note(&self, id: &str) -> Option<VisualNote> {
         let (manifest, bytes) = self.view(id)?;
         Some(VisualNote {
             id: id.to_string(),
             recording: manifest.recording,
             started_unix: started(id) as i64,
-            app: manifest.app,
             items: manifest.items,
             video: manifest.video,
             bytes,
@@ -482,7 +486,7 @@ fn picture_name(id: u32) -> String {
 }
 
 /// PNG without transparency, packed for speed: a pin waits for it.
-fn encode(frame: &Frame) -> io::Result<Vec<u8>> {
+pub(crate) fn encode(frame: &Frame) -> io::Result<Vec<u8>> {
     // The encoder counts with the size as it is given.
     if u64::from(frame.width) * u64::from(frame.height) != (frame.bgra.len() / 4) as u64 {
         return Err(ErrorKind::InvalidInput.into());
@@ -732,7 +736,7 @@ mod tests {
 
         /// Two pictures, a video, over and in History.
         fn finished_take(&self) -> String {
-            let note = self.store.begin(TS, Some("notepad.exe")).unwrap();
+            let note = self.store.begin(TS).unwrap();
             self.store
                 .save_picture(&note, "pin", &frame(1), 1_000)
                 .unwrap();
@@ -768,7 +772,7 @@ mod tests {
 
     /// A take with one picture whose video is still open.
     fn filmed(disk: &Disk) -> String {
-        let note = disk.store.begin(TS, None).unwrap();
+        let note = disk.store.begin(TS).unwrap();
         disk.store.save_picture(&note, "pin", &frame(1), 0).unwrap();
         disk.store.set_video(&note, video(false)).unwrap();
         disk.film(&note);
@@ -835,7 +839,6 @@ mod tests {
 
         let note = disk.store.note(&id).unwrap();
         assert_eq!(note.recording.as_deref(), Some(OPUS));
-        assert_eq!(note.app.as_deref(), Some("notepad.exe"));
         assert_eq!(note.started_unix, TS as i64);
         let seen: Vec<_> = note
             .items
@@ -868,7 +871,7 @@ mod tests {
     #[test]
     fn a_saved_picture_has_exactly_the_pixels_it_was_given() {
         let disk = Disk::new();
-        let note = disk.store.begin(TS, None).unwrap();
+        let note = disk.store.begin(TS).unwrap();
         let half = super::super::frame::CropRect {
             x: 0.5,
             y: 0.0,
@@ -897,7 +900,7 @@ mod tests {
     #[test]
     fn a_picture_with_a_wrong_size_is_refused_without_a_trace() {
         let disk = Disk::new();
-        let note = disk.store.begin(TS, None).unwrap();
+        let note = disk.store.begin(TS).unwrap();
         for (width, height) in [(0, 0), (3, 3), (u32::MAX, u32::MAX)] {
             let broken = Frame {
                 width,
@@ -919,7 +922,7 @@ mod tests {
                 TS.to_string()
             },
             |store, _| {
-                let note = store.begin(TS, None)?;
+                let note = store.begin(TS)?;
                 for n in 1..=3 {
                     store.save_picture(&note, "pin", &frame(n), 1_000)?;
                     saved.set(usize::from(n));
@@ -948,7 +951,7 @@ mod tests {
     fn a_take_interrupted_with_a_video_keeps_it_marked_as_interrupted() {
         for known in [true, false] {
             let disk = Disk::new();
-            let note = disk.store.begin(TS, None).unwrap();
+            let note = disk.store.begin(TS).unwrap();
             if known {
                 disk.store.set_video(&note, video(false)).unwrap();
             }
@@ -1021,14 +1024,14 @@ mod tests {
     fn a_discarded_take_never_comes_back_wherever_it_was_ended() {
         let steps = at_every_step(
             |disk| {
-                let note = disk.store.begin(TS, None).unwrap();
+                let note = disk.store.begin(TS).unwrap();
                 disk.store.save_picture(&note, "pin", &frame(1), 0).unwrap();
                 disk.store.save_picture(&note, "pin", &frame(2), 0).unwrap();
                 disk.store.set_video(&note, video(false)).unwrap();
                 disk.film(&note);
                 note
             },
-            |store, note| store.discard(note),
+            |store, note| store.delete_note(note),
             |disk, note, fault, _| {
                 // Ended before the marker: Discard had not begun.
                 let began = fault != Fault::EndedBefore(0);
@@ -1046,7 +1049,7 @@ mod tests {
         // Marker, then two steps for each picture; the video is in use.
         STEPS.set(0);
         FAULT.set(Fault::FailsAt(5));
-        assert!(disk.store.discard(&note).is_err());
+        assert!(disk.store.delete_note(&note).is_err());
         FAULT.set(Fault::None);
         assert_eq!(disk.files(&note), [MARKER, MANIFEST, VIDEO]);
         assert!(disk.store.index().is_empty() && disk.store.note(&note).is_none());
@@ -1071,7 +1074,10 @@ mod tests {
             at_every_step(
                 Disk::finished_take,
                 |store, note| match by_recording {
-                    true => store.remove_for_recording(OPUS),
+                    true => {
+                        store.remove_for_recordings(&|name| name == OPUS);
+                        Ok(())
+                    }
                     false => store.delete_note(note),
                 },
                 |disk, note, fault, _| {
@@ -1120,7 +1126,7 @@ mod tests {
     #[test]
     fn the_tidying_at_the_start_may_be_interrupted_as_well() {
         let begin = |disk: &Disk| {
-            let note = disk.store.begin(TS, None).unwrap();
+            let note = disk.store.begin(TS).unwrap();
             disk.store.save_picture(&note, "pin", &frame(1), 0).unwrap();
             disk.store.save_picture(&note, "pin", &frame(2), 0).unwrap();
             // Ended while the second one was written.
@@ -1167,15 +1173,15 @@ mod tests {
         assert_eq!(disk.files(&note), theirs);
         assert!(disk.store.index().is_empty());
         // The next take of that second gets a folder of its own.
-        assert_eq!(disk.store.begin(TS, None).unwrap(), format!("{TS}-2"));
+        assert_eq!(disk.store.begin(TS).unwrap(), format!("{TS}-2"));
     }
 
     #[test]
     fn a_manifest_that_cannot_be_read_stays_with_everything_beside_it() {
         let elsewhere = |file: &str| {
             format!(
-                r#"{{"closed":true,"next_id":2,"items":[{{"id":1,"kind":"pin","file":"{file}",
-                "path":"","taken_ms":0,"taken_unix":0,"width":1,"height":1}}]}}"#
+                r#"{{"app":"notepad.exe","closed":true,"next_id":2,"items":[{{"id":1,"kind":"pin",
+                "file":"{file}","path":"","taken_ms":0,"taken_unix":0,"width":1,"height":1}}]}}"#
             )
         };
         for broken in [
@@ -1187,15 +1193,17 @@ mod tests {
         ] {
             let disk = Disk::new();
             let note = disk.finished_take();
-            let good = disk.store.begin(TS + 9, None).unwrap();
+            let good = disk.store.begin(TS + 9).unwrap();
             disk.store.save_picture(&good, "pin", &frame(1), 0).unwrap();
+            assert!(!disk.store.has_unreadable());
             let settings = disk.dir.path().join("settings_store.json");
             fs::write(&settings, b"settings").unwrap();
             fs::write(disk.folder(&note).join(MANIFEST), &broken).unwrap();
             let files = disk.files(&note);
 
             disk.restart(&[OPUS]);
-            disk.store.remove_for_recording(OPUS).unwrap();
+            assert!(!disk.store.remove_for_recordings(&|name| name == OPUS));
+            assert!(disk.store.has_unreadable());
             assert!(disk.store.delete_item(&note, 1).is_err());
             assert!(disk.store.note(&note).is_none());
             assert_eq!(disk.files(&note), files);
@@ -1205,7 +1213,8 @@ mod tests {
             // The other takes are there as ever.
             assert_eq!(disk.store.index()[0].id, good);
         }
-        // The one used above is right but for the name.
+        // The one used above is right but for the name, also with the program that
+        // the first manifests held.
         assert!(serde_json::from_str::<Manifest>(&elsewhere("picture-0001.png")).is_ok());
     }
 
@@ -1244,7 +1253,7 @@ mod tests {
             assert!(store.video_path(id).is_err());
             assert!(store.save_picture(id, "pin", &frame(1), 0).is_err());
             assert!(store.set_video(id, video(true)).is_err());
-            assert!(store.close(id).is_err() && store.discard(id).is_err());
+            assert!(store.close(id).is_err());
             assert!(store.delete_note(id).is_err() && store.delete_video(id).is_err());
             assert!(store.delete_item(id, 1).is_err());
             assert!(store.set_description(id, 1, "", "").is_err());
@@ -1310,7 +1319,7 @@ mod tests {
     #[test]
     fn a_take_without_speech_keeps_its_pictures_and_one_without_pictures_leaves_nothing() {
         let disk = Disk::new();
-        let silent = disk.store.begin(TS, None).unwrap();
+        let silent = disk.store.begin(TS).unwrap();
         disk.store
             .save_picture(&silent, "pin", &frame(1), 0)
             .unwrap();
@@ -1318,11 +1327,11 @@ mod tests {
         let index = disk.store.index();
         assert_eq!((index.len(), &index[0].recording), (1, &None));
 
-        let empty = disk.store.begin(TS + 1, None).unwrap();
+        let empty = disk.store.begin(TS + 1).unwrap();
         disk.store.close(&empty).unwrap();
         assert!(!disk.folder(&empty).exists());
         // FFmpeg made the file but never got a picture.
-        let unused = disk.store.begin(TS + 2, None).unwrap();
+        let unused = disk.store.begin(TS + 2).unwrap();
         disk.store.set_video(&unused, video(false)).unwrap();
         fs::write(disk.store.video_path(&unused).unwrap(), b"").unwrap();
         disk.store.close(&unused).unwrap();
@@ -1336,7 +1345,7 @@ mod tests {
         let takes: Vec<String> = [TS, TS, TS + 1]
             .iter()
             .map(|ts| {
-                let note = disk.store.begin(*ts, None).unwrap();
+                let note = disk.store.begin(*ts).unwrap();
                 disk.store.save_picture(&note, "pin", &frame(1), 0).unwrap();
                 note
             })
@@ -1381,7 +1390,7 @@ mod tests {
     #[test]
     fn a_take_that_begins_while_the_start_is_tidied_up_is_left_alone() {
         let disk = Disk::new();
-        let note = disk.store.begin(TS, None).unwrap();
+        let note = disk.store.begin(TS).unwrap();
         disk.store.reconcile_at_startup(&|_| false);
         disk.store.save_picture(&note, "pin", &frame(1), 0).unwrap();
         assert!(disk.store.index().is_empty());
@@ -1429,7 +1438,7 @@ mod tests {
     #[test]
     fn changes_from_several_threads_all_arrive() {
         let disk = Disk::new();
-        let note = disk.store.begin(TS, None).unwrap();
+        let note = disk.store.begin(TS).unwrap();
         std::thread::scope(|scope| {
             for _ in 0..4 {
                 scope.spawn(|| {

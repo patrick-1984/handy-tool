@@ -509,6 +509,26 @@ When the sound source is changed, or the microphone during a take, the pill SHAL
 - **THEN** The pill shows the second one for its full 1.5 s.
 - **NEVER** The second notice goes too early.
 
+### Requirement: What the camera button has to say fits on the pill
+
+While Video capture is on, the pill SHALL show the messages about capturing a window, and the name of the camera button under the pointer, as whole sentences in its middle, and SHALL make room for them without moving the buttons that stop or pause the take.
+
+#### Scenario: A message about the capture stands in up to three small lines
+
+<!-- rule: N-006 -->
+
+- **WHEN** the pill has something to say about the capture, for example that the window is minimised
+- **THEN** The message stands in the middle in at most two lines, and in at most three lines of smaller letters when it has more than 30 letters (a Chinese, Japanese or Korean one counts as two); "Picture saved" goes after 1.2 s, any other message after 3.5 s.
+- **NEVER** A message covers a notice about the sound source or the name of another button under the pointer.
+
+#### Scenario: The T makes room while the camera button has something to say
+
+<!-- rule: N-007 -->
+
+- **WHEN** a message about the capture is shown, or the pointer is on the camera button
+- **THEN** The T button and the sound bars are hidden for as long, and Cancel, Pause and the camera button stay where they are.
+- **NEVER** The T button stays away after the message is gone and the pointer has left.
+
 ### Requirement: The percentage only goes up and reaches 100 when the text exists
 
 While a stopped take is transcribed and its time can be estimated, the pill SHALL show how much of the work is done, as a figure that does not go back while that work goes on, never claims to be finished too early, and is 100 % before the text is delivered. A second request, for failed pieces or for the speakers, SHALL start a new count.

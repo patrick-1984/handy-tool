@@ -1178,7 +1178,7 @@
       "title": "Videoaufnahme",
       "enabled": {
         "label": "Ein Fenster während der Aufnahme erfassen",
-        "description": "**Behält Bilder und auf Wunsch ein Video eines Fensters zusammen mit deiner Aufnahme.** Du wählst das Fenster aus einer Liste, siehst eine Vorschau und markierst den Teil, den du brauchst.\n\n**Standard:** Aus.\n\nEine Auswahl gilt für eine Aufnahme. Windows zeigt einen gelben Rahmen um das Fenster, solange es erfasst wird. Bilder und Video bleiben auf diesem PC, im Verlauf, bis du sie löschst. Ein Bild verlässt diesen PC nur, wenn du es von einem Modell auf einem anderen Computer beschreiben lässt."
+        "description": "**Behält Bilder und auf Wunsch ein Video eines Fensters zusammen mit deiner Aufnahme.** Du wählst das Fenster aus einer Liste, siehst eine Vorschau und markierst den Teil, den du brauchst.\n\n**Standard:** Aus.\n\nEine Auswahl gilt für eine Aufnahme. Windows zeigt einen gelben Rahmen um das Fenster, solange es erfasst wird. Bilder und Video bleiben auf diesem PC, im Verlauf, bis du sie löschst oder ihr Eintrag im Verlauf entfernt wird. Ein Bild verlässt diesen PC nur, wenn du es von einem Modell auf einem anderen Computer beschreiben lässt."
       },
       "crashSafe": {
         "text": "Die Videoaufnahme braucht „Absturzsichere Aufnahme“, und das ist aus.",
@@ -1216,7 +1216,7 @@
         "previewAlt": "Vorschau des Fensters {{title}}",
         "area": "Markierter Bereich: {{width}} × {{height}} Pixel",
         "whole": "Ganzes Fenster",
-        "note": "Alles, was im markierten Bereich zu sehen ist, wird während der ganzen Aufnahme erfasst, auch andere Tabs, Chats und Benachrichtigungen, die dort erscheinen.",
+        "note": "Alles, was im markierten Bereich zu sehen ist, wird während der ganzen Aufnahme erfasst, auch andere Tabs, Chats und Benachrichtigungen, die dort erscheinen. Ändert das Fenster seine Größe, behält der markierte Bereich seinen Anteil am Fenster.",
         "focusHint": "Klicke danach zurück in das Programm, in dem du schreibst: Der Text geht an das Fenster im Vordergrund.",
         "back": "Zurück zur Liste",
         "use": "Dieses Fenster verwenden",
@@ -1233,7 +1233,7 @@
       },
       "recordVideo": {
         "label": "Videodatei aufnehmen",
-        "description": "**Nimmt das Fenster zusätzlich als Videodatei (MP4) auf. Das Video hat keinen Ton.** Was du sagst, steht in der Tonaufnahme.\n\n**Standard:** Aus.\n\nDafür ist FFmpeg nötig, ein kostenloses Programm. Handy Tool sucht es auf diesem PC und kann es herunterladen. Ohne FFmpeg speichern Aufnahmen nur Bilder."
+        "description": "**Nimmt das Fenster zusätzlich als Videodatei (MP4) auf. Das Video hat keinen Ton.** Was du sagst, steht in der Tonaufnahme. Gefilmt wird nur das erste Fenster einer Aufnahme.\n\n**Standard:** Aus.\n\nDafür ist FFmpeg nötig, ein kostenloses Programm. Handy Tool sucht es auf diesem PC und kann es herunterladen. Ohne FFmpeg speichern Aufnahmen nur Bilder."
       },
       "fps": {
         "title": "Bilder pro Sekunde",
@@ -1254,6 +1254,16 @@
           "downloading": "FFmpeg wird heruntergeladen…"
         },
         "problem": "Grund: {{error}}",
+        "problems": {
+          "not_started": "Es ließ sich nicht starten.",
+          "no_answer": "Es hat nicht rechtzeitig geantwortet.",
+          "unsuitable": "Es ist nicht FFmpeg, zu alt oder hat keinen passenden H.264-Encoder.",
+          "test_failed": "Es konnte kein Testvideo schreiben.",
+          "network": "Die Verbindung zum Server kam nicht zustande oder brach ab.",
+          "wrong_file": "Die heruntergeladene Datei ist nicht die erwartete und wurde gelöscht.",
+          "not_saved": "Es konnte nicht gespeichert oder entpackt werden. Ist genug Platz auf dem Datenträger?",
+          "already_downloading": "Es wird bereits heruntergeladen."
+        },
         "about": "Heruntergeladen wird FFmpeg 9.1 für Windows, {{size}} MB, von GitHub (FFmpeg-Builds), unter der LGPL-Lizenz. Handy Tool prüft es anhand der Prüfsumme (SHA-256), bevor es läuft.",
         "source": "Quelle",
         "license": "Lizenz",
@@ -2002,7 +2012,6 @@
         "title": "Bilder und Video",
         "pictures": "Bilder: {{count}}",
         "video": "Video",
-        "intoTake": "{{offset}} nach Aufnahmebeginn",
         "takenAt": "{{offset}} nach Aufnahmebeginn, um {{time}}",
         "videoStarts": "Beginnt {{offset}} nach Aufnahmebeginn",
         "noSound": "Kein Ton",
@@ -2032,7 +2041,6 @@
         "deleteEverything": "Alle Bilder und Videos löschen",
         "deleteEverythingConfirm": "Die Bilder und Videos aller Aufnahmen löschen ({{size}})? Texte und Tonaufnahmen bleiben.",
         "deleteEntryConfirm": "Diese Aufnahme, ihren Text, ihre Bilder und ihr Video löschen?",
-        "deleteFailed": "Löschen nicht möglich: {{error}}",
         "totalSize": "Bilder und Videos belegen {{size}}",
         "loadFailed": "Die Bilder konnten nicht geladen werden: {{error}}",
         "playFailed": "Dieses Video kann hier nicht abgespielt werden. Speichere eine Kopie und öffne sie in einem anderen Player.",
@@ -2655,6 +2663,7 @@
         "no_take": "Es läuft keine Aufnahme",
         "paused": "Die Aufnahme ist pausiert",
         "crash_safe_off": "Die Videoaufnahme braucht „Absturzsichere Aufnahme“, und das ist aus",
+        "crash_safe_next_take": "„Absturzsichere Aufnahme“ ist jetzt an. Die Videoaufnahme funktioniert ab deiner nächsten Aufnahme.",
         "unsupported": "Dieser PC kann kein Fenster erfassen. Nötig ist Windows 10 Version 1903 oder neuer.",
         "minimized": "Das Fenster ist minimiert",
         "window_gone": "Das Fenster ist weg",
@@ -2668,6 +2677,7 @@
         "preview_expired": "Die Vorschau ist zu alt. Wähle das Fenster noch einmal.",
         "bad_area": "Der markierte Bereich ist zu klein",
         "save_failed": "Speichern nicht möglich",
+        "delete_failed": "Löschen nicht möglich",
         "not_found": "Nicht mehr vorhanden",
         "provider_unsuitable": "Dieser Anbieter kann keine Bilder beschreiben",
         "no_provider": "Für Beschreibungen ist kein Anbieter gewählt",
@@ -3051,6 +3061,22 @@
       "liveWhisperFinish": {
         "title": "Lange Live-Aufnahmen sind sofort fertig",
         "description": "Eine lange Aufnahme mit eingeschaltetem Live-Textfeld (oder im Live-Modus) und einem Whisper-Modell wartet nach dem Stoppen nicht mehr darauf, dass alles erneut transkribiert wird: Der Text wird während du sprichst an Pausen festgelegt."
+      },
+      "pauseMusic": {
+        "title": "Musik wartet, während du aufnimmst",
+        "description": "Schalte Musik während Aufnahme pausieren ein: Musik oder ein Video, das gerade läuft, pausiert bei einer Aufnahme nur mit dem Mikrofon und läuft eine Sekunde nach ihrem Ende weiter. Nur was vorher lief, läuft weiter, und Anruf-Apps wie Teams bleiben immer unberührt. Nur unter Windows, standardmäßig aus."
+      },
+      "videoCapture": {
+        "title": "Bilder und Video eines Fensters zu deiner Aufnahme",
+        "description": "Schalte Ein Fenster während der Aufnahme erfassen ein, wähle für eine Aufnahme ein Fenster und markiere den Bereich. Bilder nimmst du mit der Kamerataste an der Pille, mit einem Tastenkürzel oder automatisch auf, wenn sich die Seite geändert hat. Eine Videodatei ohne Ton ist möglich; dafür braucht es FFmpeg, das Handy auf diesem PC findet oder auf Klick herunterlädt. Bilder und Video bleiben im Verlauf, bis du sie löschst oder ihr Eintrag entfernt wird. Nur unter Windows, standardmäßig aus."
+      },
+      "describePictures": {
+        "title": "Ein Bild beschreiben lassen",
+        "description": "Klicke bei einem Bild im Verlauf auf Beschreiben, und ein Bildmodell, das du als Anbieter eingerichtet hast, schreibt, was darauf zu sehen ist. Handy enthält kein solches Modell. Die Einstellungen zeigen, wohin deine Bilder gehen, und ohne deinen Klick wird nichts gesendet."
+      },
+      "questionsWait": {
+        "title": "Handy wartet auf deine Antwort",
+        "description": "Erneut transkribieren, Erneut mit Sprechern transkribieren und das Löschen im Verlauf oder des Sprechermodells warten jetzt wirklich, bis du Ja sagst. Bisher liefen sie los, während die Frage noch offen war."
       }
     },
     "installed": "Installiert"

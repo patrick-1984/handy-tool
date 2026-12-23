@@ -51,8 +51,8 @@ use windows::Win32::System::WinRT::Direct3D11::{
 use windows::Win32::System::WinRT::Graphics::Capture::IGraphicsCaptureItemInterop;
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GWL_EXSTYLE, GetShellWindow, GetWindowLongW, GetWindowPlacement, GetWindowTextW,
-    GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible, WINDOWPLACEMENT,
-    WS_EX_TOOLWINDOW,
+    GetWindowThreadProcessId, IsIconic, IsWindowVisible, WINDOW_EX_STYLE, WINDOWPLACEMENT,
+    WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
 use windows::core::{BOOL, Interface, Ref};
 
@@ -67,7 +67,7 @@ const RESTARTS_APART: Duration = Duration::from_secs(1);
 /// At most 20 pictures a second (counted in 100 nanoseconds). A video takes 15
 /// at most; a film in a large window would be copied at the rate of the screen.
 const PICTURES_APART: TimeSpan = TimeSpan { Duration: 500_000 };
-const LIST_IDS_LAST: Duration = Duration::from_secs(120);
+const LIST_IDS_LAST: Duration = Duration::from_secs(15 * 60);
 const PREVIEW_WAIT: Duration = Duration::from_secs(2);
 /// The same during a take, where the video waits: a later picture is no loss.
 const REGROWN_WAIT: Duration = Duration::from_millis(500);
@@ -99,13 +99,22 @@ impl Target {
         HWND(self.hwnd as *mut _)
     }
 
+    /// One that its program only hides, as on closing to the tray, is gone for
+    /// the user: Windows sends no more pictures of it. A minimised one is visible.
     fn alive(self) -> bool {
-        unsafe { IsWindow(Some(self.hwnd())).as_bool() && owner(self.hwnd()) == self.pid }
+        unsafe { IsWindowVisible(self.hwnd()).as_bool() && owner(self.hwnd()) == self.pid }
     }
 
     fn minimized(self) -> bool {
         unsafe { IsIconic(self.hwnd()).as_bool() }
     }
+}
+
+/// Not a tool window, and not one that never takes the focus, such as an overlay:
+/// Windows Server 2022 and 2025 refuse to capture those, Windows 11 does not.
+fn for_the_user(style: WINDOW_EX_STYLE) -> bool {
+    !style.contains(WS_EX_TOOLWINDOW)
+        && (!style.contains(WS_EX_NOACTIVATE) || style.contains(WS_EX_APPWINDOW))
 }
 
 fn owner(hwnd: HWND) -> u32 {
@@ -188,7 +197,7 @@ fn windows_without(without: u32) -> Vec<Listed> {
             let offered = unsafe {
                 pid != without
                     && IsWindowVisible(hwnd).as_bool()
-                    && GetWindowLongW(hwnd, GWL_EXSTYLE) as u32 & WS_EX_TOOLWINDOW.0 == 0
+                    && for_the_user(WINDOW_EX_STYLE(GetWindowLongW(hwnd, GWL_EXSTYLE) as u32))
                     && dwm::<u32>(hwnd, DWMWA_CLOAKED).unwrap_or(0) == 0
             };
             let target = Target {
@@ -763,7 +772,7 @@ mod tests {
                 };
                 RegisterClassW(&class); // only the first one counts
                 let hwnd = CreateWindowExW(
-                    WS_EX_NOACTIVATE | style,
+                    style,
                     class.lpszClassName,
                     &title,
                     WS_POPUP,
@@ -855,7 +864,7 @@ mod tests {
 
     // VCAP-002, VCAP-006
     #[test]
-    fn an_id_stands_for_one_window_and_a_listed_one_ends_after_two_minutes() {
+    fn an_id_stands_for_one_window_and_a_listed_one_ends_after_a_while() {
         let mut ids = Ids {
             last: 0,
             listed: Vec::new(),
@@ -864,14 +873,12 @@ mod tests {
         let (a, b) = (Target { hwnd: 1, pid: 7 }, Target { hwnd: 2, pid: 7 });
         let start = Instant::now();
         let first = ids.list(a, start);
-        let second = ids.list(b, start + Duration::from_secs(60));
+        let second = ids.list(b, start + LIST_IDS_LAST / 2);
         let preview = ids.preview(a);
-        assert_eq!(ids.listed(first, start + Duration::from_secs(119)), Some(a));
-        assert_eq!(ids.listed(first, start + Duration::from_secs(120)), None);
-        assert_eq!(
-            ids.listed(second, start + Duration::from_secs(120)),
-            Some(b)
-        );
+        let almost = LIST_IDS_LAST - Duration::from_secs(1);
+        assert_eq!(ids.listed(first, start + almost), Some(a));
+        assert_eq!(ids.listed(first, start + LIST_IDS_LAST), None);
+        assert_eq!(ids.listed(second, start + LIST_IDS_LAST), Some(b));
         assert_eq!(ids.previewed(preview), Some(a));
         // One kind of id is no good as the other.
         assert_eq!(ids.previewed(second), None);
@@ -901,6 +908,7 @@ mod tests {
         let none = WINDOW_EX_STYLE(0);
         let window = TestWindow::open("Handy capture test: listed", 240, 120, none);
         let tool = TestWindow::open("Handy capture test: tool", 200, 100, WS_EX_TOOLWINDOW);
+        let overlay = TestWindow::open("Handy capture test: overlay", 200, 100, WS_EX_NOACTIVATE);
         let untitled = TestWindow::open("", 200, 100, none);
         let hidden = TestWindow::open("Handy capture test: hidden", 200, 100, none);
         hidden.show(SW_HIDE);
@@ -910,7 +918,7 @@ mod tests {
         let found = listed(&window).expect("the ordinary window");
         assert_eq!((found.width, found.height), (240, 120));
         assert!(listed(&tool).is_none() && listed(&untitled).is_none());
-        assert!(listed(&hidden).is_none());
+        assert!(listed(&hidden).is_none() && listed(&overlay).is_none());
         let desktop = unsafe { GetShellWindow() }.0 as isize;
         assert!(all.iter().all(|w| w.target.hwnd != desktop));
 
@@ -991,6 +999,11 @@ mod tests {
         let frame = settled(&mut capture, crop).expect("restored");
         assert_eq!((frame.width, frame.height), (160, 120));
         assert!(only(&frame, BLUE) && !capture.minimized());
+
+        window.show(SW_HIDE);
+        assert!(!capture.alive());
+        window.show(SW_SHOWNOACTIVATE);
+        assert!(capture.alive());
 
         window.close();
         assert!(!capture.alive());

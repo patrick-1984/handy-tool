@@ -1178,7 +1178,7 @@
       "title": "Zachytávání videa",
       "enabled": {
         "label": "Zachytávat okno při nahrávání",
-        "description": "**Uchová obrázky, a pokud chcete, i video okna spolu s nahrávkou.** Okno vyberete ze seznamu, uvidíte náhled a označíte část, kterou potřebujete.\n\n**Výchozí:** Vypnuto.\n\nVýběr platí pro jednu nahrávku. Během zachytávání ukazují Windows kolem okna žlutý rámeček. Obrázky a video zůstanou na tomto PC, v Historii, dokud je nesmažete. Obrázek opustí tento PC jen tehdy, když si ho necháte popsat modelem na jiném počítači."
+        "description": "**Uchová obrázky, a pokud chcete, i video okna spolu s nahrávkou.** Okno vyberete ze seznamu, uvidíte náhled a označíte část, kterou potřebujete.\n\n**Výchozí:** Vypnuto.\n\nVýběr platí pro jednu nahrávku. Během zachytávání ukazují Windows kolem okna žlutý rámeček. Obrázky a video zůstanou na tomto PC, v Historii, dokud je nesmažete nebo dokud se neodstraní jejich záznam v Historii. Obrázek opustí tento PC jen tehdy, když si ho necháte popsat modelem na jiném počítači."
       },
       "crashSafe": {
         "text": "Zachytávání videa potřebuje „Nahrávání odolné proti pádu“, které je vypnuté.",
@@ -1216,7 +1216,7 @@
         "previewAlt": "Náhled okna {{title}}",
         "area": "Označená oblast: {{width}} × {{height}} pixelů",
         "whole": "Celé okno",
-        "note": "Vše, co je v označené oblasti vidět, se zachytává po celou dobu nahrávání, i jiné karty, chaty a oznámení, které se tam objeví.",
+        "note": "Vše, co je v označené oblasti vidět, se zachytává po celou dobu nahrávání, i jiné karty, chaty a oznámení, které se tam objeví. Když okno změní velikost, označená oblast si zachová svůj podíl okna.",
         "focusHint": "Potom klikněte zpět do programu, ve kterém píšete: text jde do okna v popředí.",
         "back": "Zpět na seznam",
         "use": "Použít toto okno",
@@ -1233,7 +1233,7 @@
       },
       "recordVideo": {
         "label": "Nahrávat videosoubor",
-        "description": "**Nahraje okno také jako videosoubor (MP4). Video nemá zvuk.** Co říkáte, je ve zvukové nahrávce.\n\n**Výchozí:** Vypnuto.\n\nJe k tomu potřeba FFmpeg, bezplatný program. Handy Tool ho hledá na tomto PC a umí ho stáhnout. Bez něj se ukládají jen obrázky."
+        "description": "**Nahraje okno také jako videosoubor (MP4). Video nemá zvuk.** Co říkáte, je ve zvukové nahrávce. Natáčí se jen první okno nahrávky.\n\n**Výchozí:** Vypnuto.\n\nJe k tomu potřeba FFmpeg, bezplatný program. Handy Tool ho hledá na tomto PC a umí ho stáhnout. Bez něj se ukládají jen obrázky."
       },
       "fps": {
         "title": "Obrázky za sekundu",
@@ -1254,6 +1254,16 @@
           "downloading": "Stahuje se FFmpeg…"
         },
         "problem": "Důvod: {{error}}",
+        "problems": {
+          "not_started": "Nepodařilo se ho spustit.",
+          "no_answer": "Neodpověděl včas.",
+          "unsuitable": "Není to FFmpeg, je příliš starý, nebo nemá vhodný kodér H.264.",
+          "test_failed": "Nedokázal zapsat zkušební video.",
+          "network": "Spojení se serverem selhalo nebo se přerušilo.",
+          "wrong_file": "Stažený soubor není ten očekávaný a byl smazán.",
+          "not_saved": "Nepodařilo se ho uložit nebo rozbalit. Je na disku dost místa?",
+          "already_downloading": "Už se stahuje."
+        },
         "about": "Stáhne se FFmpeg 9.1 pro Windows, {{size}} MB, z GitHubu (FFmpeg-Builds), pod licencí LGPL. Než ho Handy Tool spustí, ověří jeho kontrolní součet (SHA-256).",
         "source": "Zdroj",
         "license": "Licence",
@@ -2002,7 +2012,6 @@
         "title": "Obrázky a video",
         "pictures": "Obrázky: {{count}}",
         "video": "Video",
-        "intoTake": "{{offset}} od začátku nahrávání",
         "takenAt": "{{offset}} od začátku nahrávání, v {{time}}",
         "videoStarts": "Začíná {{offset}} od začátku nahrávání",
         "noSound": "Bez zvuku",
@@ -2032,7 +2041,6 @@
         "deleteEverything": "Smazat všechny obrázky a videa",
         "deleteEverythingConfirm": "Smazat obrázky a videa všech nahrávek ({{size}})? Texty a zvukové nahrávky zůstanou.",
         "deleteEntryConfirm": "Smazat tuto nahrávku, její text, obrázky a video?",
-        "deleteFailed": "Nepodařilo se smazat: {{error}}",
         "totalSize": "Obrázky a videa zabírají {{size}}",
         "loadFailed": "Obrázky se nepodařilo načíst: {{error}}",
         "playFailed": "Toto video zde nelze přehrát. Uložte kopii a otevřete ji v jiném přehrávači.",
@@ -2655,6 +2663,7 @@
         "no_take": "Žádné nahrávání neběží",
         "paused": "Nahrávání je pozastavené",
         "crash_safe_off": "Zachytávání videa potřebuje „Nahrávání odolné proti pádu“, které je vypnuté",
+        "crash_safe_next_take": "„Nahrávání odolné proti pádu“ je teď zapnuté. Zachytávání videa funguje od další nahrávky.",
         "unsupported": "Toto PC neumí zachytit okno. Je potřeba Windows 10 verze 1903 nebo novější.",
         "minimized": "Okno je minimalizované",
         "window_gone": "Okno už není",
@@ -2668,6 +2677,7 @@
         "preview_expired": "Náhled je příliš starý. Vyberte okno znovu.",
         "bad_area": "Označená oblast je příliš malá",
         "save_failed": "Nepodařilo se uložit",
+        "delete_failed": "Nepodařilo se smazat",
         "not_found": "Už to tu není",
         "provider_unsuitable": "Tento poskytovatel neumí popisovat obrázky",
         "no_provider": "Pro popisy není vybrán žádný poskytovatel",
@@ -3051,6 +3061,22 @@
       "liveWhisperFinish": {
         "title": "Dlouhé živé záznamy skončí hned",
         "description": "Dlouhý záznam se zapnutým polem živého textu (nebo v živém režimu) a modelem Whisper už po zastavení nečeká na nový přepis celé nahrávky: text se ustálí v pauzách, zatímco mluvíte."
+      },
+      "pauseMusic": {
+        "title": "Hudba počká, dokud nahráváte",
+        "description": "Zapněte Pozastavit hudbu při nahrávání: hudba nebo video, které právě hraje, se během nahrávky jen z mikrofonu pozastaví a sekundu po jejím konci pokračuje. Pokračuje jen to, co předtím hrálo, a aplikací pro hovory, například Teams, se to nikdy nedotkne. Jen ve Windows, ve výchozím stavu vypnuto."
+      },
+      "videoCapture": {
+        "title": "Obrázky a video okna k vaší nahrávce",
+        "description": "Zapněte Zachytávat okno při nahrávání, vyberte pro nahrávku okno a označte oblast. Obrázky uložíte tlačítkem kamery na pilulce, zkratkou, nebo se uloží samy, když se stránka změní. Videosoubor beze zvuku je volitelný; potřebuje FFmpeg, který Handy najde na tomto PC nebo stáhne, když na to kliknete. Obrázky a video zůstanou v Historii, dokud je nesmažete nebo dokud se neodstraní jejich záznam. Jen ve Windows, ve výchozím stavu vypnuto."
+      },
+      "describePictures": {
+        "title": "Nechte si obrázek popsat",
+        "description": "Klikněte u obrázku v Historii na Popsat a model pro obrázky, který jste nastavili jako poskytovatele, napíše, co na něm je. Handy žádný takový model neobsahuje. Nastavení ukazuje, kam vaše obrázky jdou, a dokud nekliknete, nic se neodesílá."
+      },
+      "questionsWait": {
+        "title": "Handy počká na vaši odpověď",
+        "description": "Přepsat znovu, Přepsat znovu s mluvčími a mazání v Historii nebo modelu mluvčích teď opravdu počkají, dokud neřeknete ano. Dřív začaly, když byla otázka ještě otevřená."
       }
     },
     "installed": "Nainstalovaná"

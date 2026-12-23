@@ -38,6 +38,13 @@ const CHECK_EVERY: Duration = Duration::from_secs(1);
 /// From the start of a take until a level it found rising is put back: a player goes
 /// quiet a moment after it has confirmed the pause.
 const QUIET_AFTER: Duration = Duration::from_millis(300);
+/// From the end of a take, how long a player that cannot be told to be paused is asked
+/// about again.
+const ASK_FOR: Duration = Duration::from_secs(5);
+/// How long after Play a player can still be about to start.
+const MAY_START_FOR: Duration = Duration::from_secs(3);
+/// How often either of them is looked at.
+const LOOK_AGAIN_EVERY: Duration = Duration::from_millis(250);
 
 /// Calling apps and Phone Link, as parts of the ids Windows lists them under. A call
 /// must never be paused, nor continued.
@@ -98,6 +105,23 @@ struct Held<I> {
     /// Windows has shown it as paused, so if it no longer does, the user started or
     /// stopped it.
     seen_paused: bool,
+    /// When Handy asked it to continue. It stays held until it is seen to do so.
+    asked_at: Option<Instant>,
+}
+
+impl<I> Held<I> {
+    fn new(id: I) -> Self {
+        Self {
+            id,
+            seen_paused: false,
+            asked_at: None,
+        }
+    }
+
+    /// Whether the Play that Handy asked for can still take effect.
+    fn may_start(&self, now: Instant) -> bool {
+        self.asked_at.is_some_and(|at| now < at + MAY_START_FOR)
+    }
 }
 
 /// What Handy has paused, and what is still to be done about it.
@@ -105,8 +129,12 @@ struct Hold<I> {
     take: Option<TakeKey>,
     /// The take has just started: find out what is playing.
     list: bool,
-    to_pause: Vec<I>,
+    to_pause: Vec<Held<I>>,
     held: Vec<Held<I>>,
+    /// Held as well, but looked at only after all others: no answer or not started yet.
+    again: Vec<Held<I>>,
+    /// When the last take ended.
+    ended_at: Option<Instant>,
     resume_at: Option<Instant>,
     check_at: Option<Instant>,
     levels: Levels,
@@ -123,6 +151,8 @@ impl<I> Hold<I> {
             list: false,
             to_pause: Vec::new(),
             held: Vec::new(),
+            again: Vec::new(),
+            ended_at: None,
             resume_at: None,
             check_at: None,
             levels,
@@ -141,10 +171,14 @@ impl<I> Hold<I> {
                 self.take = Some(key);
                 // What the last take paused stays paused until this one has ended.
                 self.resume_at = None;
+                self.held.append(&mut self.again);
                 self.to_pause.clear();
                 self.list = wanted(legs);
                 if self.list {
                     self.levels.end_rises(at + QUIET_AFTER);
+                } else {
+                    // What was asked to continue may do so in a take that pauses nothing.
+                    self.held.retain(|held| held.asked_at <= self.ended_at);
                 }
             }
             // An end that arrives after the next start is not the end of that take.
@@ -153,6 +187,7 @@ impl<I> Hold<I> {
                 self.list = false;
                 self.to_pause.clear();
                 self.log_paused();
+                self.ended_at = Some(at);
                 self.resume_at = Some(at + RESUME_DELAY);
             }
             // A take that is paused is still the same take.
@@ -169,20 +204,22 @@ impl<I> Hold<I> {
             // Held since the last take but started by the user: listed below again.
             self.held
                 .retain(|held| players.is_paused(&held.id) != Some(false));
+            // Asked to continue but not playing yet, so Windows does not list it below.
+            let starting = self.held.extract_if(.., |held| held.may_start(now));
+            self.to_pause = starting.collect();
             match players.playing() {
-                Some(playing) => self.to_pause = playing,
+                Some(playing) => self.to_pause.extend(playing.into_iter().map(Held::new)),
                 None => warn!("Music: players could not be reached"),
             }
             self.found = self.to_pause.len();
             return true;
         }
-        if let Some(id) = self.to_pause.pop() {
-            if players.pause(&id) {
-                self.paused += 1;
-                self.held.push(Held {
-                    id,
-                    seen_paused: false,
-                });
+        if let Some(held) = self.to_pause.pop() {
+            let paused = players.pause(&held.id);
+            self.paused += usize::from(paused);
+            // One that is about to start can refuse and start all the same: watched below.
+            if paused || held.asked_at.is_some() {
+                self.held.push(held);
             }
             if self.to_pause.is_empty() {
                 self.log_paused();
@@ -196,30 +233,56 @@ impl<I> Hold<I> {
             if self.held.is_empty() || self.check_at.is_some_and(|at| at > now) {
                 return false;
             }
-            self.check_at = Some(now + CHECK_EVERY);
             self.held.retain_mut(|held| {
                 let paused = players.is_paused(&held.id);
+                if held.may_start(now) {
+                    if paused != Some(false) {
+                        return true;
+                    }
+                    // It was Handy that started it, not the user.
+                    held.asked_at = None;
+                    return players.pause(&held.id);
+                }
                 held.seen_paused |= paused == Some(true);
                 paused != Some(false) || !held.seen_paused
             });
+            let starting = self.held.iter().any(|held| held.may_start(now));
+            let wait = if starting {
+                LOOK_AGAIN_EVERY
+            } else {
+                CHECK_EVERY
+            };
+            self.check_at = Some(now + wait);
             return true;
         }
         if self.resume_at.is_none_or(|at| at > now) {
             return false;
         }
-        if let Some(held) = self.held.pop() {
-            // Only what is still paused: the user may have started, stopped or closed it.
+        if let Some(mut held) = self.held.pop() {
+            // Since the take has ended, so not a second time.
+            let asked = held.asked_at > self.ended_at;
+            let in_time = if asked {
+                held.may_start(now)
+            } else {
+                self.ended_at.is_some_and(|at| now < at + ASK_FOR)
+            };
             match players.is_paused(&held.id) {
-                Some(true) => {
+                // It plays, or the user has stopped or closed it.
+                Some(false) => {}
+                Some(true) if !asked => {
                     self.continued += 1;
                     self.play(&held.id, players);
+                    held.asked_at = Some(players.now());
+                    self.again.push(held);
                 }
-                Some(false) => {}
-                None => warn!("Music: a player could not be reached"),
+                _ if in_time => self.again.push(held),
+                _ if asked => {}
+                _ => warn!("Music: a player could not be reached"),
             }
             return true;
         }
-        self.resume_at = None;
+        std::mem::swap(&mut self.held, &mut self.again);
+        self.resume_at = (!self.held.is_empty()).then(|| now + LOOK_AGAIN_EVERY);
         self.log_continued();
         true
     }

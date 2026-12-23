@@ -2,8 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  FFMPEG_CODES,
   VIDEO_STOP_CODES,
   VISUAL_CODES,
+  ffmpegProblemKey,
   videoStopTextKey,
   visualTextKey,
 } from "./visualCodes";
@@ -24,6 +26,7 @@ describe("what the backend reports about pictures and video", () => {
     const keys = [
       ...[...VISUAL_CODES, "a code of a later version"].map(visualTextKey),
       ...[...VIDEO_STOP_CODES, null].map(videoStopTextKey),
+      ...[...FFMPEG_CODES, "a sentence"].map(ffmpegProblemKey),
     ];
     for (const language of languages) {
       const texts = JSON.parse(
@@ -49,6 +52,17 @@ describe("what the backend reports about pictures and video", () => {
       "overlay.visual.message.window_gone",
     );
     expect(visualTextKey("toString")).toBe("overlay.visual.message.unknown");
+  });
+
+  // "no_answer" and "not_saved" are also codes of a description.
+  test("a problem with FFmpeg has its own text", () => {
+    expect(ffmpegProblemKey("no_answer")).toBe(
+      "settings.videoCapture.ffmpeg.problems.no_answer",
+    );
+    expect(ffmpegProblemKey("off")).toBe("overlay.visual.message.off");
+    expect(ffmpegProblemKey("a sentence")).toBe(
+      "overlay.visual.message.unknown",
+    );
   });
 
   test("a video without a known reason was interrupted", () => {

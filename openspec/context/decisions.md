@@ -40,6 +40,19 @@ something had gone wrong. Changing one needs the maintainer's yes and an edit in
 - **A microphone picked during a take is opened before the old one is closed.** The other way round, a
   microphone that does not open ended the recording. (2.7.0)
 
+## music-playback-control
+
+- **Handy pauses what is playing now, not a player the user picks.** Only players that Windows lists as playing are
+  asked to pause, and only what Handy paused itself, and what is still paused, continues. (2.9.0)
+- **Pause and Play are sent by name, never as a media key.** The key is a toggle and would start music the user
+  had paused. (2.9.0)
+- **Music is paused only when the microphone alone is recorded.** With the PC's sound in the take, Handy would
+  pause what is being recorded. (2.9.0)
+- **Music continues one second after the recording, not after the text.** The stop sound is over by then, and a
+  long transcription must not keep the room silent. (2.9.0)
+- **The level of a player is written to a file before it is lowered.** Windows keeps that level across restarts;
+  after a crash the player would stay silent. (2.9.0)
+
 ## recording-durability
 
 - **Audio is written to disk while you speak, in small pieces that can be read on their own.** After a crash
@@ -257,6 +270,30 @@ something had gone wrong. Changing one needs the maintainer's yes and an edit in
   (0.10.0)
 - **Clean-up removes the audio and keeps the text.** Text takes no space, and it is what people come back for.
   (1.5.0)
+
+## video-capture
+
+- **One window, one take, one yes.** Windows only, no screens, and a choice is never stored: a forgotten choice
+  would capture something private in a later take. (2.9.0)
+- **The yellow border of Windows stays.** It is the sign that a window is being captured. (2.9.0)
+- **FFmpeg is a separate program that Handy looks for or downloads on a click.** It is not in the installer; one
+  fixed archive is accepted, checked by its SHA-256. (2.9.0)
+- **The video is encoded on the processor, with two threads and below normal priority.** Neither the graphics
+  driver nor the take is strained. (2.9.0)
+- **The video file can be read up to the point where it breaks off.** FFmpeg writes it in short parts and closes
+  it by itself when Handy is gone. (2.9.0)
+- **The video has no sound.** The recording leaves pauses out, so it would not stay in step with the picture.
+  (2.9.0)
+
+## visual-notes
+
+- **Pictures and video are files in a folder of their own, not rows in the database.** The history database and
+  the backups stay as they were. (2.9.0)
+- **The clean-up by number or age never takes a picture from an entry that stays.** Only the user deletes them. (2.9.0)
+- **Handy brings no vision model and runs none.** It asks the provider the user has set up, on this PC or on
+  another one, and the settings name the host. (2.9.0)
+- **The answer of the model is streamed.** Many servers go on computing after Handy has hung up on a request that
+  is not. (2.9.0)
 
 ## file-transcription
 

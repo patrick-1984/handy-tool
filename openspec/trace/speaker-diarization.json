@@ -112,6 +112,7 @@
   {"id": "D-428", "risk": "P3", "file": "src-tauri/src/diarize/mod.rs", "anchor": "return Err(anyhow!(\"the speakers model is downloading\"));", "test": "", "proof": "api"},
   {"id": "F-237", "risk": "P2", "file": "src-tauri/src/diarize/mod.rs", "anchor": "Err(std::sync::TryLockError::WouldBlock) => {", "test": "", "proof": "desktop-observer"},
   {"id": "D-429", "in": "F-237", "risk": "P3", "file": "src-tauri/src/diarize/mod.rs", "anchor": "\"the speakers model is in use; try again when it is done\"", "test": "", "proof": "api"},
+  {"id": "N-005", "risk": "P2", "file": "src/components/settings/speakers/SpeakersSection.tsx", "anchor": "if (!(await isSure(question, t(\"settings.speakers.model.delete\")))) return;", "test": "", "proof": "webview"},
   {"id": "D-306", "risk": "P3", "file": "src-tauri/src/diarize/mod.rs", "anchor": "for name in UNUSABLE_FILES {", "test": "", "proof": "unit-test", "state": "compatibility-only"},
   {"id": "G-379", "risk": "P2", "file": "src/components/settings/speakers/SpeakersSection.tsx", "anchor": "{status?.downloading ? (", "test": "", "proof": "webview"},
   {"id": "K4-113", "risk": "P2", "file": "src/components/settings/speakers/SpeakersSection.tsx", "anchor": "const unlisten = listen<LocalSpeakersStatus>(\"local-speakers-status\", (e) =>", "test": "", "proof": "webview"},

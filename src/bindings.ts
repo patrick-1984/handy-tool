@@ -1121,6 +1121,13 @@ export const commands = {
       else return { status: "error", error: e as any };
     }
   },
+  /**
+   * The first dialog that closes on Escape opened in the main window, or the last
+   * one closed. While one is open and in front, Escape does not cancel the take.
+   */
+  async setDialogOpen(open: boolean): Promise<void> {
+    await TAURI_INVOKE("set_dialog_open", { open });
+  },
   async changeCancelBehaviorSetting(
     behavior: string,
   ): Promise<Result<null, string>> {
@@ -4984,10 +4991,6 @@ export type TypingTool =
 export type VideoCaptureStatus = {
   supported: boolean;
   reason: string | null;
-  /**
-   * Crash-safe recording is on, which Video capture needs.
-   */
-  crash_safe: boolean;
   ffmpeg: FfmpegStatus;
   visual: VisualStatus;
 };
@@ -5097,7 +5100,6 @@ export type VisualNote = {
   id: string;
   recording: string | null;
   started_unix: number;
-  app: string | null;
   items: VisualItem[];
   video: VisualVideo | null;
   bytes: number;

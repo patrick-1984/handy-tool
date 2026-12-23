@@ -719,7 +719,8 @@ export const HistorySettings: React.FC = () => {
           />
         </SettingsGroup>
       )}
-      {/* They stay until they are deleted, whatever the limits above say. */}
+      {/* The limits above remove them only together with their entry, which goes
+          when Keep transcriptions is off. */}
       {tab === "settings" && visualIndex.length > 0 && (
         <SettingsGroup icon={Images} title={t("settings.history.visual.title")}>
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">

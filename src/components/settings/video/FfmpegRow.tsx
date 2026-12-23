@@ -8,7 +8,7 @@ import { Button } from "../../ui/Button";
 import { SettingContainer } from "../../ui/SettingContainer";
 import { useSettings } from "../../../hooks/useSettings";
 import { commands, type FfmpegStatus } from "@/bindings";
-import { visualErrorKey } from "@/lib/visualCodes";
+import { ffmpegProblemKey, visualErrorKey } from "@/lib/visualCodes";
 import { ffmpegLine } from "./ffmpegLine";
 
 /** The release the fixed archive comes from (DOWNLOAD_URL in visual/ffmpeg.rs). */
@@ -64,7 +64,7 @@ export const FfmpegRow: React.FC<Props> = ({ status, onStatus }) => {
     if (result.error !== "cancelled")
       toast.error(
         t("settings.videoCapture.ffmpeg.downloadFailed", {
-          error: result.error,
+          error: t(ffmpegProblemKey(result.error)),
         }),
       );
     const now = await commands.getVideoCaptureStatus();
@@ -146,7 +146,7 @@ export const FfmpegRow: React.FC<Props> = ({ status, onStatus }) => {
           {line.problem && (
             <p className="mt-0.5 text-text-secondary break-words">
               {t("settings.videoCapture.ffmpeg.problem", {
-                error: line.problem,
+                error: t(ffmpegProblemKey(line.problem)),
               })}
             </p>
           )}

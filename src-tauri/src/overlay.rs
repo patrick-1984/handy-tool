@@ -42,6 +42,20 @@ pub fn is_own_helper_window(hwnd: isize) -> bool {
     )
 }
 
+/// Whether the main window is the one in front. Asks Windows and not the window
+/// itself: `is_focused()` is a UI-thread getter too. Always false elsewhere.
+pub fn main_window_in_front() -> bool {
+    #[cfg(windows)]
+    {
+        let main = MAIN_HWND.load(Ordering::Relaxed);
+        main != 0 && crate::anchor::foreground_window_id() == Some(main)
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
 /// The window the user worked in when the pointer came onto the pill, noted so a
 /// click or a right-click menu on the pill can hand the foreground back (see
 /// [`restore_focus_after_pill`]). 0 until noted; cleared when the pill hides, so

@@ -874,7 +874,7 @@ The menu behind the three dots of a row SHALL hold the less frequent actions, ea
 
 ### Requirement: A take can be transcribed again from its recording
 
-Transcribe again SHALL read the stored recording with the current dictation model and replace the text of the row. It SHALL read all pieces of a recording of less than 2 hours, SHALL NOT pass over a gap between the pieces in silence, and SHALL keep the old text when it ends with an error.
+Transcribe again SHALL read the stored recording with the current dictation model and replace the text of the row. It SHALL read all pieces of a recording of less than 2 hours, SHALL NOT pass over a gap between the pieces in silence, and SHALL keep the old text when it ends with an error. Before a text is replaced, with or without speakers, Handy SHALL ask and wait for the answer.
 
 #### Scenario: The new text replaces the old text and what was made from it
 
@@ -962,6 +962,22 @@ Transcribe again SHALL read the stored recording with the current dictation mode
 - **WHEN** Transcribe again is used on a joined recording of 2 hours or more
 - **THEN** It is refused with the reason "audio too long" and the limit of 120 minutes, shown in the row; the row keeps its old text.
 - **NEVER** The text of only a part of the recording replaces the whole text.
+
+#### Scenario: Transcribe again waits for a yes before it replaces a text
+
+<!-- rule: N-003 -->
+
+- **WHEN** Transcribe again is chosen for a row that has a text
+- **THEN** Handy asks whether that text is to be replaced, and starts only when the answer is yes; a row without a text starts at once.
+- **NEVER** The transcription starts while the question is still open, or after No or a closed question.
+
+#### Scenario: Transcribe again with speakers waits for a yes as well
+
+<!-- rule: N-004 -->
+
+- **WHEN** Transcribe again with speakers is chosen for a row that has a text
+- **THEN** Handy asks whether that text is to be replaced by one with speakers, and starts only when the answer is yes; a row without a text starts at once.
+- **NEVER** The recording is sent to a speech server while the question is still open, or after No or a closed question.
 
 ### Requirement: Transcribe again with speakers says what is missing
 

@@ -26,6 +26,12 @@ struct FakePlayer {
     confirms_play: bool,
     /// Windows still shows it as playing for a while after a pause.
     shows_pause_late: bool,
+    /// Windows cannot tell whether it is paused.
+    is_changing: bool,
+    /// It starts this long after Play, refuses a pause until then and cannot be stopped
+    /// from starting.
+    starts_after: Option<Duration>,
+    starts_at: Option<Instant>,
 }
 
 struct FakePc {
@@ -42,7 +48,17 @@ struct FakePc {
 
 impl FakePc {
     fn player(&mut self, app: &str) -> &mut FakePlayer {
+        self.start_what_is_due();
         self.players.iter_mut().find(|p| p.app == app).unwrap()
+    }
+
+    fn start_what_is_due(&mut self) {
+        for player in &mut self.players {
+            if player.starts_at.is_some_and(|at| at <= self.now) {
+                player.starts_at = None;
+                player.is = Is::Playing;
+            }
+        }
     }
 
     fn sound(&mut self, app: &str) -> &mut f32 {
@@ -72,6 +88,7 @@ impl Players for FakePc {
 
     fn playing(&mut self) -> Option<Vec<&'static str>> {
         self.calls += 1;
+        self.start_what_is_due();
         self.reachable.then(|| {
             self.players
                 .iter()
@@ -88,19 +105,24 @@ impl Players for FakePc {
         if player.is == Is::Playing && !player.shows_pause_late {
             player.is = Is::Paused;
         }
-        player.confirms_pause
+        player.confirms_pause && player.starts_at.is_none()
     }
 
     fn is_paused(&mut self, id: &&'static str) -> Option<bool> {
         self.calls += 1;
-        self.reachable.then(|| self.player(id).is == Is::Paused)
+        let reachable = self.reachable;
+        let player = self.player(id);
+        (reachable && !player.is_changing).then_some(player.is == Is::Paused)
     }
 
     fn play(&mut self, id: &&'static str) -> bool {
         self.calls += 1;
         self.asked.push(format!("play {id}"));
+        let now = self.now;
         let player = self.player(id);
-        if player.confirms_play {
+        if let Some(late) = player.starts_after {
+            player.starts_at = Some(now + late);
+        } else if player.confirms_play {
             player.is = Is::Playing;
         }
         player.confirms_play
@@ -151,6 +173,9 @@ impl Desk {
                         confirms_pause: true,
                         confirms_play: true,
                         shows_pause_late: false,
+                        is_changing: false,
+                        starts_after: None,
+                        starts_at: None,
                     })
                     .collect(),
                 sounds: Vec::new(),
@@ -394,6 +419,54 @@ fn music_continues_one_second_after_the_recorder_has_stopped() {
     desk.asked(&["pause Spotify.exe", "play Spotify.exe"]);
 }
 
+// MUS-010
+#[test]
+fn a_player_without_an_answer_is_asked_again_and_holds_up_no_other() {
+    let mut desk = Desk::new(&[(EDGE, Is::Playing), (SPOTIFY, Is::Playing)]);
+    // The first one to be asked, see the order below.
+    desk.take(|pc| pc.player(EDGE).is_changing = true);
+    desk.until(6000);
+    let mut asked = vec!["pause Spotify.exe", "pause MSEdge", "play Spotify.exe"];
+    desk.asked(&asked);
+    desk.until(7000);
+    desk.asked(&asked);
+    desk.pc.player(EDGE).is_changing = false;
+    desk.until(7250);
+    asked.push("play MSEdge");
+    desk.asked(&asked);
+    desk.until(60_000);
+    desk.asked(&asked);
+}
+
+// MUS-010
+#[test]
+fn a_player_that_never_answers_is_given_up_five_seconds_after_the_take() {
+    let mut desk = Desk::new(&[(SPOTIFY, Is::Playing)]);
+    desk.take(|pc| pc.player(SPOTIFY).is_changing = true);
+    desk.until(9999);
+    assert!(desk.hold.next_wake().is_some());
+    desk.until(10_000);
+    assert_eq!(desk.hold.next_wake(), None);
+    desk.pc.player(SPOTIFY).is_changing = false;
+    desk.until(60_000);
+    desk.asked(&["pause Spotify.exe"]);
+}
+
+// MUS-010, MUS-019
+#[test]
+fn a_new_take_ends_the_asking_and_its_end_brings_the_player_back() {
+    let mut desk = Desk::new(&[(SPOTIFY, Is::Playing)]);
+    desk.take(|pc| pc.player(SPOTIFY).is_changing = true);
+    desk.until(7100);
+    desk.take_starts(2, MIC);
+    desk.pc.player(SPOTIFY).is_changing = false;
+    desk.until(20_000);
+    desk.asked(&["pause Spotify.exe"]);
+    desk.take_ends(2, TakeEnd::Stopped);
+    desk.until(21_000);
+    desk.asked(&["pause Spotify.exe", "play Spotify.exe"]);
+}
+
 // MUS-012
 #[test]
 fn a_discarded_take_brings_the_music_back() {
@@ -600,6 +673,60 @@ fn music_stays_paused_through_a_take_that_follows_at_once() {
     desk.until(9999);
     desk.asked(&["pause Spotify.exe"]);
     desk.until(10_000);
+    desk.asked(&["pause Spotify.exe", "play Spotify.exe"]);
+}
+
+// MUS-019
+#[test]
+fn a_player_that_starts_late_does_not_play_through_the_next_take() {
+    let mut desk = Desk::new(&[(SPOTIFY, Is::Playing)]);
+    desk.pc.player(SPOTIFY).starts_after = Some(Duration::from_millis(700));
+    desk.take(|_| {});
+    desk.until(6200);
+    let mut asked = vec!["pause Spotify.exe", "play Spotify.exe"];
+    desk.asked(&asked);
+    desk.take_starts(2, MIC);
+    desk.until(6200);
+    // At once, but it refuses and starts at 6700.
+    asked.push("pause Spotify.exe");
+    desk.asked(&asked);
+    desk.until(6950);
+    asked.push("pause Spotify.exe");
+    desk.asked(&asked);
+    assert_eq!(desk.pc.player(SPOTIFY).is, Is::Paused);
+    desk.until(20_000);
+    desk.asked(&asked);
+    desk.take_ends(2, TakeEnd::Stopped);
+    desk.until(40_000);
+    asked.push("play Spotify.exe");
+    desk.asked(&asked);
+    assert_eq!(desk.pc.player(SPOTIFY).is, Is::Playing);
+}
+
+// MUS-021
+#[test]
+fn a_player_that_starts_late_may_play_in_a_take_that_pauses_nothing() {
+    let mut desk = Desk::new(&[(SPOTIFY, Is::Playing)]);
+    desk.pc.player(SPOTIFY).starts_after = Some(Duration::from_millis(700));
+    desk.take(|_| {});
+    desk.until(6200);
+    desk.take_starts(2, CaptureSource::SystemAudio);
+    desk.until(20_000);
+    desk.asked(&["pause Spotify.exe", "play Spotify.exe"]);
+    assert_eq!(desk.pc.player(SPOTIFY).is, Is::Playing);
+}
+
+// MUS-007: it was asked to continue a moment ago, but has done so.
+#[test]
+fn a_player_the_user_pauses_right_after_it_came_back_is_not_started_again() {
+    let mut desk = Desk::new(&[(SPOTIFY, Is::Playing)]);
+    desk.take(|_| {});
+    desk.until(6500);
+    desk.pc.player(SPOTIFY).is = Is::Paused;
+    desk.take_starts(2, MIC);
+    desk.until(9000);
+    desk.take_ends(2, TakeEnd::Stopped);
+    desk.until(20_000);
     desk.asked(&["pause Spotify.exe", "play Spotify.exe"]);
 }
 
@@ -886,8 +1013,11 @@ fn a_level_that_could_not_be_put_back_is_not_taken_for_the_former_one() {
     assert!(desk.file.exists());
     assert_eq!(desk.hold.next_wake(), None);
 
-    desk.pc.sounds = closed;
+    // The next take looks for it once more; it is opened only after that.
     desk.take_starts(2, MIC);
+    desk.until(24_000);
+    assert!(desk.file.exists());
+    desk.pc.sounds = closed;
     desk.until(25_000);
     desk.take_ends(2, TakeEnd::Stopped);
     desk.until(26_750);
@@ -913,6 +1043,30 @@ fn a_level_that_could_not_be_put_back_is_put_back_when_the_player_is_heard_again
     desk.asked(&["pause Spotify.exe", "play Spotify.exe"]);
     desk.pc.sounds = vec![(SPOTIFY, 0.22)];
     desk.until(6600);
+    assert_eq!(*desk.pc.sound(SPOTIFY), 0.6);
+    assert!(!desk.file.exists());
+}
+
+// MUS-027
+#[test]
+fn a_level_is_put_back_at_the_next_take_when_its_player_was_opened_after_handy() {
+    let mut desk = Desk::new(&[(SPOTIFY, Is::Closed)]);
+    std::fs::write(
+        &desk.file,
+        r#"[{"program":"Spotify.exe","level":0.6,"from":0.2,"to":0.22}]"#,
+    )
+    .unwrap();
+    desk.handy_starts_again();
+    desk.until(10_000);
+    assert_eq!(desk.hold.next_wake(), None);
+    assert!(desk.file.exists());
+
+    desk.pc.player(SPOTIFY).is = Is::Playing;
+    desk.pc.sounds = vec![(SPOTIFY, 0.22)];
+    desk.take_starts(1, MIC);
+    desk.until(10_299);
+    assert_eq!(*desk.pc.sound(SPOTIFY), 0.22);
+    desk.until(10_300);
     assert_eq!(*desk.pc.sound(SPOTIFY), 0.6);
     assert!(!desk.file.exists());
 }

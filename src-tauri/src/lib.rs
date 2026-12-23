@@ -157,6 +157,10 @@ pub(crate) fn show_main_window(app: &AppHandle) {
         if let Err(e) = main_window.show() {
             log::error!("Failed to show window: {}", e);
         }
+        // Showing does not restore a minimised window, and focusing skips it.
+        if let Err(e) = main_window.unminimize() {
+            log::error!("Failed to restore window: {}", e);
+        }
         // Then, bring it to the front and give it focus
         if let Err(e) = main_window.set_focus() {
             log::error!("Failed to focus window: {}", e);
@@ -523,6 +527,7 @@ pub fn run(cli_args: CliArgs) {
         shortcut::change_post_process_enabled_setting,
         shortcut::change_transcription_mode_setting,
         shortcut::change_transcription_mode_ptt_setting,
+        shortcut::set_dialog_open,
         shortcut::change_cancel_behavior_setting,
         shortcut::change_transcribe_gpu_device_setting,
         shortcut::change_api_transcription_url_setting,
@@ -977,6 +982,14 @@ pub fn run(cli_args: CliArgs) {
             }
 
             Ok(())
+        })
+        // A page that is loaded again can no longer say that its dialog closed.
+        .on_page_load(|webview, payload| {
+            if webview.label() == "main"
+                && matches!(payload.event(), tauri::webview::PageLoadEvent::Started)
+            {
+                shortcut::set_dialog_open(false);
+            }
         })
         .on_window_event(|window, event| match event {
             tauri::WindowEvent::CloseRequested { api, .. } => {

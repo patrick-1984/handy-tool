@@ -3,10 +3,10 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Longest side and most pixels a picture may have: enough for a maximised 5K
-/// window, and far away from any overflow.
+/// Longest side and most pixels a picture may have: enough for a window maximised
+/// on 7680 x 2160, and far away from any overflow.
 const MAX_SIDE: u32 = 8192;
-const MAX_PIXELS: u64 = 16_000_000;
+const MAX_PIXELS: u64 = 17_000_000;
 /// A marked area smaller than this is a slip of the mouse, not a choice.
 const MIN_SHARE: f64 = 0.02;
 const MIN_PIXELS: u32 = 16;
@@ -309,7 +309,7 @@ mod tests {
         assert!(Frame::new(0, 3, vec![]).is_none());
         assert!(Frame::new(8193, 1, vec![0; 8193 * 4]).is_none());
         assert!(Frame::new(u32::MAX, u32::MAX, vec![0; 4]).is_none());
-        assert_eq!(byte_len(5120, 2880), Some(5120 * 2880 * 4));
+        assert_eq!(byte_len(7680, 2160), Some(7680 * 2160 * 4));
         assert_eq!(byte_len(8192, 8192), None);
     }
 

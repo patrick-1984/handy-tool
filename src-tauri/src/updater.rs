@@ -400,8 +400,12 @@ impl UpdateManager {
 
             let coordinator = self.inner.app.state::<crate::TranscriptionCoordinator>();
             // A file on the Files page runs outside the dictation pipeline, so the
-            // coordinator cannot see it; installing would exit mid-file.
-            if !crate::commands::files::file_job_running() && coordinator.try_reserve_for_update() {
+            // coordinator cannot see it; installing would exit mid-file. Nor does it
+            // see a video being closed or a picture being described.
+            if !crate::commands::files::file_job_running()
+                && !crate::visual::busy()
+                && coordinator.try_reserve_for_update()
+            {
                 // The reservation is authoritative; this second read is the
                 // mandatory immediate pre-install belt-and-suspenders check.
                 if crate::transcription_coordinator::pipeline_stage()
@@ -436,6 +440,7 @@ impl UpdateManager {
             != crate::transcription_coordinator::STAGE_IDLE
             || !crate::transcription_coordinator::update_pending()
             || crate::commands::files::file_job_running()
+            || crate::visual::busy()
         {
             self.inner
                 .app

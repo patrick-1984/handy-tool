@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Loader2, RefreshCw, X } from "lucide-react";
 import { Alert } from "../../ui/Alert";
 import { Button } from "../../ui/Button";
+import { useEscape } from "../../../hooks/useEscape";
 import { useSettings } from "../../../hooks/useSettings";
 import {
   commands,
@@ -63,12 +64,14 @@ export const WindowChooserDialog: React.FC<{ onClose: () => void }> = ({
   // Each step starts at its title, so a screen reader reads it.
   useEffect(() => titleRef.current?.focus(), [chosen]);
 
+  // Once "Use this window" is on its way it can no longer be taken back here.
+  const close = () => {
+    if (!saving) onClose();
+  };
+  useEscape(close);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-        return;
-      }
       if (e.key !== "Tab") return;
       // Tab stays in the dialog.
       const stops = dialogRef.current?.querySelectorAll<HTMLElement>(
@@ -89,7 +92,7 @@ export const WindowChooserDialog: React.FC<{ onClose: () => void }> = ({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
 
   const pick = async (window: CaptureWindow) => {
     setProblem(null);
@@ -137,7 +140,7 @@ export const WindowChooserDialog: React.FC<{ onClose: () => void }> = ({
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
-      onClick={onClose}
+      onClick={close}
       role="presentation"
     >
       <div
@@ -173,9 +176,10 @@ export const WindowChooserDialog: React.FC<{ onClose: () => void }> = ({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
+            disabled={saving}
             aria-label={t("common.cancel")}
-            className="inline-flex items-center justify-center h-7 w-7 shrink-0 rounded-md text-text-secondary hover:bg-hover cursor-pointer"
+            className="inline-flex items-center justify-center h-7 w-7 shrink-0 rounded-md text-text-secondary hover:bg-hover cursor-pointer disabled:cursor-default disabled:text-dis-text disabled:hover:bg-transparent"
           >
             <X className="w-4 h-4" />
           </button>
@@ -302,7 +306,7 @@ export const WindowChooserDialog: React.FC<{ onClose: () => void }> = ({
             </Button>
           )}
           <span className="flex-1" />
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={close} disabled={saving}>
             {t("common.cancel")}
           </Button>
           {chosen && crashSafe && (

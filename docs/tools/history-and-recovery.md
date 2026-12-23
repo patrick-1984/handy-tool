@@ -21,6 +21,8 @@ Treat History as part of dictation, not as an archive you visit months later. It
 - [Several takes, copied as one text](../features.md#combine-recordings)
 - [A guided tour of History](../features.md#a-guided-tour-of-history)
 - [Hear what it heard](../features.md#hear-what-it-heard)
+- [Pictures and video stay with what you said](../features.md#pictures-and-video-in-history)
+- [Have a picture described by a model you choose](../features.md#describe-a-picture)
 - [Keep the ones that matter](../features.md#keep-the-ones-that-matter)
 - [Copy or delete a single entry](../features.md#copy-or-delete-a-single-entry)
 - [Escape stops the delivery, not your words](../features.md#escape-stops-the-delivery-not-your-words)

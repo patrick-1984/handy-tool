@@ -3,7 +3,8 @@
 //!
 //! Windows keeps that level per program, also across restarts, so a crash halfway
 //! would leave the player quiet for good. Every level is therefore noted in a small
-//! file before it is set, and the next start of Handy puts the former one back.
+//! file before it is set, and the next start of Handy puts the former one back, or the
+//! next take that pauses music if the program was not running then.
 
 use super::Players;
 use serde::{Deserialize, Serialize};
@@ -82,7 +83,7 @@ struct Lowered {
     from: f32,
     to: f32,
     /// When it is to be back at `level`. None before it plays and once given up; the
-    /// next rise of the program or the next start of Handy then puts it right.
+    /// next take, rise of the program or start of Handy then puts it right.
     #[serde(skip)]
     back_at: Option<Instant>,
 }
@@ -188,10 +189,10 @@ impl Levels {
     }
 
     /// A new take pauses the players: what is rising waits as it is until `at` and then
-    /// gets its full level.
+    /// gets its full level. What was given up is tried again: its program may run now.
     pub fn end_rises(&mut self, at: Instant) {
         for one in &mut self.lowered {
-            one.back_at = one.back_at.map(|_| at);
+            one.back_at = Some(at);
         }
         self.next = at;
     }

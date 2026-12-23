@@ -11,6 +11,7 @@ export const VISUAL_CODES = [
   "no_take",
   "paused",
   "crash_safe_off",
+  "crash_safe_next_take",
   "unsupported",
   "minimized",
   "window_gone",
@@ -24,6 +25,7 @@ export const VISUAL_CODES = [
   "preview_expired",
   "bad_area",
   "save_failed",
+  "delete_failed",
   "not_found",
   "provider_unsuitable",
   // Describing a picture: the event visual-description and its command.
@@ -46,6 +48,18 @@ export const VIDEO_STOP_CODES = [
   "interrupted",
 ];
 
+/** FfmpegStatus.error, and why a download of FFmpeg failed. */
+export const FFMPEG_CODES = [
+  "not_started",
+  "no_answer",
+  "unsuitable",
+  "test_failed",
+  "network",
+  "wrong_file",
+  "not_saved",
+  "already_downloading",
+];
+
 /** The text of a code; null when there is nothing to show. A code this version
  *  does not know gets a general text. */
 export const visualTextKey = (
@@ -59,6 +73,11 @@ export const visualTextKey = (
 /** The same for the error of a command, which always deserves a word. */
 export const visualErrorKey = (error: string): string =>
   visualTextKey(error) ?? "overlay.visual.message.unknown";
+
+export const ffmpegProblemKey = (code: string): string =>
+  FFMPEG_CODES.includes(code)
+    ? `settings.videoCapture.ffmpeg.problems.${code}`
+    : visualErrorKey(code);
 
 /** Why a video that is not complete stopped. Without a reason, Handy itself was
  *  interrupted. */

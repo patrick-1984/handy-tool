@@ -169,6 +169,8 @@ pub struct VideoWriter {
     /// While pictures are due: since when FFmpeg took none, and how many the
     /// video held then.
     idle: Option<(Instant, u64)>,
+    /// When the last picture came.
+    ticked: Option<Instant>,
     ended: Option<VideoEnd>,
 }
 
@@ -221,6 +223,7 @@ impl VideoWriter {
             fps,
             due: 0,
             idle: None,
+            ticked: None,
             ended: None,
         })
     }
@@ -282,6 +285,11 @@ impl VideoWriter {
             queue.waiting.push_back(next);
             drop(queue);
             self.shared.changed.notify_one();
+        }
+        // The PC slept, and FFmpeg with it: it gets its time again.
+        let last = self.ticked.replace(now).unwrap_or(now);
+        if now.saturating_duration_since(last) > BEHIND_LIMIT {
+            self.idle = None;
         }
         let written = self.frames();
         match self.idle {
@@ -419,6 +427,7 @@ mod tests {
             fps,
             due: 0,
             idle: None,
+            ticked: None,
             ended: None,
         };
         (writer, thread)
@@ -581,6 +590,23 @@ mod tests {
         writer.close_queue();
         thread.join().unwrap();
         assert_eq!(writer.frames(), 301);
+    }
+
+    // VCAP-032
+    #[test]
+    fn a_pc_that_sleeps_while_ffmpeg_works_does_not_end_the_video() {
+        let pipe = Pipe::default();
+        pipe.shut.store(true, Ordering::SeqCst);
+        let (mut writer, thread) = writer_into(&pipe, 5);
+        writer.shared.written.store(1, Ordering::SeqCst);
+        let start = Instant::now();
+        writer.tick_at(&picture(1), 400, start).unwrap();
+        let awake = start + Duration::from_secs(2 * 60 * 60);
+        writer.tick_at(&picture(1), 600, awake).unwrap();
+        pipe.shut.store(false, Ordering::SeqCst);
+        writer.close_queue();
+        thread.join().unwrap();
+        assert_eq!(writer.frames(), 3);
     }
 
     // VCAP-032

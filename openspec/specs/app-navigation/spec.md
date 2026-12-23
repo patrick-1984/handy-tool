@@ -1270,7 +1270,7 @@ Pages SHALL share one title line and one footer, and setting rows SHALL show in 
 <!-- rule: K2-177 -->
 
 - **WHEN** General is opened
-- **THEN** From top to bottom stand: the four shortcuts that start a take or paste the last one again, with Cancel and Pause; shortcuts that could not be registered; the model; transcription; sound; the app; updates.
+- **THEN** From top to bottom stand: the four shortcuts that start a take or paste the last one again, with Cancel and Pause; shortcuts that could not be registered; the model; transcription; sound; on Windows, video capture; the app; updates.
 - **NEVER** A shortcut that could not be registered goes unnoticed.
 
 #### Scenario: A description is shown in help mode or under the name

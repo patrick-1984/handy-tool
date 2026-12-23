@@ -19,7 +19,7 @@ export interface FfmpegLine {
   megabytes: number;
   /** While it downloads: 0 to 100. */
   percent: number | null;
-  /** What went wrong last, in the backend's words. */
+  /** What went wrong last: a code for ffmpegProblemKey. */
   problem: string | null;
 }
 

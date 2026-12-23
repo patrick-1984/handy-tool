@@ -42,7 +42,17 @@ const ANSWER_LIMIT: Duration = Duration::from_secs(5);
 const ANSWER_BYTES: u64 = 1 << 20;
 /// What the test video gets to be closed, as long as the video of a take.
 const TEST_LIMIT: Duration = Duration::from_secs(30);
+
+/// What went wrong, as codes that src/lib/visualCodes.ts knows. The details are
+/// in the log.
 const CANCELLED: &str = "cancelled";
+const NOT_STARTED: &str = "not_started";
+const NO_ANSWER: &str = "no_answer";
+const UNSUITABLE: &str = "unsuitable";
+const TEST_FAILED: &str = "test_failed";
+const NETWORK: &str = "network";
+const WRONG_FILE: &str = "wrong_file";
+const NOT_SAVED: &str = "not_saved";
 
 /// The last result of `check`, or of a download that failed.
 static LAST: Mutex<Option<FfmpegStatus>> = Mutex::new(None);
@@ -64,6 +74,7 @@ pub struct FfmpegStatus {
     /// Bytes so far of a download in progress.
     pub downloaded_bytes: u64,
     pub size_bytes: u64,
+    /// Why it is unusable, or why the last download failed, as a code.
     pub error: Option<String>,
 }
 
@@ -147,9 +158,10 @@ pub(crate) fn candidates(
     all.push(own.to_path_buf());
     all.extend(std::env::split_paths(path_var).map(|dir| dir.join(EXE)));
     // PATH may not name these yet when Handy started before the installation.
+    // Not Chocolatey's folder: where Chocolatey is not installed, every account
+    // of the PC could create it and put a program there.
     all.extend(local_app_data.map(|dir| dir.join("Microsoft/WinGet/Links").join(EXE)));
     all.extend(user_profile.map(|dir| dir.join("scoop/shims").join(EXE)));
-    all.push(Path::new(r"C:\ProgramData\chocolatey\bin").join(EXE));
     let mut absolute: Vec<PathBuf> = Vec::new();
     for exe in all {
         if exe.is_absolute() && !absolute.contains(&exe) {
@@ -175,7 +187,10 @@ impl From<io::Error> for Refusal {
         match error.raw_os_error() {
             // Smart App Control, a policy of the administrator, or the virus scanner.
             Some(4551 | 1260 | 225) if cfg!(windows) => Self::Blocked,
-            _ => Self::Unusable(error.to_string()),
+            _ => {
+                warn!("FFmpeg did not start: {error}");
+                Self::Unusable(NOT_STARTED.into())
+            }
         }
     }
 }
@@ -228,12 +243,10 @@ fn examine(exe: &Path) -> Tested {
     let encoders = ask(exe, &["-hide_banner", "-encoders"])?;
     let mp4_help = ask(exe, &["-hide_banner", "-h", "muxer=mp4"])?;
     let Some((version, best)) = parse_probe(&version, &encoders, &mp4_help) else {
-        return Err(Refusal::Unusable(
-            "not FFmpeg, too old, or without an H.264 encoder".into(),
-        ));
+        return Err(Refusal::Unusable(UNSUITABLE.into()));
     };
     // An encoder in the list need not work.
-    let mut refusal = Refusal::Unusable(String::new());
+    let mut refusal = Refusal::Unusable(UNSUITABLE.into());
     for encoder in ENCODERS
         .into_iter()
         .skip_while(|name| *name != best)
@@ -332,11 +345,11 @@ fn ask(exe: &Path, args: &[&str]) -> Result<String, Refusal> {
         Some(status) if cfg!(windows) && status.code() == Some(0xC0E9_0002_u32 as i32) => {
             Err(Refusal::Blocked)
         }
-        Some(status) => Err(Refusal::Unusable(format!("it ended with {status}"))),
-        None => Err(Refusal::Unusable(format!(
-            "it did not answer within {} seconds",
-            ANSWER_LIMIT.as_secs()
-        ))),
+        Some(status) => {
+            warn!("FFmpeg ended with {status} when asked what it is");
+            Err(Refusal::Unusable(NOT_STARTED.into()))
+        }
+        None => Err(Refusal::Unusable(NO_ANSWER.into())),
     }
 }
 
@@ -355,9 +368,10 @@ fn encode_test_video(exe: &Path, encoder: &str) -> Result<(), Refusal> {
     let _ = std::fs::remove_file(&out);
     match end {
         (VideoEnd::Complete, _) if written > 0 => Ok(()),
-        _ => Err(Refusal::Unusable(format!(
-            "a test video with {encoder} failed"
-        ))),
+        _ => {
+            warn!("FFmpeg: the test video with {encoder} failed");
+            Err(Refusal::Unusable(TEST_FAILED.into()))
+        }
     }
 }
 
@@ -393,7 +407,7 @@ pub(crate) fn encode_args(
 /// tests the program. One download at a time.
 pub async fn download(app: &AppHandle) -> Result<FfmpegStatus, String> {
     if DOWNLOADING.swap(true, Ordering::SeqCst) {
-        return Err("FFmpeg is already downloading".into());
+        return Err("already_downloading".into());
     }
     struct Done<'a>(&'a AppHandle);
     impl Drop for Done<'_> {
@@ -416,11 +430,11 @@ pub async fn download(app: &AppHandle) -> Result<FfmpegStatus, String> {
     };
     let installed = match folder(app) {
         Ok(dir) => install(archive, dir, &CANCEL, &progress).await,
-        Err(error) => Err(error),
+        Err(error) => Err(not_saved(error)),
     };
     if let Err(why) = installed {
         if why != CANCELLED {
-            warn!("FFmpeg: the download failed");
+            warn!("FFmpeg: the download failed ({why})");
             lock(&LAST)
                 .get_or_insert_with(|| FfmpegStatus::new("missing"))
                 .error = Some(why.clone());
@@ -453,6 +467,17 @@ struct Archive {
     sha256: String,
 }
 
+fn not_saved(error: impl std::fmt::Display) -> String {
+    warn!("FFmpeg: could not be saved: {error}");
+    NOT_SAVED.into()
+}
+
+fn network(error: reqwest::Error) -> String {
+    let error = error.without_url();
+    warn!("FFmpeg: {}", crate::utils::error_chain(&error));
+    NETWORK.into()
+}
+
 /// Puts the programs of `archive` into `dir`.
 async fn install(
     archive: Archive,
@@ -460,7 +485,7 @@ async fn install(
     cancel: &'static AtomicBool,
     progress: &(dyn Fn(u64) + Sync),
 ) -> Result<(), String> {
-    std::fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(not_saved)?;
     let part = dir.join(PART);
     fetch(&archive, &part, cancel, progress).await?;
     tauri::async_runtime::spawn_blocking(move || {
@@ -470,21 +495,22 @@ async fn install(
             sha256: Some(archive.sha256),
             source: None,
         };
-        let checked = file_matches(&part, &file).map_err(|error| error.to_string())?;
+        let checked = file_matches(&part, &file).map_err(not_saved)?;
         if !checked {
             let _ = std::fs::remove_file(&part);
-            return Err("the download does not match its checksum and was deleted".into());
+            warn!("FFmpeg: the download does not match its checksum and was deleted");
+            return Err(WRONG_FILE.into());
         }
         if cancel.load(Ordering::SeqCst) {
             return Err(CANCELLED.into());
         }
         let _one = lock(&BUSY);
-        unpack(&part, &dir).map_err(|error| format!("could not unpack FFmpeg: {error}"))?;
+        unpack(&part, &dir).map_err(not_saved)?;
         let _ = std::fs::remove_file(&part);
         Ok(())
     })
     .await
-    .map_err(|error| error.to_string())?
+    .map_err(not_saved)?
 }
 
 /// Fetches the archive into `part`, going on from the end of what is there. A
@@ -498,9 +524,13 @@ async fn fetch(
 ) -> Result<(), String> {
     let wrong_size = || {
         let _ = std::fs::remove_file(part);
-        Err("the download does not have the expected size and was deleted".to_string())
+        warn!("FFmpeg: the download does not have the expected size and was deleted");
+        Err(WRONG_FILE.to_string())
     };
-    let network = |error: reqwest::Error| crate::utils::error_chain(&error);
+    let silent = |_| {
+        warn!("FFmpeg: the server sent nothing for too long");
+        NETWORK.to_string()
+    };
     let mut have = std::fs::metadata(part).map_or(0, |file| file.len());
     if have == archive.size {
         return Ok(());
@@ -519,7 +549,7 @@ async fn fetch(
     }
     let response = tokio::select! {
         answer = tokio::time::timeout(Duration::from_secs(30), request.send()) => answer
-            .map_err(|_| "the server did not answer for 30 s".to_string())?
+            .map_err(silent)?
             .map_err(network)?,
         _ = cancelled(cancel) => return Err(CANCELLED.into()),
     };
@@ -534,7 +564,7 @@ async fn fetch(
         .append(resumed)
         .truncate(!resumed)
         .open(part)
-        .map_err(|error| error.to_string())?;
+        .map_err(not_saved)?;
     let mut done = if resumed { have } else { 0 };
     info!("FFmpeg: downloading from {done} bytes");
     progress(done);
@@ -543,7 +573,7 @@ async fn fetch(
     loop {
         let next = tokio::select! {
             next = tokio::time::timeout(Duration::from_secs(60), stream.next()) => next
-                .map_err(|_| "the download stalled: no data for 60 s".to_string())?,
+                .map_err(silent)?,
             _ = cancelled(cancel) => return Err(CANCELLED.into()),
         };
         let Some(chunk) = next else { break };
@@ -553,7 +583,7 @@ async fn fetch(
             drop(file);
             return wrong_size();
         }
-        file.write_all(&chunk).map_err(|error| error.to_string())?;
+        file.write_all(&chunk).map_err(not_saved)?;
         if told.elapsed() >= Duration::from_millis(200) {
             told = Instant::now();
             progress(done);
@@ -661,7 +691,7 @@ mod tests {
         .unwrap();
         let (local, user) = (absolute("local"), absolute("user"));
         let (chosen, own) = (absolute("chosen/ffmpeg.exe"), absolute("own/ffmpeg.exe"));
-        let mut expected = vec![
+        let expected = [
             chosen.clone(),
             own.clone(),
             absolute("tools/ffmpeg.exe"),
@@ -669,15 +699,12 @@ mod tests {
             absolute("local/Microsoft/WinGet/Links/ffmpeg.exe"),
             absolute("user/scoop/shims/ffmpeg.exe"),
         ];
-        if cfg!(windows) {
-            expected.push(absolute("ProgramData/chocolatey/bin/ffmpeg.exe"));
-        }
         let all = candidates(&path, Some(&local), Some(&user), Some(&chosen), &own);
         assert_eq!(all, expected);
         // A relative choice, or no data folder, is left out as well.
         let relative = Path::new("ffmpeg.exe");
         let none = candidates(OsStr::new(""), None, None, Some(relative), relative);
-        assert_eq!(none.len(), usize::from(cfg!(windows)));
+        assert!(none.is_empty());
     }
 
     const VERSION: &str = "ffmpeg version n9.1-7-gb19b76de55-20261130 Copyright (c) 2000-2026 the FFmpeg developers\r\nbuilt with gcc 16.2.0\r\n";
@@ -770,8 +797,7 @@ mod tests {
         } else {
             ask(Path::new("/bin/sleep"), &["60"])
         };
-        let why = "it did not answer within 5 seconds";
-        assert_eq!(asked, Err(Refusal::Unusable(why.into())));
+        assert_eq!(asked, Err(Refusal::Unusable(NO_ANSWER.into())));
         assert!(started.elapsed() < Duration::from_secs(7));
         assert!(ask(&absolute("nowhere/ffmpeg.exe"), &[]).is_err());
     }
@@ -974,7 +1000,7 @@ mod tests {
         other[300_000] ^= 1;
         let (url, _) = serve(whole(other));
         let error = install_from(&url, &content, dir.path()).await.unwrap_err();
-        assert!(error.contains("checksum"), "{error}");
+        assert_eq!(error, WRONG_FILE);
         assert!(names_in(dir.path()).is_empty());
     }
 
@@ -987,7 +1013,7 @@ mod tests {
         for other in [longer, shorter, b"<html>Sign in</html>".to_vec()] {
             let (url, _) = serve(whole(other));
             let error = install_from(&url, &content, dir.path()).await.unwrap_err();
-            assert!(error.contains("size"), "{error}");
+            assert_eq!(error, WRONG_FILE);
             assert!(names_in(dir.path()).is_empty());
         }
     }

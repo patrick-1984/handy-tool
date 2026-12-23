@@ -44,7 +44,10 @@ use crate::take_events;
 use encoder::{VideoEnd, VideoWriter};
 use frame::{CropRect, Frame};
 use log::{info, warn};
-use session::{Msg, Options, Outside, PIN_LIMIT, PinResult, Session, Shared, Video, VisualStatus};
+use session::{
+    APPROVE_LIMIT, Msg, Options, Outside, PIN_LIMIT, PinResult, Session, Shared, Video,
+    VisualStatus,
+};
 use source::{SourceError, WindowSource};
 use std::io;
 use std::path::Path;
@@ -141,7 +144,7 @@ pub fn busy() -> bool {
 
 /// A History entry was deleted. Returns at once.
 pub fn recording_removed(recording: &str) {
-    tell(Msg::Removed(recording.to_string()));
+    tell(Msg::Removed(vec![recording.to_string()]));
 }
 
 /// Whether Video capture is on. The answer does not depend on the stored
@@ -226,10 +229,11 @@ pub fn approve(preview_id: u32, crop: CropRect) -> Result<VisualStatus, String> 
     tell(Msg::Approve {
         preview_id,
         crop,
+        asked: Instant::now(),
         reply,
     });
     answer
-        .recv_timeout(Duration::from_secs(10))
+        .recv_timeout(APPROVE_LIMIT)
         .unwrap_or_else(|_| Err("cannot_capture".into()))
 }
 

@@ -1178,7 +1178,7 @@
       "title": "Capture vidéo",
       "enabled": {
         "label": "Capturer une fenêtre pendant l'enregistrement",
-        "description": "**Garde des images, et une vidéo si vous le voulez, d'une fenêtre avec votre enregistrement.** Vous choisissez la fenêtre dans une liste, voyez un aperçu et marquez la partie utile.\n\n**Par défaut :** Désactivé.\n\nUn choix vaut pour une prise. Windows affiche un cadre jaune autour de la fenêtre pendant la capture. Les images et la vidéo restent sur ce PC, dans l'Historique, jusqu'à ce que vous les supprimiez. Une image ne quitte ce PC que si vous la faites décrire par un modèle sur un autre ordinateur."
+        "description": "**Garde des images, et une vidéo si vous le voulez, d'une fenêtre avec votre enregistrement.** Vous choisissez la fenêtre dans une liste, voyez un aperçu et marquez la partie utile.\n\n**Par défaut :** Désactivé.\n\nUn choix vaut pour une prise. Windows affiche un cadre jaune autour de la fenêtre pendant la capture. Les images et la vidéo restent sur ce PC, dans l'Historique, jusqu'à ce que vous les supprimiez ou que leur entrée de l'Historique soit retirée. Une image ne quitte ce PC que si vous la faites décrire par un modèle sur un autre ordinateur."
       },
       "crashSafe": {
         "text": "La capture vidéo a besoin de « Enregistrement résistant aux plantages », qui est désactivé.",
@@ -1216,7 +1216,7 @@
         "previewAlt": "Aperçu de la fenêtre {{title}}",
         "area": "Zone marquée : {{width}} × {{height}} pixels",
         "whole": "Toute la fenêtre",
-        "note": "Tout ce qui s'affiche dans la zone marquée est capturé pendant toute la prise, y compris les autres onglets, discussions et notifications qui y apparaissent.",
+        "note": "Tout ce qui s'affiche dans la zone marquée est capturé pendant toute la prise, y compris les autres onglets, discussions et notifications qui y apparaissent. Si la fenêtre change de taille, la zone marquée garde sa part de la fenêtre.",
         "focusHint": "Cliquez ensuite de nouveau dans le programme où vous écrivez : le texte va à la fenêtre au premier plan.",
         "back": "Retour à la liste",
         "use": "Utiliser cette fenêtre",
@@ -1233,7 +1233,7 @@
       },
       "recordVideo": {
         "label": "Enregistrer un fichier vidéo",
-        "description": "**Enregistre aussi la fenêtre dans un fichier vidéo (MP4). La vidéo n'a pas de son.** Ce que vous dites est dans l'enregistrement sonore de la prise.\n\n**Par défaut :** Désactivé.\n\nIl faut FFmpeg, un programme gratuit. Handy Tool le cherche sur ce PC et peut le télécharger. Sans lui, les prises n'enregistrent que des images."
+        "description": "**Enregistre aussi la fenêtre dans un fichier vidéo (MP4). La vidéo n'a pas de son.** Ce que vous dites est dans l'enregistrement sonore de la prise. Seule la première fenêtre d'une prise est filmée.\n\n**Par défaut :** Désactivé.\n\nIl faut FFmpeg, un programme gratuit. Handy Tool le cherche sur ce PC et peut le télécharger. Sans lui, les prises n'enregistrent que des images."
       },
       "fps": {
         "title": "Images par seconde",
@@ -1254,6 +1254,16 @@
           "downloading": "Téléchargement de FFmpeg…"
         },
         "problem": "Raison : {{error}}",
+        "problems": {
+          "not_started": "Il n'a pas pu être lancé.",
+          "no_answer": "Il n'a pas répondu à temps.",
+          "unsuitable": "Ce n'est pas FFmpeg, il est trop ancien ou il n'a pas d'encodeur H.264 adapté.",
+          "test_failed": "Il n'a pas pu écrire une vidéo d'essai.",
+          "network": "La connexion au serveur a échoué ou a été coupée.",
+          "wrong_file": "Le fichier téléchargé n'est pas celui attendu et a été supprimé.",
+          "not_saved": "Il n'a pas pu être enregistré ou décompressé. Y a-t-il assez de place sur le disque ?",
+          "already_downloading": "Il est déjà en cours de téléchargement."
+        },
         "about": "Le téléchargement est FFmpeg 9.1 pour Windows, {{size}} MB, depuis GitHub (FFmpeg-Builds), sous licence LGPL. Handy Tool vérifie sa somme de contrôle (SHA-256) avant de le lancer.",
         "source": "Source",
         "license": "Licence",
@@ -2002,7 +2012,6 @@
         "title": "Images et vidéo",
         "pictures": "Images : {{count}}",
         "video": "Vidéo",
-        "intoTake": "{{offset}} après le début de la prise",
         "takenAt": "{{offset}} après le début de la prise, à {{time}}",
         "videoStarts": "Commence {{offset}} après le début de la prise",
         "noSound": "Sans son",
@@ -2032,7 +2041,6 @@
         "deleteEverything": "Supprimer toutes les images et vidéos",
         "deleteEverythingConfirm": "Supprimer les images et les vidéos de toutes les prises ({{size}}) ? Les textes et les enregistrements sonores restent.",
         "deleteEntryConfirm": "Supprimer cet enregistrement, son texte, ses images et sa vidéo ?",
-        "deleteFailed": "Suppression impossible : {{error}}",
         "totalSize": "Les images et les vidéos occupent {{size}}",
         "loadFailed": "Impossible de charger les images : {{error}}",
         "playFailed": "Cette vidéo ne peut pas être lue ici. Enregistrez une copie et ouvrez-la dans un autre lecteur.",
@@ -2655,6 +2663,7 @@
         "no_take": "Aucun enregistrement en cours",
         "paused": "La prise est en pause",
         "crash_safe_off": "La capture vidéo a besoin de « Enregistrement résistant aux plantages », qui est désactivé",
+        "crash_safe_next_take": "« Enregistrement résistant aux plantages » est maintenant activé. La capture vidéo fonctionne dès votre prochaine prise.",
         "unsupported": "Ce PC ne peut pas capturer une fenêtre. Il faut Windows 10 version 1903 ou plus récent.",
         "minimized": "La fenêtre est réduite",
         "window_gone": "La fenêtre a disparu",
@@ -2668,6 +2677,7 @@
         "preview_expired": "L'aperçu est trop ancien. Choisissez de nouveau la fenêtre.",
         "bad_area": "La zone marquée est trop petite",
         "save_failed": "Enregistrement impossible",
+        "delete_failed": "Suppression impossible",
         "not_found": "Cet élément n'existe plus",
         "provider_unsuitable": "Ce fournisseur ne peut pas décrire les images",
         "no_provider": "Aucun fournisseur n'est choisi pour les descriptions",
@@ -3051,6 +3061,22 @@
       "liveWhisperFinish": {
         "title": "Les longues prises en direct se terminent aussitôt",
         "description": "Une longue prise avec la zone de texte en direct activée (ou en mode Direct) et un modèle Whisper n'attend plus, après l'arrêt, que tout l'enregistrement soit retranscrit : le texte est fixé aux pauses pendant que vous parlez."
+      },
+      "pauseMusic": {
+        "title": "La musique attend pendant que vous enregistrez",
+        "description": "Activez Musique en pause pendant l'enregistrement : la musique ou la vidéo en cours de lecture se met en pause pendant une prise au microphone seul et reprend une seconde après sa fin. Seul ce qui était en lecture reprend, et les applications d'appel comme Teams ne sont jamais touchées. Sous Windows uniquement, désactivé par défaut."
+      },
+      "videoCapture": {
+        "title": "Des images et une vidéo d'une fenêtre avec votre enregistrement",
+        "description": "Activez Capturer une fenêtre pendant l'enregistrement, choisissez une fenêtre et marquez la zone pour une prise. Prenez des images avec le bouton caméra de la pastille, avec un raccourci, ou automatiquement quand la page a changé. Un fichier vidéo sans son est possible ; il lui faut FFmpeg, que Handy trouve sur ce PC ou télécharge quand vous cliquez. Les images et la vidéo restent dans l'Historique jusqu'à ce que vous les supprimiez ou que leur entrée soit retirée. Sous Windows uniquement, désactivé par défaut."
+      },
+      "describePictures": {
+        "title": "Faites décrire une image",
+        "description": "Cliquez sur Décrire près d'une image de l'Historique, et un modèle de vision que vous avez configuré comme fournisseur écrit ce qu'elle montre. Handy ne contient aucun modèle de ce type. Les paramètres indiquent où vont vos images, et rien n'est envoyé tant que vous ne cliquez pas."
+      },
+      "questionsWait": {
+        "title": "Handy attend votre réponse",
+        "description": "Transcrire à nouveau, Transcrire à nouveau avec les locuteurs et la suppression dans l'Historique ou du modèle de locuteurs attendent maintenant vraiment que vous disiez oui. Avant, l'action commençait alors que la question était encore ouverte."
       }
     },
     "installed": "Installée"

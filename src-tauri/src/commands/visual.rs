@@ -6,7 +6,7 @@ use crate::visual::ffmpeg::{self, FfmpegStatus};
 use crate::visual::frame::{CropRect, Frame};
 use crate::visual::session::{PinResult, VisualStatus, refusal};
 use crate::visual::source::{self, CaptureWindow};
-use crate::visual::store::{Store, VisualNote, VisualNoteSummary};
+use crate::visual::store::{Store, VisualNote, VisualNoteSummary, encode};
 use crate::visual::{self, describe};
 use log::warn;
 use serde::Serialize;
@@ -24,8 +24,6 @@ const PREVIEW_SIDE: u32 = 1600;
 pub struct VideoCaptureStatus {
     supported: bool,
     reason: Option<String>,
-    /// Crash-safe recording is on, which Video capture needs.
-    crash_safe: bool,
     ffmpeg: FfmpegStatus,
     visual: VisualStatus,
 }
@@ -49,12 +47,15 @@ async fn off_thread<T: Send + 'static>(
         .map_err(|e| e.to_string())?
 }
 
-fn code(error: io::Error) -> String {
-    if error.kind() == io::ErrorKind::NotFound {
-        return "not_found".into();
+/// The code of an error: `failed`, unless it is that there is nothing.
+fn code(failed: &'static str) -> impl Fn(io::Error) -> String {
+    move |error| {
+        if error.kind() == io::ErrorKind::NotFound {
+            return "not_found".into();
+        }
+        warn!("Video capture: {failed}: {error}");
+        failed.into()
     }
-    warn!("Video capture: {error}");
-    "save_failed".into()
 }
 
 fn store() -> Result<&'static Store, String> {
@@ -76,14 +77,13 @@ async fn change<T: Send + 'static>(
 
 #[tauri::command]
 #[specta::specta]
-pub async fn get_video_capture_status(app: AppHandle) -> Result<VideoCaptureStatus, String> {
-    off_thread(move || {
+pub async fn get_video_capture_status() -> Result<VideoCaptureStatus, String> {
+    off_thread(|| {
         // While it is off, Windows is not even asked.
         let supported = cfg!(windows) && (!visual::enabled() || source::supported());
         Ok(VideoCaptureStatus {
             supported,
             reason: (!supported).then(|| "unsupported".into()),
-            crash_safe: get_settings(&app).crash_resilient_recording,
             ffmpeg: ffmpeg::status(),
             visual: visual::status(),
         })
@@ -188,8 +188,7 @@ fn looked_for(app: &AppHandle) -> Result<FfmpegStatus, String> {
     Ok(ffmpeg::check(app))
 }
 
-/// Program names of the windows listed last, for the note of a take. Titles are
-/// not kept.
+/// Program names of the windows listed last, for the pill. Titles are not kept.
 static LISTED: Mutex<Vec<(u32, String)>> = Mutex::new(Vec::new());
 
 #[tauri::command]
@@ -228,7 +227,7 @@ pub async fn preview_capture_window(id: u32) -> Result<CapturePreview, String> {
             preview_id,
             width: frame.width,
             height: frame.height,
-            data_url: data_url(&frame).map_err(code)?,
+            data_url: data_url(&frame).map_err(code("cannot_capture"))?,
         };
         visual::previewed(preview_id, frame, app, began);
         Ok(preview)
@@ -250,16 +249,7 @@ fn data_url(frame: &Frame) -> io::Result<String> {
         Frame::new(width, height, bgra)
     });
     let small = small.flatten();
-    let frame = small.as_ref().unwrap_or(frame);
-
-    let mut png = Vec::new();
-    let mut encoder = png::Encoder::new(&mut png, frame.width, frame.height);
-    encoder.set_color(png::ColorType::Rgb);
-    encoder.set_depth(png::BitDepth::Eight);
-    encoder.set_compression(png::Compression::Fast);
-    let mut writer = encoder.write_header()?;
-    writer.write_image_data(&frame.to_rgb())?;
-    writer.finish()?;
+    let png = encode(small.as_ref().unwrap_or(frame))?;
     let base64 = crate::managers::openrouter_transcription::base64_encode(&png);
     Ok(format!("data:image/png;base64,{base64}"))
 }
@@ -306,7 +296,9 @@ pub async fn get_visual_note(id: String) -> Result<VisualNote, String> {
 pub async fn delete_visual_item(app: AppHandle, note: String, item: u32) -> Result<(), String> {
     describe::cancel(&note, item);
     change(app, move |store| {
-        store.delete_item(&note, item).map_err(code)
+        store
+            .delete_item(&note, item)
+            .map_err(code("delete_failed"))
     })
     .await
 }
@@ -314,7 +306,10 @@ pub async fn delete_visual_item(app: AppHandle, note: String, item: u32) -> Resu
 #[tauri::command]
 #[specta::specta]
 pub async fn delete_visual_video(app: AppHandle, note: String) -> Result<(), String> {
-    change(app, move |store| store.delete_video(&note).map_err(code)).await
+    change(app, move |store| {
+        store.delete_video(&note).map_err(code("delete_failed"))
+    })
+    .await
 }
 
 /// All pictures and the video of one take.
@@ -328,7 +323,7 @@ fn delete_note(store: &Store, id: &str) -> Result<(), String> {
     for item in store.note(id).into_iter().flat_map(|note| note.items) {
         describe::cancel(id, item.id);
     }
-    store.delete_note(id).map_err(code)
+    store.delete_note(id).map_err(code("delete_failed"))
 }
 
 /// Everything there is, of all takes that are over. Returns how many.
@@ -344,6 +339,10 @@ pub async fn delete_all_visual_notes(app: AppHandle) -> Result<u32, String> {
                 failed => result = failed,
             }
         }
+        if store.has_unreadable() {
+            warn!("Video capture: a take is left whose manifest cannot be read");
+            result = Err("delete_failed".into());
+        }
         result.map(|()| deleted)
     })
     .await
@@ -357,7 +356,7 @@ pub async fn save_visual_copy(note: String, item: String, dest_path: String) -> 
     off_thread(move || {
         store()?
             .copy_to(&note, &item, Path::new(&dest_path))
-            .map_err(code)
+            .map_err(code("save_failed"))
     })
     .await
 }

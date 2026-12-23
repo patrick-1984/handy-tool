@@ -1178,7 +1178,7 @@
       "title": "Cattura video",
       "enabled": {
         "label": "Cattura una finestra durante la registrazione",
-        "description": "**Conserva immagini, e se vuoi un video, di una finestra insieme alla registrazione.** Scegli la finestra da un elenco, vedi un'anteprima e segni la parte che ti serve.\n\n**Predefinito:** Disattivato.\n\nUna scelta vale per una registrazione. Windows mostra un bordo giallo attorno alla finestra mentre viene catturata. Immagini e video restano su questo PC, nella Cronologia, finché non li elimini. Un'immagine lascia questo PC solo quando la fai descrivere da un modello su un altro computer."
+        "description": "**Conserva immagini, e se vuoi un video, di una finestra insieme alla registrazione.** Scegli la finestra da un elenco, vedi un'anteprima e segni la parte che ti serve.\n\n**Predefinito:** Disattivato.\n\nUna scelta vale per una registrazione. Windows mostra un bordo giallo attorno alla finestra mentre viene catturata. Immagini e video restano su questo PC, nella Cronologia, finché non li elimini o la loro voce nella Cronologia non viene rimossa. Un'immagine lascia questo PC solo quando la fai descrivere da un modello su un altro computer."
       },
       "crashSafe": {
         "text": "La cattura video richiede «Registrazione recuperabile dopo un arresto anomalo», che è disattivata.",
@@ -1216,7 +1216,7 @@
         "previewAlt": "Anteprima della finestra {{title}}",
         "area": "Area segnata: {{width}} × {{height}} pixel",
         "whole": "Tutta la finestra",
-        "note": "Tutto ciò che appare nell'area segnata viene catturato per l'intera registrazione, anche altre schede, chat e notifiche che compaiono lì.",
+        "note": "Tutto ciò che appare nell'area segnata viene catturato per l'intera registrazione, anche altre schede, chat e notifiche che compaiono lì. Se la finestra cambia dimensione, l'area segnata mantiene la sua parte della finestra.",
         "focusHint": "Poi fai di nuovo clic nel programma in cui scrivi: il testo va alla finestra in primo piano.",
         "back": "Torna all'elenco",
         "use": "Usa questa finestra",
@@ -1233,7 +1233,7 @@
       },
       "recordVideo": {
         "label": "Registra un file video",
-        "description": "**Registra anche la finestra come file video (MP4). Il video non ha audio.** Quello che dici è nella registrazione audio.\n\n**Predefinito:** Disattivato.\n\nServe FFmpeg, un programma gratuito. Handy Tool lo cerca su questo PC e può scaricarlo. Senza, le registrazioni salvano solo immagini."
+        "description": "**Registra anche la finestra come file video (MP4). Il video non ha audio.** Quello che dici è nella registrazione audio. Viene filmata solo la prima finestra di una registrazione.\n\n**Predefinito:** Disattivato.\n\nServe FFmpeg, un programma gratuito. Handy Tool lo cerca su questo PC e può scaricarlo. Senza, le registrazioni salvano solo immagini."
       },
       "fps": {
         "title": "Immagini al secondo",
@@ -1254,6 +1254,16 @@
           "downloading": "Download di FFmpeg…"
         },
         "problem": "Motivo: {{error}}",
+        "problems": {
+          "not_started": "Non è stato possibile avviarlo.",
+          "no_answer": "Non ha risposto in tempo.",
+          "unsuitable": "Non è FFmpeg, è troppo vecchio o non ha un codificatore H.264 adatto.",
+          "test_failed": "Non è riuscito a scrivere un video di prova.",
+          "network": "La connessione al server non è riuscita o si è interrotta.",
+          "wrong_file": "Il file scaricato non è quello previsto ed è stato eliminato.",
+          "not_saved": "Non è stato possibile salvarlo o estrarlo. C'è abbastanza spazio sul disco?",
+          "already_downloading": "È già in corso di download."
+        },
         "about": "Il download è FFmpeg 9.1 per Windows, {{size}} MB, da GitHub (FFmpeg-Builds), con licenza LGPL. Handy Tool ne verifica il checksum (SHA-256) prima di eseguirlo.",
         "source": "Origine",
         "license": "Licenza",
@@ -2002,7 +2012,6 @@
         "title": "Immagini e video",
         "pictures": "Immagini: {{count}}",
         "video": "Video",
-        "intoTake": "{{offset}} dall'inizio della registrazione",
         "takenAt": "{{offset}} dall'inizio della registrazione, alle {{time}}",
         "videoStarts": "Inizia {{offset}} dopo l'inizio della registrazione",
         "noSound": "Senza audio",
@@ -2032,7 +2041,6 @@
         "deleteEverything": "Elimina tutte le immagini e i video",
         "deleteEverythingConfirm": "Eliminare le immagini e i video di tutte le registrazioni ({{size}})? Testi e registrazioni audio restano.",
         "deleteEntryConfirm": "Eliminare questa registrazione, il suo testo, le sue immagini e il suo video?",
-        "deleteFailed": "Impossibile eliminare: {{error}}",
         "totalSize": "Immagini e video occupano {{size}}",
         "loadFailed": "Impossibile caricare le immagini: {{error}}",
         "playFailed": "Questo video non può essere riprodotto qui. Salva una copia e aprila in un altro lettore.",
@@ -2655,6 +2663,7 @@
         "no_take": "Nessuna registrazione in corso",
         "paused": "La registrazione è in pausa",
         "crash_safe_off": "La cattura video richiede «Registrazione recuperabile dopo un arresto anomalo», che è disattivata",
+        "crash_safe_next_take": "«Registrazione recuperabile dopo un arresto anomalo» ora è attivata. La cattura video funziona dalla prossima registrazione.",
         "unsupported": "Questo PC non può catturare una finestra. Serve Windows 10 versione 1903 o successiva.",
         "minimized": "La finestra è ridotta a icona",
         "window_gone": "La finestra non c'è più",
@@ -2668,6 +2677,7 @@
         "preview_expired": "L'anteprima è troppo vecchia. Scegli di nuovo la finestra.",
         "bad_area": "L'area segnata è troppo piccola",
         "save_failed": "Salvataggio non riuscito",
+        "delete_failed": "Impossibile eliminare",
         "not_found": "Non c'è più",
         "provider_unsuitable": "Questo provider non può descrivere immagini",
         "no_provider": "Nessun provider è scelto per le descrizioni",
@@ -3051,6 +3061,22 @@
       "liveWhisperFinish": {
         "title": "Le lunghe registrazioni dal vivo finiscono subito",
         "description": "Una lunga registrazione con la casella di testo dal vivo attiva (o in modalità Dal vivo) e un modello Whisper non aspetta più, dopo l'arresto, che tutto venga trascritto di nuovo: il testo viene fissato nelle pause mentre parli."
+      },
+      "pauseMusic": {
+        "title": "La musica aspetta mentre registri",
+        "description": "Attiva Metti in pausa la musica durante la registrazione: la musica o il video in riproduzione va in pausa durante una registrazione dal solo microfono e continua un secondo dopo la fine. Continua solo ciò che era in riproduzione, e le app per le chiamate come Teams non vengono mai toccate. Solo su Windows, disattivato per impostazione predefinita."
+      },
+      "videoCapture": {
+        "title": "Immagini e video di una finestra con la tua registrazione",
+        "description": "Attiva Cattura una finestra durante la registrazione, scegli una finestra e segna l'area per una registrazione. Scatta immagini con il pulsante fotocamera della pillola, con una scorciatoia o automaticamente quando la pagina è cambiata. Un file video senza audio è facoltativo; serve FFmpeg, che Handy trova su questo PC o scarica quando fai clic. Immagini e video restano nella Cronologia finché non li elimini o la loro voce non viene rimossa. Solo su Windows, disattivato per impostazione predefinita."
+      },
+      "describePictures": {
+        "title": "Fai descrivere un'immagine",
+        "description": "Fai clic su Descrivi accanto a un'immagine nella Cronologia, e un modello di visione che hai configurato come provider scrive che cosa mostra. Handy non contiene un modello del genere. Le impostazioni mostrano dove vanno le tue immagini, e non viene inviato nulla finché non fai clic."
+      },
+      "questionsWait": {
+        "title": "Handy aspetta la tua risposta",
+        "description": "Trascrivi di nuovo, Trascrivi di nuovo con i parlanti e l'eliminazione nella Cronologia o del modello dei parlanti ora aspettano davvero che tu dica di sì. Prima partivano con la domanda ancora aperta."
       }
     },
     "installed": "Installata"

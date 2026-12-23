@@ -2168,6 +2168,14 @@ pub fn change_post_process_enabled_setting(app: AppHandle, enabled: bool) -> Res
     Ok(())
 }
 
+/// The first dialog that closes on Escape opened in the main window, or the last
+/// one closed. While one is open and in front, Escape does not cancel the take.
+#[tauri::command]
+#[specta::specta]
+pub fn set_dialog_open(open: bool) {
+    handler::DIALOG_OPEN.store(open, std::sync::atomic::Ordering::SeqCst);
+}
+
 /// What every cancel affordance (Escape shortcut, tray "Cancel", the in-app
 /// cancel command, `handy --cancel`) does to the take in progress.
 #[tauri::command]

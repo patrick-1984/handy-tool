@@ -30,6 +30,8 @@ const PREVIEW_LASTS: Duration = Duration::from_secs(10 * 60);
 const TWO_PRESSES: Duration = Duration::from_millis(300);
 /// Pin answers within 1.5 s, or takes no picture.
 pub const PIN_LIMIT: Duration = Duration::from_millis(1_500);
+/// The same for the yes to a window.
+pub const APPROVE_LIMIT: Duration = Duration::from_secs(10);
 /// What Pin waits for the very first picture of a window.
 const FIRST_PICTURE: Duration = Duration::from_millis(1_000);
 const PICTURES_PER_TAKE: u32 = 300;
@@ -41,6 +43,8 @@ const SAMPLE_EVERY: Duration = Duration::from_millis(500);
 const SAMPLES_APART: Duration = Duration::from_millis(450);
 const FIRST_PICTURE_EVERY: Duration = Duration::from_millis(50);
 const DISK_EVERY: Duration = Duration::from_secs(5);
+/// Nobody looked at the window for longer than this: the PC slept.
+const SLEPT: Duration = Duration::from_secs(10);
 const LEAST_FREE_BYTES: u64 = 1_000_000_000;
 /// What FFmpeg gets to finish a file. Nobody waits for it, so a busy PC has time
 /// to catch up; an FFmpeg that does nothing any more is ended sooner (`encoder`).
@@ -117,6 +121,7 @@ pub enum Msg {
     Approve {
         preview_id: u32,
         crop: CropRect,
+        asked: Instant,
         reply: Sender<Result<VisualStatus, String>>,
     },
     /// Drops a choice, and stops capturing for this take.
@@ -131,8 +136,8 @@ pub enum Msg {
     Off,
     /// Video capture was switched on or off, and that is stored.
     Switched,
-    /// The History entry of this recording is gone.
-    Removed(String),
+    /// The History entries of these recordings are gone.
+    Removed(Vec<String>),
     VideoClosed {
         note: String,
         video: VisualVideo,
@@ -225,8 +230,9 @@ struct RunningVideo {
     note: String,
     /// As it is stored; `duration_ms` and the end are filled in at the end.
     info: VisualVideo,
-    /// Un-paused time of the take when the video began.
+    /// Un-paused time of the take when the video began, and at its last picture.
     from: Duration,
+    ticked: Duration,
     next_disk_check: Instant,
 }
 
@@ -347,11 +353,20 @@ pub fn run(mut session: Session, messages: &Receiver<Msg>) {
         };
         // All of them before the next look at the window: one may say that the
         // take has ended.
-        for msg in first.into_iter().chain(messages.try_iter()) {
+        let mut waiting = first.into_iter().chain(messages.try_iter()).peekable();
+        while let Some(mut msg) = waiting.next() {
             if let Msg::Quit(done) = msg {
                 session.quit(messages);
                 let _ = done.send(());
                 return;
+            }
+            // Clean-up can delete a thousand entries, with a message for each.
+            if let Msg::Removed(gone) = &mut msg {
+                while let Some(Msg::Removed(more)) =
+                    waiting.next_if(|next| matches!(next, Msg::Removed(_)))
+                {
+                    gone.extend(more);
+                }
             }
             session.handle(msg, Instant::now());
         }
@@ -398,9 +413,10 @@ impl Session {
             Msg::Approve {
                 preview_id,
                 crop,
+                asked,
                 reply,
             } => {
-                let result = self.approve(preview_id, crop, now);
+                let result = self.approve(preview_id, crop, asked, now);
                 self.tell_status();
                 let _ = reply.send(result.map(|()| self.status()).map_err(str::to_string));
             }
@@ -422,7 +438,7 @@ impl Session {
             // Told even when it is the same: the pill then looks at the switch, and
             // shows or hides its camera button.
             Msg::Switched => self.tell(&self.status()),
-            Msg::Removed(recording) => self.recording_removed(&recording),
+            Msg::Removed(recordings) => self.recordings_removed(&recordings),
             Msg::VideoClosed {
                 note,
                 video,
@@ -566,11 +582,11 @@ impl Session {
 
     /// Nothing on the screen from here on belongs to the take.
     fn end_take(&mut self, discard: bool) {
+        self.refuse_waiting_pin("no_take");
         self.stop_capture(None, if discard { DROP_LIMIT } else { CLOSE_LIMIT });
         let Some(take) = self.take.take() else {
             return;
         };
-        self.refuse_waiting_pin("no_take");
         self.lost = false;
         self.message = None;
         if let Some(note) = self.notes.iter_mut().find(|note| note.key == take.key) {
@@ -597,6 +613,12 @@ impl Session {
             return;
         };
         match self.store.attach(ts, recording) {
+            // Clean-up can delete an entry while it is being saved. `Removed` came
+            // first then, when nothing had this name yet.
+            Ok(true) if !self.outside.has_recording(recording) => {
+                note.discarded = true;
+                return discard(&self.store, &*self.outside, &note.id);
+            }
             Ok(_) => note.linked = true,
             Err(e) => warn!("Video capture: could not link pictures to their take: {e}"),
         }
@@ -631,15 +653,14 @@ impl Session {
         self.outside.tell_updated();
     }
 
-    fn recording_removed(&self, recording: &str) {
-        // Another entry can use the same recording.
-        if self.outside.has_recording(recording) {
-            return;
+    fn recordings_removed(&self, recordings: &[String]) {
+        let gone = |name: &str| {
+            // Another entry can use the same recording.
+            recordings.iter().any(|r| r == name) && !self.outside.has_recording(name)
+        };
+        if self.store.remove_for_recordings(&gone) {
+            self.outside.tell_updated();
         }
-        if let Err(e) = self.store.remove_for_recording(recording) {
-            warn!("Video capture: could not remove the pictures of a deleted entry: {e}");
-        }
-        self.outside.tell_updated();
     }
 
     // -----------------------------------------------------------------------
@@ -671,9 +692,19 @@ impl Session {
         });
     }
 
-    fn approve(&mut self, id: u32, crop: CropRect, now: Instant) -> Result<(), &'static str> {
+    fn approve(
+        &mut self,
+        id: u32,
+        crop: CropRect,
+        asked: Instant,
+        now: Instant,
+    ) -> Result<(), &'static str> {
         if !self.shared.enabled() {
             return Err("off");
+        }
+        // Whoever asked has been told so already.
+        if now.saturating_duration_since(asked) >= APPROVE_LIMIT {
+            return Err("cannot_capture");
         }
         self.tick(now);
         let crop = crop.checked().ok_or("bad_area")?;
@@ -701,7 +732,7 @@ impl Session {
             return Ok(());
         };
         if !crash_safe {
-            return Err("crash_safe_off");
+            return Err(not_crash_safe(&*self.outside));
         }
         // Opened before the window in use is let go: when this one cannot be
         // captured, everything stays as it was.
@@ -767,17 +798,18 @@ impl Session {
             return;
         }
         self.end_video(None, video_limit);
-        if let Some(message) = message {
-            self.refuse_waiting_pin(message);
-            self.message = Some(message);
+        // Else it would get a picture of the window that comes next.
+        self.refuse_waiting_pin(message.unwrap_or("no_picture"));
+        if message.is_some() {
+            self.message = message;
         }
     }
 
     fn switched_off(&mut self) {
         self.choice = None;
         self.preview = None;
-        self.stop_capture(None, CLOSE_LIMIT);
         self.refuse_waiting_pin("off");
+        self.stop_capture(None, CLOSE_LIMIT);
         self.lost = false;
         self.message = None;
     }
@@ -792,7 +824,7 @@ impl Session {
                 capture.latest = Some(frame);
                 capture.canvas = None;
             }
-            Ok(None) | Err(SourceError::Minimized) => {}
+            Ok(None) => {}
             Err(SourceError::WindowGone) => {
                 self.window_gone();
                 return false;
@@ -883,7 +915,7 @@ impl Session {
             return refused("no_picture");
         }
         if take.named.is_some_and(|(_, crash_safe)| !crash_safe) {
-            return refused("crash_safe_off");
+            return refused(not_crash_safe(&*self.outside));
         }
         let Some(capture) = &self.capture else {
             return Err(PinResult::of("choose_window"));
@@ -1007,8 +1039,7 @@ impl Session {
             return Some(note.id.clone());
         }
         let (ts, _) = take.named?;
-        let app = self.capture.as_ref().and_then(|c| c.app.as_deref());
-        let id = match self.store.begin(ts, app) {
+        let id = match self.store.begin(ts) {
             Ok(id) => id,
             Err(e) => {
                 warn!("Video capture: no folder for the pictures of a take: {e}");
@@ -1058,6 +1089,12 @@ impl Session {
             frame.fit_into(video.info.width, video.info.height, &mut canvas);
             Arc::new(canvas)
         });
+        // Time asleep is left out like a pause.
+        let missed = active.saturating_sub(video.ticked);
+        if missed > SLEPT {
+            video.from = video.from.saturating_add(missed);
+        }
+        video.ticked = active;
         let ended = video
             .writer
             .tick(canvas, millis(active.saturating_sub(video.from)));
@@ -1114,6 +1151,7 @@ impl Session {
             note: note.clone(),
             info,
             from: take.ran_for(now),
+            ticked: take.ran_for(now),
             next_disk_check: now + DISK_EVERY,
         });
         self.shared.videos.fetch_add(1, Ordering::SeqCst);
@@ -1253,15 +1291,26 @@ impl Session {
 /// The note is marked first, so the next start goes on if this one cannot finish.
 /// A video that is still open goes when it is closed (`video_closed`).
 fn discard(store: &Store, outside: &dyn Outside, note: &str) {
-    if let Err(e) = store.discard(note) {
+    if let Err(e) = store.delete_note(note) {
         info!("Video capture: a discarded take is not fully removed yet ({e})");
     }
     outside.tell_updated();
 }
 
+/// Why a take that began without crash-safe recording gets no pictures: it may
+/// have been switched on since, which only counts from the next take on.
+fn not_crash_safe(outside: &dyn Outside) -> &'static str {
+    if outside.options().crash_safe {
+        "crash_safe_next_take"
+    } else {
+        "crash_safe_off"
+    }
+}
+
 /// Reasons of a refused pin that the pill shows.
-const PIN_MESSAGES: [&str; 8] = [
+const PIN_MESSAGES: [&str; 9] = [
     "crash_safe_off",
+    "crash_safe_next_take",
     "window_gone",
     "cannot_capture",
     "paused",
@@ -1608,6 +1657,7 @@ mod tests {
         }
 
         fn saved(&mut self, seq: u64, recording: &str) {
+            self.fake.with(|w| w.in_history.push(recording.into()));
             self.event(TakeEvent::Saved {
                 ts: TS + seq,
                 recording: recording.into(),
@@ -1649,9 +1699,11 @@ mod tests {
 
         fn approve(&mut self, id: u32, crop: CropRect) -> Result<VisualStatus, String> {
             let (reply, answer) = mpsc::channel();
+            let asked = self.now;
             self.send(Msg::Approve {
                 preview_id: id,
                 crop,
+                asked,
                 reply,
             });
             answer.try_recv().unwrap()
@@ -1797,9 +1849,47 @@ mod tests {
         assert_eq!(rig.pictures(1), pins(&[5_100]));
         let note = rig.note(1).unwrap();
         assert_eq!((note.items[0].width, note.items[0].height), (24, 24));
-        assert_eq!(note.app.as_deref(), Some("Slides"));
         // One yes each.
         assert_eq!(rig.approve(1, crop), Err("preview_expired".into()));
+    }
+
+    // rule: VCAP-005
+    #[test]
+    fn a_yes_that_comes_too_late_for_its_answer_starts_nothing() {
+        let mut rig = Rig::new();
+        rig.begin(1);
+        rig.preview(1);
+        let (reply, answer) = mpsc::channel();
+        let asked = rig.now;
+        rig.now += APPROVE_LIMIT;
+        rig.send(Msg::Approve {
+            preview_id: 1,
+            crop: CropRect::FULL,
+            asked,
+            reply,
+        });
+        assert_eq!(answer.try_recv().unwrap(), Err("cannot_capture".into()));
+        assert_eq!(rig.opened(), Vec::<u32>::new());
+        assert_eq!(rig.pictures(1), []);
+        // The next click finds the preview as it was.
+        assert_eq!(rig.approve(1, CropRect::FULL).unwrap().state, "capturing");
+    }
+
+    // rule: VCAP-005
+    #[test]
+    fn a_press_that_still_waits_never_gets_a_picture_of_the_next_window() {
+        let mut rig = Rig::new();
+        rig.fake.with(|w| w.silent = true);
+        rig.begin(1);
+        rig.choose(1).unwrap();
+        let answer = rig.press();
+        assert!(answer.try_recv().is_err(), "still waiting");
+        rig.choose(2).unwrap();
+        rig.fake.with(|w| w.silent = false);
+        rig.pass(1_000);
+        let result = answer.try_recv().unwrap();
+        assert_eq!(result.reason.as_deref(), Some("no_picture"));
+        assert_eq!(rig.pictures(1).len(), 2, "those of the two previews");
     }
 
     // rule: VCAP-016, VCAP-014
@@ -1867,12 +1957,27 @@ mod tests {
         // Switched off between the choice and the take.
         rig.fake.with(|w| w.options.crash_safe = true);
         rig.choose(1).unwrap();
+        rig.fake.with(|w| w.options.crash_safe = false);
         rig.begin_as(1, false);
         assert_eq!(rig.message().as_deref(), Some("crash_safe_off"));
         assert_eq!(rig.pin(), "crash_safe_off");
         assert_eq!(rig.choose(2), Err("crash_safe_off".into()));
         assert_eq!(rig.opened(), Vec::<u32>::new());
         assert_eq!(rig.pictures(1), []);
+    }
+
+    // rule: VCAP-017
+    #[test]
+    fn crash_safe_recording_switched_on_during_a_take_counts_from_the_next_one() {
+        let mut rig = Rig::new();
+        rig.begin_as(1, false);
+        assert_eq!(rig.choose(1), Err("crash_safe_next_take".into()));
+        assert_eq!(rig.pin(), "crash_safe_next_take");
+        assert_eq!(rig.message().as_deref(), Some("crash_safe_next_take"));
+        assert_eq!(rig.opened(), Vec::<u32>::new());
+        rig.stop(1);
+        rig.begin(2);
+        assert_eq!(rig.choose(2).unwrap().state, "capturing");
     }
 
     // rule: VCAP-009
@@ -2306,15 +2411,66 @@ mod tests {
         rig.pin();
         rig.stop(1);
         let recording = format!("handy-{}.opus", TS + 1);
+        let updated = rig.fake.with(|w| w.updated);
 
-        rig.fake.with(|w| w.in_history.push(recording.clone()));
-        rig.send(Msg::Removed(recording.clone()));
+        rig.send(Msg::Removed(vec![recording.clone()]));
         assert_eq!(rig.store.index().len(), 1, "another entry uses it");
         rig.fake.with(|w| w.in_history.clear());
-        rig.send(Msg::Removed("handy-other.opus".into()));
+        rig.send(Msg::Removed(vec!["handy-other.opus".into()]));
         assert_eq!(rig.store.index().len(), 1);
-        rig.send(Msg::Removed(recording));
+        assert_eq!(rig.fake.with(|w| w.updated), updated, "nothing changed");
+        rig.send(Msg::Removed(vec![recording]));
         assert_eq!(rig.store.index(), []);
+    }
+
+    // rule: VN-016
+    #[test]
+    fn entries_deleted_one_after_the_other_are_one_change() {
+        let mut rig = Rig::new();
+        for seq in 1..=3 {
+            rig.choose(1).unwrap();
+            rig.begin(seq);
+            rig.pass(1_000);
+            assert_eq!(rig.pin(), "saved");
+            rig.stop(seq);
+        }
+        let gone: Vec<String> = rig.fake.with(|w| w.in_history.drain(..2).collect());
+        let updated = rig.fake.with(|w| w.updated);
+
+        let (tell, messages) = mpsc::channel();
+        for recording in gone {
+            tell.send(Msg::Removed(vec![recording])).unwrap();
+        }
+        let (done, _ended) = mpsc::channel();
+        tell.send(Msg::Quit(done)).unwrap();
+        run(rig.session, &messages);
+        assert_eq!(rig.fake.with(|w| w.updated), updated + 1);
+        let left = rig.store.index();
+        assert_eq!((left.len(), left[0].started_unix), (1, TS as i64 + 3));
+    }
+
+    // rule: VN-016
+    #[test]
+    fn an_entry_deleted_while_it_was_being_saved_leaves_no_pictures() {
+        let mut rig = Rig::with_video();
+        rig.choose(1).unwrap();
+        rig.begin(1);
+        rig.pass(1_000);
+        assert_eq!(rig.pin(), "saved");
+        rig.stopping(1, false);
+        rig.ended(1, TakeEnd::Stopped);
+        // History limit 0: the clean-up is a part of the save.
+        rig.send(Msg::Removed(vec!["handy-1.opus".into()]));
+        assert_eq!(rig.pictures(1).len(), 1);
+        rig.event(TakeEvent::Saved {
+            ts: TS + 1,
+            recording: "handy-1.opus".into(),
+        });
+        rig.finished(1);
+        rig.close_videos();
+        assert_eq!(rig.store.index(), []);
+        let folder = rig.dir.path().join("visuals").join((TS + 1).to_string());
+        assert!(!folder.exists());
     }
 
     // rule: VCAP-028, VCAP-031
@@ -2333,6 +2489,20 @@ mod tests {
         assert!((29_000..=31_000).contains(&video.duration_ms), "{video:?}");
         assert!((4_000..=5_000).contains(&video.start_ms), "{video:?}");
         assert!(video.complete && video.stopped_reason.is_none());
+    }
+
+    // rule: VCAP-028, VCAP-030
+    #[test]
+    fn the_time_the_pc_sleeps_during_a_take_is_not_in_the_video() {
+        let mut rig = Rig::with_video();
+        rig.choose(1).unwrap();
+        rig.begin(1);
+        rig.pass(10_000);
+        rig.now += Duration::from_secs(2 * 60 * 60);
+        rig.pass(10_000);
+        assert_eq!(rig.status().video, "recording");
+        let last = rig.fake.with(|w| w.ticks.last().copied().unwrap());
+        assert!((19_000..=21_000).contains(&last), "{last} ms of video");
     }
 
     // rule: VCAP-024, VCAP-027

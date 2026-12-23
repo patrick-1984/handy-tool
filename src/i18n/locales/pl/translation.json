@@ -1178,7 +1178,7 @@
       "title": "Przechwytywanie wideo",
       "enabled": {
         "label": "Przechwytuj okno podczas nagrywania",
-        "description": "**Zachowuje obrazy, a jeśli chcesz, także wideo okna razem z nagraniem.** Wybierasz okno z listy, widzisz podgląd i zaznaczasz potrzebną część.\n\n**Domyślnie:** Wyłączone.\n\nWybór obowiązuje dla jednego nagrania. Podczas przechwytywania Windows pokazuje żółtą ramkę wokół okna. Obrazy i wideo zostają na tym komputerze, w Historii, dopóki ich nie usuniesz. Obraz opuszcza ten komputer tylko wtedy, gdy zlecisz jego opis modelowi na innym komputerze."
+        "description": "**Zachowuje obrazy, a jeśli chcesz, także wideo okna razem z nagraniem.** Wybierasz okno z listy, widzisz podgląd i zaznaczasz potrzebną część.\n\n**Domyślnie:** Wyłączone.\n\nWybór obowiązuje dla jednego nagrania. Podczas przechwytywania Windows pokazuje żółtą ramkę wokół okna. Obrazy i wideo zostają na tym komputerze, w Historii, dopóki ich nie usuniesz albo ich wpis nie zostanie usunięty z Historii. Obraz opuszcza ten komputer tylko wtedy, gdy zlecisz jego opis modelowi na innym komputerze."
       },
       "crashSafe": {
         "text": "Przechwytywanie wideo wymaga opcji „Nagrywanie odporne na awarie”, a jest ona wyłączona.",
@@ -1216,7 +1216,7 @@
         "previewAlt": "Podgląd okna {{title}}",
         "area": "Zaznaczony obszar: {{width}} × {{height}} pikseli",
         "whole": "Całe okno",
-        "note": "Wszystko, co widać w zaznaczonym obszarze, jest przechwytywane przez całe nagranie, także inne karty, czaty i powiadomienia, które się tam pojawią.",
+        "note": "Wszystko, co widać w zaznaczonym obszarze, jest przechwytywane przez całe nagranie, także inne karty, czaty i powiadomienia, które się tam pojawią. Gdy okno zmieni rozmiar, zaznaczony obszar zachowa swój udział w oknie.",
         "focusHint": "Potem kliknij z powrotem program, w którym piszesz: tekst trafia do okna na wierzchu.",
         "back": "Wróć do listy",
         "use": "Użyj tego okna",
@@ -1233,7 +1233,7 @@
       },
       "recordVideo": {
         "label": "Nagrywaj plik wideo",
-        "description": "**Nagrywa też okno jako plik wideo (MP4). Wideo nie ma dźwięku.** To, co mówisz, jest w nagraniu dźwiękowym.\n\n**Domyślnie:** Wyłączone.\n\nPotrzebny jest FFmpeg, darmowy program. Handy Tool szuka go na tym komputerze i może go pobrać. Bez niego nagrania zapisują tylko obrazy."
+        "description": "**Nagrywa też okno jako plik wideo (MP4). Wideo nie ma dźwięku.** To, co mówisz, jest w nagraniu dźwiękowym. Filmowane jest tylko pierwsze okno nagrania.\n\n**Domyślnie:** Wyłączone.\n\nPotrzebny jest FFmpeg, darmowy program. Handy Tool szuka go na tym komputerze i może go pobrać. Bez niego nagrania zapisują tylko obrazy."
       },
       "fps": {
         "title": "Obrazy na sekundę",
@@ -1254,6 +1254,16 @@
           "downloading": "Pobieranie FFmpeg…"
         },
         "problem": "Powód: {{error}}",
+        "problems": {
+          "not_started": "Nie udało się go uruchomić.",
+          "no_answer": "Nie odpowiedział na czas.",
+          "unsuitable": "To nie jest FFmpeg, jest za stary albo nie ma odpowiedniego kodera H.264.",
+          "test_failed": "Nie udało mu się zapisać próbnego wideo.",
+          "network": "Połączenie z serwerem nie powiodło się lub zostało przerwane.",
+          "wrong_file": "Pobrany plik nie jest tym oczekiwanym i został usunięty.",
+          "not_saved": "Nie udało się go zapisać lub rozpakować. Czy na dysku jest dość miejsca?",
+          "already_downloading": "Jest już pobierany."
+        },
         "about": "Pobierany jest FFmpeg 9.1 dla Windows, {{size}} MB, z GitHuba (FFmpeg-Builds), na licencji LGPL. Handy Tool sprawdza jego sumę kontrolną (SHA-256), zanim go uruchomi.",
         "source": "Źródło",
         "license": "Licencja",
@@ -2002,7 +2012,6 @@
         "title": "Obrazy i wideo",
         "pictures": "Obrazy: {{count}}",
         "video": "Wideo",
-        "intoTake": "{{offset}} od początku nagrania",
         "takenAt": "{{offset}} od początku nagrania, o {{time}}",
         "videoStarts": "Zaczyna się {{offset}} od początku nagrania",
         "noSound": "Bez dźwięku",
@@ -2032,7 +2041,6 @@
         "deleteEverything": "Usuń wszystkie obrazy i filmy",
         "deleteEverythingConfirm": "Usunąć obrazy i filmy wszystkich nagrań ({{size}})? Teksty i nagrania dźwiękowe zostaną.",
         "deleteEntryConfirm": "Usunąć to nagranie, jego tekst, obrazy i wideo?",
-        "deleteFailed": "Nie udało się usunąć: {{error}}",
         "totalSize": "Obrazy i filmy zajmują {{size}}",
         "loadFailed": "Nie udało się wczytać obrazów: {{error}}",
         "playFailed": "Tego wideo nie można tu odtworzyć. Zapisz kopię i otwórz ją w innym odtwarzaczu.",
@@ -2655,6 +2663,7 @@
         "no_take": "Żadne nagranie nie trwa",
         "paused": "Nagranie jest wstrzymane",
         "crash_safe_off": "Przechwytywanie wideo wymaga opcji „Nagrywanie odporne na awarie”, a jest ona wyłączona",
+        "crash_safe_next_take": "„Nagrywanie odporne na awarie” jest już włączone. Przechwytywanie wideo zadziała od następnego nagrania.",
         "unsupported": "Ten komputer nie może przechwycić okna. Potrzebny jest Windows 10 w wersji 1903 lub nowszy.",
         "minimized": "Okno jest zminimalizowane",
         "window_gone": "Okna już nie ma",
@@ -2668,6 +2677,7 @@
         "preview_expired": "Podgląd jest za stary. Wybierz okno jeszcze raz.",
         "bad_area": "Zaznaczony obszar jest za mały",
         "save_failed": "Nie udało się zapisać",
+        "delete_failed": "Nie udało się usunąć",
         "not_found": "Tego już nie ma",
         "provider_unsuitable": "Ten dostawca nie może opisywać obrazów",
         "no_provider": "Nie wybrano dostawcy do opisów",
@@ -3051,6 +3061,22 @@
       "liveWhisperFinish": {
         "title": "Długie nagrania na żywo kończą się od razu",
         "description": "Długie nagranie z włączonym polem tekstu na żywo (lub w trybie na żywo) i modelem Whisper nie czeka już po zatrzymaniu na ponowną transkrypcję całości: tekst jest ustalany w pauzach, gdy mówisz."
+      },
+      "pauseMusic": {
+        "title": "Muzyka czeka, gdy nagrywasz",
+        "description": "Włącz Wstrzymaj muzykę podczas nagrywania: odtwarzana muzyka lub film zatrzymuje się podczas nagrania z samego mikrofonu i gra dalej sekundę po jego zakończeniu. Wznawiane jest tylko to, co było odtwarzane, a aplikacje do rozmów, takie jak Teams, nigdy nie są ruszane. Tylko w Windows, domyślnie wyłączone."
+      },
+      "videoCapture": {
+        "title": "Obrazy i wideo okna razem z nagraniem",
+        "description": "Włącz Przechwytuj okno podczas nagrywania, wybierz okno i zaznacz obszar dla nagrania. Obrazy zapiszesz przyciskiem aparatu na pigułce, skrótem albo automatycznie, gdy strona się zmieni. Plik wideo bez dźwięku jest opcjonalny; potrzebuje FFmpeg, który Handy znajduje na tym komputerze lub pobiera, gdy klikniesz. Obrazy i wideo zostają w Historii, dopóki ich nie usuniesz albo ich wpis nie zostanie usunięty. Tylko w Windows, domyślnie wyłączone."
+      },
+      "describePictures": {
+        "title": "Zleć opis obrazu",
+        "description": "Kliknij Opisz przy obrazie w Historii, a model rozpoznający obrazy, który ustawisz jako dostawcę, napisze, co na nim widać. Handy nie zawiera takiego modelu. Ustawienia pokazują, dokąd trafiają Twoje obrazy, a dopóki nie klikniesz, nic nie jest wysyłane."
+      },
+      "questionsWait": {
+        "title": "Handy czeka na Twoją odpowiedź",
+        "description": "Transkrybuj ponownie, Transkrybuj ponownie z mówcami oraz usuwanie w Historii i usuwanie modelu mówców naprawdę czekają teraz, aż powiesz tak. Wcześniej ruszały, gdy pytanie było jeszcze otwarte."
       }
     },
     "installed": "Zainstalowana"

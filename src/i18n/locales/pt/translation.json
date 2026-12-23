@@ -1178,7 +1178,7 @@
       "title": "Captura de vídeo",
       "enabled": {
         "label": "Capturar uma janela durante a gravação",
-        "description": "**Guarda imagens, e um vídeo se você quiser, de uma janela junto com a sua gravação.** Você escolhe a janela em uma lista, vê uma prévia e marca a parte de que precisa.\n\n**Padrão:** Desligado.\n\nCada escolha vale para uma gravação. O Windows mostra uma borda amarela em volta da janela enquanto ela é capturada. As imagens e o vídeo ficam neste PC, no Histórico, até você excluí-los. Uma imagem só sai deste PC quando você pede que um modelo em outro computador a descreva."
+        "description": "**Guarda imagens, e um vídeo se você quiser, de uma janela junto com a sua gravação.** Você escolhe a janela em uma lista, vê uma prévia e marca a parte de que precisa.\n\n**Padrão:** Desligado.\n\nCada escolha vale para uma gravação. O Windows mostra uma borda amarela em volta da janela enquanto ela é capturada. As imagens e o vídeo ficam neste PC, no Histórico, até você excluí-los ou a entrada deles no Histórico ser removida. Uma imagem só sai deste PC quando você pede que um modelo em outro computador a descreva."
       },
       "crashSafe": {
         "text": "A captura de vídeo precisa de “Gravação recuperável após falhas”, que está desligada.",
@@ -1216,7 +1216,7 @@
         "previewAlt": "Prévia da janela {{title}}",
         "area": "Área marcada: {{width}} × {{height}} pixels",
         "whole": "Janela inteira",
-        "note": "Tudo o que aparecer dentro da área marcada é capturado durante toda a gravação, também outras abas, conversas e notificações que surgirem ali.",
+        "note": "Tudo o que aparecer dentro da área marcada é capturado durante toda a gravação, também outras abas, conversas e notificações que surgirem ali. Se a janela mudar de tamanho, a área marcada mantém a sua parte da janela.",
         "focusHint": "Depois clique de novo no programa em que você escreve: o texto vai para a janela que está na frente.",
         "back": "Voltar à lista",
         "use": "Usar esta janela",
@@ -1233,7 +1233,7 @@
       },
       "recordVideo": {
         "label": "Gravar um arquivo de vídeo",
-        "description": "**Grava também a janela como arquivo de vídeo (MP4). O vídeo não tem som.** O que você diz está na gravação de som.\n\n**Padrão:** Desligado.\n\nIsso precisa do FFmpeg, um programa gratuito. O Handy Tool o procura neste PC e pode baixá-lo. Sem ele, as gravações salvam só imagens."
+        "description": "**Grava também a janela como arquivo de vídeo (MP4). O vídeo não tem som.** O que você diz está na gravação de som. Só a primeira janela de uma gravação é filmada.\n\n**Padrão:** Desligado.\n\nIsso precisa do FFmpeg, um programa gratuito. O Handy Tool o procura neste PC e pode baixá-lo. Sem ele, as gravações salvam só imagens."
       },
       "fps": {
         "title": "Imagens por segundo",
@@ -1254,6 +1254,16 @@
           "downloading": "Baixando o FFmpeg…"
         },
         "problem": "Motivo: {{error}}",
+        "problems": {
+          "not_started": "Não foi possível iniciá-lo.",
+          "no_answer": "Ele não respondeu a tempo.",
+          "unsuitable": "Não é o FFmpeg, é antigo demais ou não tem um codificador H.264 adequado.",
+          "test_failed": "Ele não conseguiu gravar um vídeo de teste.",
+          "network": "A conexão com o servidor falhou ou foi interrompida.",
+          "wrong_file": "O arquivo baixado não é o esperado e foi excluído.",
+          "not_saved": "Não foi possível salvá-lo ou descompactá-lo. Há espaço suficiente no disco?",
+          "already_downloading": "Ele já está sendo baixado."
+        },
         "about": "O download é o FFmpeg 9.1 para Windows, {{size}} MB, do GitHub (FFmpeg-Builds), sob a licença LGPL. O Handy Tool confere a soma de verificação (SHA-256) antes de executá-lo.",
         "source": "Origem",
         "license": "Licença",
@@ -2002,7 +2012,6 @@
         "title": "Imagens e vídeo",
         "pictures": "Imagens: {{count}}",
         "video": "Vídeo",
-        "intoTake": "{{offset}} após o início da gravação",
         "takenAt": "{{offset}} após o início da gravação, às {{time}}",
         "videoStarts": "Começa {{offset}} após o início da gravação",
         "noSound": "Sem som",
@@ -2032,7 +2041,6 @@
         "deleteEverything": "Excluir todas as imagens e vídeos",
         "deleteEverythingConfirm": "Excluir as imagens e os vídeos de todas as gravações ({{size}})? Os textos e as gravações de som permanecem.",
         "deleteEntryConfirm": "Excluir esta gravação, seu texto, suas imagens e seu vídeo?",
-        "deleteFailed": "Não foi possível excluir: {{error}}",
         "totalSize": "As imagens e os vídeos ocupam {{size}}",
         "loadFailed": "Não foi possível carregar as imagens: {{error}}",
         "playFailed": "Este vídeo não pode ser reproduzido aqui. Salve uma cópia e abra em outro player.",
@@ -2655,6 +2663,7 @@
         "no_take": "Nenhuma gravação em andamento",
         "paused": "A gravação está em pausa",
         "crash_safe_off": "A captura de vídeo precisa de “Gravação recuperável após falhas”, que está desligada",
+        "crash_safe_next_take": "“Gravação recuperável após falhas” agora está ligada. A captura de vídeo funciona a partir da sua próxima gravação.",
         "unsupported": "Este PC não consegue capturar uma janela. É preciso o Windows 10 versão 1903 ou mais recente.",
         "minimized": "A janela está minimizada",
         "window_gone": "A janela não existe mais",
@@ -2668,6 +2677,7 @@
         "preview_expired": "A prévia é antiga demais. Escolha a janela de novo.",
         "bad_area": "A área marcada é pequena demais",
         "save_failed": "Não foi possível salvar",
+        "delete_failed": "Não foi possível excluir",
         "not_found": "Isto não existe mais",
         "provider_unsuitable": "Este provedor não consegue descrever imagens",
         "no_provider": "Nenhum provedor foi escolhido para descrições",
@@ -3051,6 +3061,22 @@
       "liveWhisperFinish": {
         "title": "Gravações ao vivo longas terminam na hora",
         "description": "Uma gravação longa com a caixa de texto ao vivo ligada (ou no modo Ao vivo) e um modelo Whisper não espera mais, depois que você para, que tudo seja transcrito de novo: o texto é fixado nas pausas enquanto você fala."
+      },
+      "pauseMusic": {
+        "title": "A música espera enquanto você grava",
+        "description": "Ligue Pausar Música Durante Gravação: a música ou o vídeo que estiver tocando é pausado durante uma gravação feita só com o microfone e continua um segundo depois que ela termina. Só continua o que estava tocando, e aplicativos de chamada como o Teams nunca são tocados. Só no Windows, desligado por padrão."
+      },
+      "videoCapture": {
+        "title": "Imagens e vídeo de uma janela com a sua gravação",
+        "description": "Ligue Capturar uma janela durante a gravação, escolha uma janela e marque a área para uma gravação. Tire imagens com o botão de câmera da pílula, com um atalho ou automaticamente quando a página mudar. Um arquivo de vídeo sem som é opcional; ele precisa do FFmpeg, que o Handy encontra neste PC ou baixa quando você clica. As imagens e o vídeo ficam no Histórico até você excluí-los ou a entrada deles ser removida. Só no Windows, desligado por padrão."
+      },
+      "describePictures": {
+        "title": "Peça a descrição de uma imagem",
+        "description": "Clique em Descrever em uma imagem do Histórico, e um modelo de visão que você configurou como provedor escreve o que ela mostra. O Handy não contém um modelo assim. As configurações mostram para onde vão as suas imagens, e nada é enviado até você clicar."
+      },
+      "questionsWait": {
+        "title": "O Handy espera a sua resposta",
+        "description": "Transcrever novamente, Transcrever novamente com falantes e excluir no Histórico ou o modelo de falantes agora esperam de verdade até você dizer sim. Antes, começavam com a pergunta ainda aberta."
       }
     },
     "installed": "Instalada"

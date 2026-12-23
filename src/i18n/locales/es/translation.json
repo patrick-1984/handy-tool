@@ -1178,7 +1178,7 @@
       "title": "Captura de video",
       "enabled": {
         "label": "Capturar una ventana mientras grabas",
-        "description": "**Guarda imágenes, y un video si quieres, de una ventana junto con tu grabación.** Eliges la ventana de una lista, ves una vista previa y marcas la parte que necesitas.\n\n**Predeterminado:** Desactivado.\n\nCada elección vale para una grabación. Windows muestra un borde amarillo alrededor de la ventana mientras se captura. Las imágenes y el video se quedan en este PC, en Historial, hasta que los elimines. Una imagen solo sale de este PC cuando pides que la describa un modelo en otro equipo."
+        "description": "**Guarda imágenes, y un video si quieres, de una ventana junto con tu grabación.** Eliges la ventana de una lista, ves una vista previa y marcas la parte que necesitas.\n\n**Predeterminado:** Desactivado.\n\nCada elección vale para una grabación. Windows muestra un borde amarillo alrededor de la ventana mientras se captura. Las imágenes y el video se quedan en este PC, en Historial, hasta que los elimines o se quite su entrada del Historial. Una imagen solo sale de este PC cuando pides que la describa un modelo en otro equipo."
       },
       "crashSafe": {
         "text": "La captura de video necesita «Grabación recuperable tras fallos», que está desactivada.",
@@ -1216,7 +1216,7 @@
         "previewAlt": "Vista previa de la ventana {{title}}",
         "area": "Área marcada: {{width}} × {{height}} píxeles",
         "whole": "Toda la ventana",
-        "note": "Todo lo que se vea dentro del área marcada se captura durante toda la grabación, también otras pestañas, chats y notificaciones que aparezcan ahí.",
+        "note": "Todo lo que se vea dentro del área marcada se captura durante toda la grabación, también otras pestañas, chats y notificaciones que aparezcan ahí. Si la ventana cambia de tamaño, el área marcada conserva su proporción de la ventana.",
         "focusHint": "Después vuelve a hacer clic en el programa donde escribes: el texto va a la ventana que está delante.",
         "back": "Volver a la lista",
         "use": "Usar esta ventana",
@@ -1233,7 +1233,7 @@
       },
       "recordVideo": {
         "label": "Grabar un archivo de video",
-        "description": "**Graba además la ventana como archivo de video (MP4). El video no tiene sonido.** Lo que dices está en la grabación de sonido.\n\n**Predeterminado:** Desactivado.\n\nNecesita FFmpeg, un programa gratuito. Handy Tool lo busca en este PC y puede descargarlo. Sin él, las grabaciones solo guardan imágenes."
+        "description": "**Graba además la ventana como archivo de video (MP4). El video no tiene sonido.** Lo que dices está en la grabación de sonido. Solo se filma la primera ventana de cada grabación.\n\n**Predeterminado:** Desactivado.\n\nNecesita FFmpeg, un programa gratuito. Handy Tool lo busca en este PC y puede descargarlo. Sin él, las grabaciones solo guardan imágenes."
       },
       "fps": {
         "title": "Imágenes por segundo",
@@ -1254,6 +1254,16 @@
           "downloading": "Descargando FFmpeg…"
         },
         "problem": "Motivo: {{error}}",
+        "problems": {
+          "not_started": "No se pudo iniciar.",
+          "no_answer": "No respondió a tiempo.",
+          "unsuitable": "No es FFmpeg, es demasiado antiguo o no tiene un codificador H.264 adecuado.",
+          "test_failed": "No pudo escribir un video de prueba.",
+          "network": "La conexión con el servidor falló o se cortó.",
+          "wrong_file": "El archivo descargado no es el esperado y se eliminó.",
+          "not_saved": "No se pudo guardar o descomprimir. ¿Hay espacio suficiente en el disco?",
+          "already_downloading": "Ya se está descargando."
+        },
         "about": "La descarga es FFmpeg 9.1 para Windows, {{size}} MB, de GitHub (FFmpeg-Builds), con licencia LGPL. Handy Tool comprueba su suma de verificación (SHA-256) antes de ejecutarlo.",
         "source": "Origen",
         "license": "Licencia",
@@ -2002,7 +2012,6 @@
         "title": "Imágenes y video",
         "pictures": "Imágenes: {{count}}",
         "video": "Video",
-        "intoTake": "{{offset}} desde el inicio de la grabación",
         "takenAt": "{{offset}} desde el inicio de la grabación, a las {{time}}",
         "videoStarts": "Empieza {{offset}} después del inicio de la grabación",
         "noSound": "Sin sonido",
@@ -2032,7 +2041,6 @@
         "deleteEverything": "Eliminar todas las imágenes y videos",
         "deleteEverythingConfirm": "¿Eliminar las imágenes y los videos de todas las grabaciones ({{size}})? Los textos y las grabaciones de sonido se conservan.",
         "deleteEntryConfirm": "¿Eliminar esta grabación, su texto, sus imágenes y su video?",
-        "deleteFailed": "No se pudo eliminar: {{error}}",
         "totalSize": "Las imágenes y los videos ocupan {{size}}",
         "loadFailed": "No se pudieron cargar las imágenes: {{error}}",
         "playFailed": "Este video no se puede reproducir aquí. Guarda una copia y ábrela en otro reproductor.",
@@ -2655,6 +2663,7 @@
         "no_take": "No hay ninguna grabación en curso",
         "paused": "La grabación está en pausa",
         "crash_safe_off": "La captura de video necesita «Grabación recuperable tras fallos», que está desactivada",
+        "crash_safe_next_take": "«Grabación recuperable tras fallos» ya está activada. La captura de video funciona a partir de tu próxima grabación.",
         "unsupported": "Este PC no puede capturar una ventana. Se necesita Windows 10 versión 1903 o posterior.",
         "minimized": "La ventana está minimizada",
         "window_gone": "La ventana ya no está",
@@ -2668,6 +2677,7 @@
         "preview_expired": "La vista previa es demasiado antigua. Elige la ventana otra vez.",
         "bad_area": "El área marcada es demasiado pequeña",
         "save_failed": "No se pudo guardar",
+        "delete_failed": "No se pudo eliminar",
         "not_found": "Ya no está",
         "provider_unsuitable": "Este proveedor no puede describir imágenes",
         "no_provider": "No hay elegido ningún proveedor para las descripciones",
@@ -3051,6 +3061,22 @@
       "liveWhisperFinish": {
         "title": "Las tomas en directo largas terminan al instante",
         "description": "Una toma larga con el cuadro de texto en directo activado (o en modo En directo) y un modelo Whisper ya no espera, al detenerla, a que se vuelva a transcribir toda la grabación: el texto se fija en las pausas mientras hablas."
+      },
+      "pauseMusic": {
+        "title": "La música espera mientras grabas",
+        "description": "Activa Pausar la Música Durante la Grabación: la música o el video que esté sonando se pausa durante una grabación hecha solo con el micrófono y continúa un segundo después de que termine. Solo continúa lo que estaba sonando, y las apps de llamadas como Teams nunca se tocan. Solo en Windows, desactivado de forma predeterminada."
+      },
+      "videoCapture": {
+        "title": "Imágenes y video de una ventana junto a tu grabación",
+        "description": "Activa Capturar una ventana mientras grabas, elige una ventana y marca el área para una grabación. Toma imágenes con el botón de cámara de la píldora, con un atajo o automáticamente cuando la página haya cambiado. Un archivo de video sin sonido es opcional; necesita FFmpeg, que Handy encuentra en este PC o descarga cuando haces clic. Las imágenes y el video se quedan en Historial hasta que los elimines o se quite su entrada. Solo en Windows, desactivado de forma predeterminada."
+      },
+      "describePictures": {
+        "title": "Pide que describan una imagen",
+        "description": "Haz clic en Describir en una imagen del Historial, y un modelo de visión que hayas configurado como proveedor escribe lo que se ve en ella. Handy no incluye ningún modelo así. Los ajustes muestran adónde van tus imágenes, y no se envía nada hasta que haces clic."
+      },
+      "questionsWait": {
+        "title": "Handy espera tu respuesta",
+        "description": "Transcribir de nuevo, Transcribir de nuevo con hablantes y eliminar en Historial o el modelo de hablantes ahora esperan de verdad hasta que digas que sí. Antes empezaban con la pregunta todavía abierta."
       }
     },
     "installed": "Instalada"

@@ -127,9 +127,9 @@ describe("the FFmpeg line", () => {
   });
 
   test("a refused download says why and can be tried again", () => {
-    expect(ffmpegLine(status({ error: "checksum" }), false)).toMatchObject({
+    expect(ffmpegLine(status({ error: "wrong_file" }), false)).toMatchObject({
       text: "missing",
-      problem: "checksum",
+      problem: "wrong_file",
       download: true,
     });
   });
