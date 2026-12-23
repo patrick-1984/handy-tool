@@ -14,6 +14,7 @@ import { AudioFeedback } from "../AudioFeedback";
 import { useSettings } from "../../../hooks/useSettings";
 import { VolumeSlider } from "../VolumeSlider";
 import { MuteWhileRecording } from "../MuteWhileRecording";
+import { PauseMusicWhileRecording } from "../PauseMusicWhileRecording";
 import { ModelSettingsCard } from "./ModelSettingsCard";
 import { TranscriptionModeSetting } from "../TranscriptionModeSetting";
 import { TranscriptionModePttSetting } from "../TranscriptionModePttSetting";
@@ -74,6 +75,7 @@ export const GeneralSettings: React.FC = () => {
         <MicWarmupWait descriptionMode="tooltip" grouped={true} />
         <TooQuietHint descriptionMode="tooltip" grouped={true} />
         <MuteWhileRecording descriptionMode="tooltip" grouped={true} />
+        <PauseMusicWhileRecording descriptionMode="tooltip" grouped={true} />
         <AudioFeedback descriptionMode="tooltip" grouped={true} />
         <OutputDeviceSelector
           descriptionMode="tooltip"

@@ -1151,6 +1151,10 @@
           "description": "**\"Troppo piano — più forte\" compare in un piccolo riquadro subito sotto la barra di registrazione, che continua a mostrare le barre del suono.** Con la barra in basso sullo schermo, il riquadro sta nello spazio sopra la barra delle applicazioni, quindi non copre mai il riquadro testo dal vivo. Disattivato: la barra lo mostra al posto delle barre del suono (con il pulsante pausa attivo, le traduzioni più lunghe vengono tagliate).\n\n**Predefinito:** Attivo."
         }
       },
+      "pauseMusic": {
+        "label": "Metti in pausa la musica durante la registrazione",
+        "description": "**Mette in pausa la musica e i video in riproduzione sul PC mentre registri dal microfono, e li lascia continuare un secondo dopo la fine della registrazione.**\n\n**Predefinito:** Disattivato.\n\nContinua solo ciò che era in riproduzione. Le registrazioni con l'audio di sistema non mettono in pausa nulla, e le app per le chiamate come Teams non vengono toccate."
+      },
       "audioFeedback": {
         "label": "Feedback Audio",
         "description": "Riproduce un breve segnale quando la registrazione inizia e uno diverso quando termina, così sai che il microfono è attivo senza guardare lo schermo. Predefinito: Disattivato. Attivandolo si abilitano Dispositivo di Output e Volume qui sotto; i due suoni possono essere sostituiti con i tuoi file tramite Tema Sonoro nella pagina Debug."

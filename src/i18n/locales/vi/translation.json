@@ -1151,6 +1151,10 @@
           "description": "**\"Quá nhỏ — nói to hơn\" hiện trong một ô nhỏ ngay dưới thanh ghi âm, và thanh ghi âm vẫn hiện các vạch âm thanh.** Khi thanh ghi âm ở cuối màn hình, ô nằm trong khoảng trống phía trên thanh tác vụ nên không bao giờ che hộp văn bản trực tiếp. Tắt: thanh ghi âm hiện nó thay cho các vạch âm thanh (khi bật nút tạm dừng, bản dịch dài sẽ bị cắt).\n\n**Mặc định:** Bật."
         }
       },
+      "pauseMusic": {
+        "label": "Tạm dừng nhạc khi ghi âm",
+        "description": "**Tạm dừng nhạc và video đang phát trên máy tính khi bạn ghi âm từ micrô, và cho phát tiếp một giây sau khi ghi âm kết thúc.**\n\n**Mặc định:** Tắt.\n\nChỉ những gì đang phát trước đó mới phát tiếp. Bản ghi có âm thanh hệ thống không tạm dừng gì cả, và các ứng dụng gọi điện như Teams không bị ảnh hưởng."
+      },
       "audioFeedback": {
         "label": "Phản hồi âm thanh",
         "description": "Phát một tiếng báo ngắn khi ghi âm bắt đầu và một tiếng khác khi kết thúc, để bạn biết micro đang hoạt động mà không cần nhìn màn hình. Mặc định: Tắt. Bật lên sẽ mở khoá Output Device và Volume dưới đây; hai tiếng báo có thể được thay bằng file riêng của bạn qua Sound Theme ở trang Debug."

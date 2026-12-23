@@ -1151,6 +1151,10 @@
           "description": "**„Za cicho – mów głośniej” pojawia się w małym okienku tuż pod paskiem nagrywania, a pasek dalej pokazuje słupki dźwięku.** Gdy pasek jest na dole ekranu, okienko pojawia się w odstępie nad paskiem zadań, więc nigdy nie zasłania pola tekstu na żywo. Wyłączone: pasek pokazuje to zamiast słupków dźwięku (przy włączonym przycisku pauzy dłuższe tłumaczenia są tam ucinane).\n\n**Domyślnie:** Włączone."
         }
       },
+      "pauseMusic": {
+        "label": "Wstrzymaj muzykę podczas nagrywania",
+        "description": "**Wstrzymuje muzykę i filmy odtwarzane na komputerze, gdy nagrywasz z mikrofonu, i wznawia je sekundę po zakończeniu nagrywania.**\n\n**Domyślnie:** Wyłączone.\n\nWznawiane jest tylko to, co było odtwarzane. Nagrania z dźwiękiem systemowym niczego nie wstrzymują, a aplikacje do rozmów, takie jak Teams, pozostają nietknięte."
+      },
       "audioFeedback": {
         "label": "Informacja dźwiękowa",
         "description": "Odtwarza krótki sygnał przy rozpoczęciu nagrywania i inny przy jego zakończeniu, dzięki czemu wiesz, że mikrofon jest aktywny, bez patrzenia na ekran. Domyślnie: Wyłączone. Włączenie odblokowuje Urządzenie wyjściowe i Głośność poniżej; oba dźwięki informacyjne można zamienić na własne pliki za pomocą Motywu dźwiękowego na stronie Debugowanie."

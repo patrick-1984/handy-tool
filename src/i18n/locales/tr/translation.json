@@ -1151,6 +1151,10 @@
           "description": "**\"Çok sessiz — sesli konuş\" kayıt çubuğunun hemen altında küçük bir kutuda görünür; çubuk ses çubuklarını göstermeye devam eder.** Çubuk ekranın altındayken kutu görev çubuğunun üstündeki boşlukta durur, bu yüzden canlı metin kutusunu asla kapatmaz. Kapalı: çubuk bunu ses çubuklarının yerine gösterir (duraklatma düğmesi açıkken uzun çeviriler orada kesilir).\n\n**Varsayılan:** Açık."
         }
       },
+      "pauseMusic": {
+        "label": "Kayıt Sırasında Müziği Duraklat",
+        "description": "**Mikrofondan kayıt yaparken bilgisayarınızda çalan müziği ve videoları duraklatır, kayıt bittikten bir saniye sonra devam ettirir.**\n\n**Varsayılan:** Kapalı.\n\nYalnızca o sırada çalanlar devam eder. Sistem sesini içeren kayıtlar hiçbir şeyi duraklatmaz; Teams gibi görüşme uygulamalarına dokunulmaz."
+      },
       "audioFeedback": {
         "label": "Sesli Geri Bildirim",
         "description": "Kayıt başladığında kısa bir ses, durduğunda farklı bir ses çalar; böylece ekrana bakmadan mikrofonun açık olduğunu bilirsiniz. Varsayılan: Kapalı. Açmak, aşağıdaki Çıkış Cihazı ve Ses Seviyesi'ni etkinleştirir; iki uyarı sesi, Hata Ayıklama sayfasındaki Ses Teması aracılığıyla kendi dosyalarınızla değiştirilebilir."

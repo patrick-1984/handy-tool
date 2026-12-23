@@ -1478,6 +1478,21 @@ export const commands = {
       else return { status: "error", error: e as any };
     }
   },
+  async changePauseMusicWhileRecordingSetting(
+    enabled: boolean,
+  ): Promise<Result<null, string>> {
+    try {
+      return {
+        status: "ok",
+        data: await TAURI_INVOKE("change_pause_music_while_recording_setting", {
+          enabled,
+        }),
+      };
+    } catch (e) {
+      if (e instanceof Error) throw e;
+      else return { status: "error", error: e as any };
+    }
+  },
   async changeAppendTrailingSpaceSetting(
     enabled: boolean,
   ): Promise<Result<null, string>> {
@@ -3612,6 +3627,7 @@ export type AppSettings = {
   post_process_prompts?: LLMPrompt[];
   post_process_selected_prompt_id?: string | null;
   mute_while_recording?: boolean;
+  pause_music_while_recording?: boolean;
   append_trailing_space?: boolean;
   preserve_transcriptions?: boolean;
   recording_text_file?: boolean;

@@ -1417,6 +1417,10 @@
           "description": "**\"Too quiet — speak up\" appears in a small box just under the recording overlay, and the overlay keeps its sound bars.** With the overlay at the bottom of the screen, the box sits in the gap above the taskbar, so it never covers the live text box. Off: the overlay shows it in place of its sound bars (with the pause button on, longer translations get cut off there).\n\n**Default:** On."
         }
       },
+      "pauseMusic": {
+        "label": "Pause Music While Recording",
+        "description": "**Pauses music and videos playing on your PC while you record from the microphone, and lets them continue one second after the recording ends.**\n\n**Default:** Off.\n\nOnly what was playing continues. Takes that record system audio pause nothing, and calling apps such as Teams are left alone."
+      },
       "audioFeedback": {
         "label": "Audio Feedback",
         "description": "Plays a short cue when recording starts and a different one when it stops, so you know the microphone is hot without looking at the screen. Default: Off. Turning it on enables Output Device and Volume below; the two cue sounds can be swapped for your own files via Sound Theme on the Debug page."

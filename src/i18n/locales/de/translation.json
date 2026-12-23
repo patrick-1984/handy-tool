@@ -1151,6 +1151,10 @@
           "description": "**„Zu leise – lauter bitte“ erscheint in einem kleinen Kästchen direkt unter der Aufnahmeleiste, und die Leiste zeigt weiter ihre Pegelbalken.** Steht die Leiste unten am Bildschirm, sitzt das Kästchen in der Lücke über der Taskleiste und verdeckt nie das Live-Textfeld. Aus: Die Leiste zeigt es statt der Pegelbalken (mit Pause-Taste werden längere Übersetzungen dort abgeschnitten).\n\n**Standard:** An."
         }
       },
+      "pauseMusic": {
+        "label": "Musik während Aufnahme pausieren",
+        "description": "**Pausiert Musik und Videos, die auf deinem PC laufen, solange du mit dem Mikrofon aufnimmst, und lässt sie eine Sekunde nach dem Ende der Aufnahme weiterlaufen.**\n\n**Standard:** Aus.\n\nNur was vorher lief, läuft weiter. Aufnahmen mit Systemton pausieren nichts, und Anruf-Apps wie Teams bleiben unberührt."
+      },
       "audioFeedback": {
         "label": "Audio-Feedback",
         "description": "Spielt beim Start der Aufnahme einen kurzen Ton und beim Stoppen einen anderen, damit du auch ohne Blick auf den Bildschirm weißt, dass das Mikrofon aktiv ist. Standard: Aus. Das Aktivieren schaltet Ausgabegerät und Lautstärke unten frei; die beiden Signaltöne lassen sich über Sound-Thema auf der Debug-Seite durch eigene Dateien ersetzen."

@@ -1151,6 +1151,10 @@
           "description": "**« Trop bas — plus fort » apparaît dans une petite bulle juste sous la barre d'enregistrement, qui garde ses barres de son.** Avec la barre en bas de l'écran, la bulle se place dans l'espace au-dessus de la barre des tâches : elle ne cache jamais la zone de texte en direct. Désactivé : la barre l'affiche à la place de ses barres de son (avec le bouton pause, les traductions longues y sont coupées).\n\n**Par défaut :** Activé."
         }
       },
+      "pauseMusic": {
+        "label": "Musique en pause pendant l'enregistrement",
+        "description": "**Met en pause la musique et les vidéos en cours de lecture sur votre PC pendant que vous enregistrez avec le microphone, et les laisse reprendre une seconde après la fin de l'enregistrement.**\n\n**Par défaut :** Désactivé.\n\nSeul ce qui était en lecture reprend. Une prise qui enregistre le son système ne met rien en pause, et les applications d'appel comme Teams ne sont pas touchées."
+      },
       "audioFeedback": {
         "label": "Signal sonore",
         "description": "Joue un court signal au démarrage de l'enregistrement et un autre à l'arrêt, pour savoir que le micro est actif sans regarder l'écran. Désactivé par défaut. L'activer déverrouille Périphérique de sortie et Volume ci-dessous ; les deux sons peuvent être remplacés par vos propres fichiers via Thème sonore sur la page Débogage."

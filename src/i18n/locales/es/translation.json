@@ -1151,6 +1151,10 @@
           "description": "**\"Muy bajo: habla alto\" aparece en un recuadro pequeño justo debajo de la barra de grabación, y la barra sigue mostrando sus barras de sonido.** Con la barra abajo en la pantalla, el recuadro queda en el hueco sobre la barra de tareas, así que nunca tapa el cuadro de texto en vivo. Desactivado: la barra lo muestra en lugar de las barras de sonido (con el botón de pausa activado, las traducciones largas se cortan).\n\n**Predeterminado:** Activado."
         }
       },
+      "pauseMusic": {
+        "label": "Pausar la Música Durante la Grabación",
+        "description": "**Pausa la música y los videos que suenan en tu PC mientras grabas con el micrófono, y los deja continuar un segundo después de que termine la grabación.**\n\n**Predeterminado:** Desactivado.\n\nSolo continúa lo que estaba sonando. Las grabaciones con audio del sistema no pausan nada, y las apps de llamadas como Teams no se tocan."
+      },
       "audioFeedback": {
         "label": "Retroalimentación de Audio",
         "description": "Reproduce una señal corta cuando empieza la grabación y otra distinta cuando se detiene, así sabes que el micrófono está activo sin mirar la pantalla. Predeterminado: Desactivado. Activarlo habilita Dispositivo de Salida y Volumen de abajo; los dos sonidos de señal se pueden cambiar por tus propios archivos con Tema de Sonido en la página de Depuración."

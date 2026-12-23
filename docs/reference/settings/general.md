@@ -226,6 +226,14 @@ Mutes system output for the duration of each recording. **Default:** Off.
 
 Catalog: [Your music doesn't end up in the transcript](../../features.md#your-music-doesnt-end-up-in-the-transcript).
 
+### Pause Music While Recording
+
+`General › Sound › Pause Music While Recording` _{Windows only}_
+
+Pauses music and videos that are playing while a take records from the microphone, and lets them continue one second after the recording ends. Takes that record system audio pause nothing. It works with or without [Mute While Recording](#mute-while-recording). **Default:** Off (`pause_music_while_recording` = `false`).
+
+Catalog: [Your music waits while you dictate](../../features.md#your-music-waits-while-you-dictate).
+
 ### Audio Feedback
 
 `General › Sound › Audio Feedback`

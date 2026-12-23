@@ -2799,6 +2799,31 @@ you were half-listening to.
 **Where.** `General › Sound › Mute While Recording = On`.
 **Since.** Present since the fork's early releases.
 
+<!-- prov: pause music while recording | src: src-tauri/src/music_pause.rs; src-tauri/src/take_events.rs; src-tauri/src/managers/audio.rs; src-tauri/src/settings.rs; src/components/settings/PauseMusicWhileRecording.tsx | claim: behavior -->
+
+### Your music waits while you dictate
+
+<a id="your-music-waits-while-you-dictate"></a>
+**The situation.** Muting the PC during a recording leaves the song or the video running, so you
+miss the part that played meanwhile.
+**What Handy does.** Optionally pauses what is playing when a take from the microphone starts, and
+lets it continue one second after the recording has ended, while the transcription may still be
+running. It asks every player that Windows lists as playing and able to pause, such as a music app
+or a video in a browser. Only what Handy paused itself, and what is still paused, continues: a
+player you had already paused stays paused, and one you start, stop or close during the take is
+left as you put it. Pressing Pause on a player Handy has already paused changes nothing: it still
+continues. A player with its own sound session rises from silence to its former level within 1.5
+seconds; a browser, or a player Handy cannot match to exactly one sound session, continues at once
+at its own volume. While the take itself is paused the music stays paused too.
+A take that records system audio pauses nothing, because that sound is what you want to record.
+Calling apps (Teams, Zoom, Skype, Webex, Slack, Discord, WhatsApp, Telegram, Signal) and Phone Link
+are left alone. Players Windows does not list, for example VLC 3, keep playing, and of two tabs
+playing in one browser Windows lists only one. If Handy closes during a take, the music stays
+paused until you start it again. Handy never reads the title of what is playing.
+**Where.** `General › Sound › Pause Music While Recording = On` _{Windows only}_.
+**Applies to.** Windows only; on other systems the switch is not shown.
+**Since.** 2.9.0.
+
 ### See that it is listening
 
 <a id="see-that-it-is-listening"></a>

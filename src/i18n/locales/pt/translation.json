@@ -1151,6 +1151,10 @@
           "description": "**\"Muito baixo — fale alto\" aparece em uma caixinha logo abaixo da barra de gravação, e a barra continua mostrando as barras de som.** Com a barra na parte de baixo da tela, a caixa fica no espaço acima da barra de tarefas, então nunca cobre a caixa de texto ao vivo. Desligado: a barra mostra o aviso no lugar das barras de som (com o botão de pausa ligado, traduções mais longas são cortadas).\n\n**Padrão:** Ligado."
         }
       },
+      "pauseMusic": {
+        "label": "Pausar Música Durante Gravação",
+        "description": "**Pausa a música e os vídeos que estão tocando no seu PC enquanto você grava com o microfone, e os deixa continuar um segundo após o fim da gravação.**\n\n**Padrão:** Desligado.\n\nSó continua o que estava tocando. Gravações com áudio do sistema não pausam nada, e aplicativos de chamada como o Teams não são afetados."
+      },
       "audioFeedback": {
         "label": "Feedback de Áudio",
         "description": "Reproduz um sinal curto quando a gravação começa e outro diferente quando ela termina, para que você saiba que o microfone está ativo sem olhar para a tela. Padrão: Desligado. Ativar habilita Dispositivo de Saída e Volume abaixo; os dois sons de sinal podem ser trocados pelos seus próprios arquivos em Tema de Som, na página Depuração."

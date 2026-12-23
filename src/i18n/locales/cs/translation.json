@@ -1151,6 +1151,10 @@
           "description": "**„Moc potichu – hlasitěji“ se objeví v malém okénku těsně pod nahrávacím panelem a panel dál ukazuje ukazatel hlasitosti.** Když je panel dole na obrazovce, okénko je v mezeře nad hlavním panelem, takže nikdy nezakryje okénko živého textu. Vypnuto: panel to ukáže místo ukazatele hlasitosti (se zapnutým tlačítkem pauzy se delší překlady zkrátí).\n\n**Výchozí:** Zapnuto."
         }
       },
+      "pauseMusic": {
+        "label": "Pozastavit hudbu při nahrávání",
+        "description": "**Když nahráváte z mikrofonu, pozastaví hudbu a videa hrající na počítači a sekundu po skončení nahrávání je nechá pokračovat.**\n\n**Výchozí:** Vypnuto.\n\nPokračuje jen to, co předtím hrálo. Nahrávky se systémovým zvukem nepozastaví nic a aplikací pro hovory, například Teams, se to netýká."
+      },
       "audioFeedback": {
         "label": "Zvuková odezva",
         "description": "Přehraje krátký zvuk při zahájení nahrávání a jiný při jeho ukončení, abyste bez pohledu na obrazovku poznali, že je mikrofon aktivní. Výchozí: Vypnuto. Zapnutím se aktivují Výstupní zařízení a Hlasitost níže; oba zvuky lze nahradit vlastními soubory pomocí Zvukového motivu na stránce Ladění."
