@@ -977,5 +977,5 @@ A release whose notes hold the line `<!-- build: windows -->` SHALL build, sign 
 <!-- rule: N-009 -->
 
 - **WHEN** a release for Windows alone is made
-- **THEN** The macOS and Linux packages of the release before are attached to it unchanged, under their names without a version, and their checksums are compared first.
+- **THEN** The macOS and Linux packages of the release before are attached to it unchanged, under their names without a version. Their checksums are compared when they are fetched and again on the server.
 - **NEVER** The release becomes Latest while a download link of the README for macOS or Linux leads nowhere.

@@ -44,10 +44,10 @@ export const WindowChooserDialog: React.FC<{ onClose: () => void }> = ({
   const [saving, setSaving] = useState(false);
   /** Key of the text that says what went wrong. */
   const [problem, setProblem] = useState<string | null>(null);
-  // Not beside the preview, which asks the same window for a picture.
+  // Gone with the list, and none are made while a preview is.
   const miniatures = useMiniatures(
-    windows,
-    chosen === null && waitingFor === null,
+    chosen ? null : windows,
+    waitingFor === null,
   );
 
   const load = useCallback(async () => {

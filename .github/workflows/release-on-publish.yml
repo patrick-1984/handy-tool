@@ -116,7 +116,7 @@ jobs:
           # macOS Intel is on macos-15-intel because macos-latest is ARM64: there it
           # would be cross-compiled and fail to link.
           ONLY=""
-          if printf '%s\n' "$NOTES" | tr -d '\r' | grep -qx '<!-- build: windows -->'; then ONLY=windows; fi
+          if grep -qx '<!-- build: windows -->' <<<"${NOTES//$'\r'/}"; then ONLY=windows; fi
           if [ "$ONLY" = windows ]; then
             MATRIX=$(jq -c '[.[] | select(.target | endswith("windows-msvc"))]' "$RUNNER_TEMP/all.json")
           else
@@ -280,8 +280,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $repo = '${{ github.repository }}'
-          $before = & gh api "repos/$repo/releases/latest" --jq .tag_name
-          if ($LASTEXITCODE -ne 0 -or -not $before) { throw "Could not find the release before" }
+          $tag = '${{ github.event.release.tag_name }}'
+          # Not simply releases/latest: that is this very release when it was published
+          # without "pre-release", or when this job runs again after the promotion.
+          $full = & gh api "repos/$repo/releases?per_page=50" --jq '.[] | select(.draft or .prerelease | not) | .tag_name'
+          if ($LASTEXITCODE -ne 0) { throw "Could not list the releases" }
+          $before = $full | Where-Object { $_ -ne $tag } | Select-Object -First 1
+          if (-not $before) { throw "Could not find the release before" }
           & gh release download $before --repo $repo --dir dist-latest --clobber --pattern 'Handy-Tool-macos-*' --pattern 'Handy-Tool-linux-*'
           if ($LASTEXITCODE -ne 0) { throw "Could not download the packages of $before" }
           $names = @(
@@ -289,7 +294,7 @@ jobs:
             'Handy-Tool-linux-x64.AppImage', 'Handy-Tool-linux-x64.deb', 'Handy-Tool-linux-x64.rpm',
             'Handy-Tool-linux-arm64.AppImage', 'Handy-Tool-linux-arm64.deb', 'Handy-Tool-linux-arm64.rpm'
           )
-          $digests = & gh api "repos/$repo/releases/latest" --jq '.assets | map({(.name): .digest}) | add' | ConvertFrom-Json
+          $digests = & gh api "repos/$repo/releases/tags/$before" --jq '.assets | map({(.name): .digest}) | add' | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw "Could not read the checksums of $before" }
           foreach ($name in $names) {
             $file = Join-Path dist-latest $name
@@ -376,10 +381,14 @@ jobs:
           $landed = $names -split ','
           $missing = @(Get-ChildItem dist-latest -File -ErrorAction SilentlyContinue | Where-Object { $landed -notcontains $_.Name })
           if ($missing) { Write-Host "::warning::not attached, README links will 404: $($missing.Name -join ', ')" }
-          # Not a copy of something this release has under another name: gone for good.
-          $lost = @($missing | Where-Object { $_.Name -match '^Handy-Tool-(macos|linux)-' })
-          if ($lost -and '${{ needs.verify.outputs.only }}' -eq 'windows') {
-            throw "The packages taken over for macOS and Linux are not attached: $($lost.Name -join ', '). Not promoting."
+          if ('${{ needs.verify.outputs.only }}' -eq 'windows') {
+            # What was taken over is under no other name here, so it has to be whole: an
+            # upload that broke off can leave an empty file with the right name.
+            $there = & gh api "repos/${{ github.repository }}/releases/tags/$tag" --jq '[.assets[] | select(.state == "uploaded") | {(.name): .digest}] | add' | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0) { throw "Could not read back the packages taken over" }
+            $lost = @(Get-ChildItem dist-latest -File | Where-Object { $_.Name -match '^Handy-Tool-(macos|linux)-' } |
+              Where-Object { $there.($_.Name) -ne 'sha256:' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower() })
+            if ($lost) { throw "Taken over for macOS and Linux, but not attached whole: $($lost.Name -join ', '). Not promoting." }
           }
           & gh release edit $tag --repo ${{ github.repository }} --prerelease=false --latest
           if ($LASTEXITCODE -ne 0) { throw "Could not promote the release to Latest" }

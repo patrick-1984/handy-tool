@@ -27,6 +27,10 @@ use windows::Win32::UI::WindowsAndMessaging::{
 /// not answer. The list goes on without its picture.
 const WAIT: Duration = Duration::from_millis(1500);
 
+/// Windows enlarges a program to 500% at most. A picture smaller than a fifth of
+/// its window is not one of the window.
+const SMALLEST: f64 = 0.19;
+
 /// `None`: the program does not answer, does not want its window in pictures, or
 /// Windows has nothing but an empty area of it. One window at a time.
 pub(super) fn draw(hwnd: isize) -> Option<Frame> {
@@ -193,7 +197,7 @@ fn visible(
     let scale = drawn
         .map(|(w, h)| (f64::from(w) / width, f64::from(h) / height))
         // Both sides by the same share, or it is a picture of something else.
-        .filter(|(w, h)| *w > 0.0 && *w < 1.0 && (w - h).abs() < 0.02)
+        .filter(|(w, h)| *w > SMALLEST && *w < 1.0 && (w - h).abs() < 0.02)
         .map_or(1.0, |(w, _)| w);
     // `as` cannot overflow here: it saturates, and the ends are held in the window.
     let side = |from: i32, to: i32, zero: i32, size: f64| {
@@ -269,6 +273,8 @@ mod tests {
         let window = rect(0, 0, 1500, 900);
         let drawn = Some((1000, 600));
         assert_eq!(visible(window, window, drawn), Some((0, 0, 1000, 600)));
+        let nothing = Some((1, 1));
+        assert_eq!(visible(window, window, nothing), Some((0, 0, 1500, 900)));
     }
 
     // VCAP-038

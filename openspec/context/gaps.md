@@ -4,7 +4,7 @@ What these specs do not prove, or do not say yet.
 
 ## Not proven by a test
 
-The specs hold 4,959 scenarios. All but 88 were read from the source of 2.8.1 and checked against it, not run; the
+The specs hold 4,962 scenarios. All but 91 were read from the source of 2.8.1 and checked against it, not run; the
 83 came with 2.9.0. Of 1,538 critical or important rules, 1,230 have no automated test that proves them. A change
 next to one of them starts with that test.
 
